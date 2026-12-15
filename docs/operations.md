@@ -85,6 +85,8 @@ Sunt acceptate JPEG, PNG, WebP, HEIC, HEIF și AVIF, în limita formatelor pe ca
 
 ## Gestiune și facturi
 
+Poți lipi o factură extrasă în chat prin **Facturi → Lipește CSV**. Păstrează antetul, alege **Verifică factura**, apoi compară localul și liniile cu originalul înainte de confirmare. Vezi [promptul pentru extragere](../tools/dinevo-mcp/platforme.md#transfer-csv-fără-conectare-mcp). Pentru cardul interactiv din conversație, folosește [pornirea izolată a aplicației MCP Apps](../tools/dinevo-mcp/README.md). Conturile, meniurile și stocurile din acea demonstrație sunt separate de instanța locală obișnuită.
+
 - În **Ingrediente → Corectează stocul**, introdu soldul numărat și motivul. Pentru o recepție manuală, înregistrează comanda în **Aprovizionare** și confirmă primirea.
 - În **Facturi → Încarcă factura**, alege un fișier UTF-8 în lei, de cel mult 2 MiB și 100 de linii. [Exemplul CSV](examples/reception.csv) folosește separatorul punct și virgulă. Sunt acceptate și virgula sau tabul. Coloanele sunt `furnizor`, `numar`, `data` (AAAA-LL-ZZ), `ingredient`, `unitate`, `cantitate`, `pret_unitar` fără TVA și opțional `moneda` (RON).
 - Pentru e-Factura extrage documentul XML UBL de tip `Invoice`. [Exemplul XML simplificat](examples/reception.xml) conține doar câmpurile pentru gestiune. Se folosește valoarea netă a liniei, iar în lipsa ei prețul raportat la cantitatea de bază. Arhivele ZIP, PDF-urile și fotografiile facturilor nu se importă.

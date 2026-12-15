@@ -111,4 +111,6 @@ Rapoartele folosesc vizite închise și ziua locală. Marja include doar produse
 
 ## Cum adaugi o funcționalitate
 
+Pentru [ChatGPT și Codex](tools/dinevo-mcp/README.md), completează și [inventarul conversațional](tools/dinevo-mcp/operatii.md). În Node, importul condiționat `#dinevo-client` leagă modulele API existente de sesiunea curentă prin `AsyncLocalStorage`. Browserul își păstrează clientul separat. Pentru o citire declară schema și rolul prin `read`. Pentru o modificare, `write` construiește o previzualizare deterministă și amână scrierea până la confirmare. Păstrează revizia văzută de operator și verifică ținta în locația aleasă, inclusiv pentru RPC-uri care primesc numai un ID. Verifică apoi `npm run chat:build` și rezultatul printr-un client MCP.
+
 Pentru o proprietate nouă a produsului, începe cu o migrare și limitele de acces. Aplică migrarea local, rulează `npm run db:types` și actualizează proiecția din `menu/api.ts`, formularul, comparația la conflict și afișarea. Verifică separat proprietarul, alt cont și clientul anonim, apoi reîncarcă adresa din QR.

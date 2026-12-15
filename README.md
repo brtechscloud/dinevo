@@ -6,6 +6,10 @@ A hospitality application for teams running restaurants, bars and accommodation 
 
 The hosted Miez menu shows an earlier release. The complete workflow below runs locally. The interface is in Romanian.
 
+## Unde am rămas
+
+**15 decembrie 2026 · Integrare locală ChatGPT și Codex.** [Aplicația MCP Apps pentru dinevo.ro](tools/dinevo-mcp/README.md) permite verificarea, corectarea și confirmarea recepției în conversație. Am verificat cardul într-o gazdă locală și operațiuni pentru fiecare rol pe Supabase izolat. În **Gestiune → Facturi** poți și lipi CSV din chat. [Inventarul operațiunilor](tools/dinevo-mcp/operatii.md) include linkurile și acțiunile pentru fiecare rol. Urmează [proba într-un client OpenAI și autorizarea individuală pentru web](technical-debt/12-chatgpt.md). Versiunea găzduită a rămas neschimbată.
+
 ![Staff view of a restaurant with five tables, occupancy, a terrace and a garden](docs/images/plan.jpg)
 
 ## From a QR scan to a kitchen ticket
