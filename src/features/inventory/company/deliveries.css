@@ -1,0 +1,110 @@
+.delivery-queue {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.delivery-queue ul { list-style: none; margin: 0; padding: 0 }
+.delivery-bill {
+  padding: var(--space-4) var(--space-4) 0;
+  border: 1px solid var(--dv-divider);
+  border-radius: var(--dv-radius);
+}
+.delivery-bill h4 { margin: 0; font: var(--dv-control) }
+.delivery-bill > div { margin-bottom: var(--space-3) }
+.delivery-history .delivery-bill { margin-block: var(--space-3) }
+.delivery-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(35%, 13rem);
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--dv-divider);
+}
+.delivery-row > details { min-width: 0 }
+.delivery-queue summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--dv-target);
+  gap: var(--space-3);
+  list-style: none;
+  cursor: pointer;
+}
+.delivery-queue summary::-webkit-details-marker { display: none }
+.delivery-queue summary:focus-visible { outline: var(--dv-focus); outline-offset: 3px }
+.delivery-queue details[open] > summary > svg { transform: rotate(180deg) }
+.delivery-queue summary > svg,
+.delivery-queue .text-button,
+.delivery-row > a { color: var(--dv-action) }
+.delivery-row summary span { min-width: 0 }
+.delivery-row summary strong { font: var(--dv-control) }
+.delivery-row summary small { margin-block: .125rem }
+.delivery-amount {
+  margin-left: auto;
+  text-align: right;
+  font: var(--dv-control);
+  flex: 0 0 45%;
+}
+.delivery-history > summary { font: var(--dv-control); color: var(--dv-action) }
+.delivery-history .delivery-amount { color: var(--dv-success) }
+.delivery-row > a, .delivery-row > button {
+  justify-self: end;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--dv-control);
+  min-height: var(--dv-target);
+}
+.delivery-row > a { text-underline-offset: .2em }
+.delivery-breakdown {
+  margin-top: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-3);
+  background: var(--surface-hover);
+  border-radius: var(--dv-radius);
+  font: var(--dv-caption);
+}
+.delivery-breakdown table { width: 100%; text-align: left; border-collapse: collapse }
+.delivery-breakdown tbody th { font-weight: 500 }
+.delivery-breakdown th, .delivery-breakdown td { padding-block: var(--space-1) }
+.delivery-breakdown td, .delivery-breakdown th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: var(--space-2);
+}
+.delivery-breakdown small { margin-top: var(--space-2) }
+@media (max-width: 66rem) {
+  .delivery-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2) }
+  .delivery-row > a { justify-self: start }
+  .delivery-row > button { width: 100% }
+  .delivery-row summary { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--space-1) }
+  .delivery-amount { grid-column: 2; text-align: left; margin: 0 }
+  .delivery-row .delivery-amount small { display: inline; margin-right: var(--space-2) }
+}
+.inv-panel dialog:has(.delivery-form) { --dialog-width: 40rem }
+.delivery-form .text-button { color: var(--dv-action) }
+.delivery-form .inv-fields { grid-template-columns: minmax(0, 1fr) }
+.delivery-item, .delivery-create, .delivery-changed {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+.delivery-item, .delivery-total { border-top: 1px solid var(--dv-divider); padding-top: var(--space-4) }
+.delivery-item > .text-button { justify-self: start }
+.delivery-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 35%);
+  gap: var(--space-3);
+  align-items: end;
+}
+.delivery-create { background: var(--surface-hover); border-radius: var(--dv-radius); padding: var(--space-3) }
+.delivery-form .stock { align-items: flex-start }
+.delivery-form .stock input { flex-shrink: 0 }
+@media (max-width: 32rem) {
+  .delivery-bill { padding-inline: var(--space-3) }
+  .delivery-breakdown { padding-inline: var(--space-2) }
+  .delivery-breakdown table { font-size: .75rem }
+  .delivery-fields { grid-template-columns: minmax(0, 1fr) }
+  .delivery-form .dv-tools { gap: var(--space-1) }
+}

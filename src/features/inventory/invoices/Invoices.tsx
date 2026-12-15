@@ -1,21 +1,66 @@
-import { FileUp } from 'lucide-react'
-import { date, money, qty, totalCost, type IngredientIndex, type Receipt } from '../model'
+import { useEffect, useState } from 'react'
+import { confirmDelivery, intake, type Intake } from '../company/api'
+import { Deliveries } from '../company/Deliveries'
+import { date, money, qty, totalCost, type Receipt } from '../model'
+import { Inbox } from '../spv/Inbox'
+import { useInbox } from '../spv/useInbox'
+import { InvoiceDialog, type ReceiptActions } from './InvoiceDialog'
 
-type Props = {
-  receipts: Receipt[]
-  ingredients: IngredientIndex
-  upload: () => void
+type Props = ReceiptActions & { receipts: Receipt[], clear: () => void, revision: number }
+
+export function Invoices(props: Props) {
+  const { slug, revision } = props
+  const [data, setData] = useState<Intake>()
+  const [retry, refresh] = useState(0)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const request = new AbortController()
+    intake(slug, request.signal).then(result => {
+      if (request.signal.aborted) return
+      setData(result)
+      setFailed(false)
+    }).catch(() => { if (!request.signal.aborted) setFailed(true) })
+    return () => request.abort()
+  }, [slug, revision, retry])
+
+  return <>
+    {failed && <div role="alert" className="dv-tools">
+      <span className="error">Nu am putut actualiza firma și livrările.</span>
+      <button className="text-button" onClick={() => refresh(n => n + 1)}>Reîncarcă</button>
+    </div>}
+    {!data && !failed && <p role="status">Se încarcă facturile…</p>}
+    {data && <InvoiceList key={data.company?.cif ?? 'unassigned'} {...props} {...data} />}
+  </>
 }
 
-export function Invoices({ receipts, ingredients, upload }: Props) {
+function InvoiceList({ receipts, ingredients, slug, clear, saved, createIngredient, company, deliveries }: Props & Intake) {
+  const { selection, close, props } = useInbox(slug, ingredients, clear)
+  const [current, setCurrent] = useState<string>()
+  const delivery = current && deliveries.find(row => row.bill_id === current && row.slug === slug)
   return <>
     <div className="inv-row">
-      <p>Recepție din CSV sau XML e-Factura. Verifică liniile înainte de a actualiza stocul.</p>
-      <button className="primary" onClick={upload}><FileUp /> Încarcă factura</button>
+      {company ? <strong>{company.name} · CIF {company.cif}</strong> : <span>Asociază o firmă pentru repartizare și acces la SPV.</span>}
+      <a className="text-button" href="/admin">{company ? 'Gestionează firma' : 'Asociază o firmă'}</a>
     </div>
-    {!receipts.length ? <p>Nu ai recepționat încă facturi.</p> :
+    <Inbox {...props} />
+    {selection && <InvoiceDialog ingredients={ingredients} slug={slug} createIngredient={createIngredient}
+      venue={props.connection?.venueName} company={company}
+      incoming={selection === 'upload' ? undefined : selection}
+      allocated={(id, local) => {
+        close(true)
+        setCurrent(local ? id : undefined)
+        saved('Factura a fost repartizată. Fiecare locație confirmă marfa primită.')
+      }}
+      close={() => close(false)} saved={message => { close(true); saved(message) }} />}
+    {company && <Deliveries slug={slug} deliveries={deliveries} ingredients={ingredients}
+      openId={delivery ? delivery.id : undefined} onClose={() => setCurrent(undefined)}
+      onCreate={createIngredient} onConfirm={async (id, lines, key) => {
+        await confirmDelivery(slug, id, lines, key)
+        saved('Recepția a fost înregistrată. Stocul și costurile au fost actualizate.')
+      }} />}
+    {!receipts.length ? !company && <p>Nu ai recepționat încă facturi.</p> :
       <div className="dv-scroll"><table className="dv-table">
-        <caption>Ultimele 100 de facturi recepționate</caption>
+        <caption>Facturi recepționate direct la locație · ultimele 100</caption>
         <thead><tr>
           <th>Furnizor</th><th>Factură</th><th>Recepție</th><th>Ingrediente</th><th>Valoare stoc</th>
         </tr></thead>

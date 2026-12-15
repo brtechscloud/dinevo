@@ -61,6 +61,9 @@ export async function receiveInvoice(slug: string, invoice: Invoice, requestId: 
     venue_slug: slug, supplier_name: invoice.supplier, invoice_number: invoice.number,
     issued_on: invoice.issued_on, lines: invoice.lines, request_id: requestId,
   })
+  if (error?.code === 'PT409') {
+    throw new Error('Firma asociată locației s-a schimbat. Reîncarcă pagina înainte de a continua cu factura.')
+  }
   if (error?.code === '23505') throw new Error('Această factură a fost deja recepționată. Verifică istoricul facturilor.')
   if (error?.code === '22023') throw new Error('Verifică data facturii, unitățile, cantitățile și costurile.')
   check(error)

@@ -1,0 +1,69 @@
+.allocation, .allocation-line, .allocation-branches, .allocation-totals dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+.allocation {
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.allocation label { font: var(--dv-caption); font-weight: 650 }
+.allocation .inv-invoice-columns { align-items: end }
+.allocation input:not([type=checkbox]), .allocation select { padding-inline: var(--space-3) }
+.allocation-head, .allocation-line p[role=status], .allocation-totals dl > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.allocation-head > span { margin-left: auto; font-weight: 650 }
+.allocation-head .icon:hover { color: var(--dv-danger) }
+.allocation-actions, .allocation-branch, .allocation-branch label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+.allocation-actions .dv-secondary { padding-inline: var(--space-3); font: var(--dv-caption); font-weight: 650 }
+.allocation-branches, .allocation-totals {
+  background: var(--surface-hover);
+  border-radius: var(--dv-radius);
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+.allocation-branch { grid-template-columns: minmax(0, 1fr) 6.5rem }
+.allocation-branch label { grid-template-columns: minmax(0, 1fr) 9rem; align-items: center }
+.allocation-branch .back { font: var(--dv-caption); color: var(--dv-action); font-weight: 650 }
+.allocation-branch .back:disabled { color: var(--dv-muted) }
+.allocation-value { display: flex; position: relative; align-items: center; min-width: 0 }
+.allocation-value input:not([type=checkbox]) { text-align: right; padding-right: 2.75rem }
+.allocation-value input[aria-invalid=true] { border-color: var(--dv-danger) }
+.allocation-value span { position: absolute; right: var(--space-3); color: var(--dv-muted); pointer-events: none }
+.allocation-line p[role=status] { font: var(--dv-caption) }
+.allocation-totals dl { margin: var(--space-3) 0 0; gap: var(--space-2) }
+.allocation-totals dl > div { justify-content: space-between; align-items: baseline }
+.allocation-totals dd { margin: 0; text-align: right; font-weight: 700 }
+
+@media (max-width: 41.25rem) {
+  .allocation .inv-invoice-columns {
+    grid-template-columns: minmax(4.5rem, .7fr) repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .allocation .inv-invoice-columns > label:first-child { grid-column: 1 / -1 }
+  .allocation .inv-invoice-columns :is(select, input:not([type=checkbox])) { padding-inline: var(--space-2) }
+}
+@media (max-width: 32rem) {
+  .allocation-actions, .allocation-branch, .allocation-branch label { gap: var(--space-2) }
+  .allocation-branch label { grid-template-columns: minmax(0, 1fr) }
+  .allocation-branch label > span:first-child { display: flex; justify-content: space-between; gap: var(--space-2) }
+  .allocation-branch label > span:first-child small { text-align: right }
+  .allocation-branch + .allocation-branch { padding-top: var(--space-2); border-top: 1px solid var(--dv-divider) }
+  .allocation-branches { padding: var(--space-2) }
+  .allocation-actions .dv-secondary { padding-inline: var(--space-2) }
+}
+@media (max-width: 23rem) {
+  .allocation .inv-invoice-columns { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .allocation .inv-invoice-columns > label:first-child { grid-column: auto }
+  .allocation-actions { grid-template-columns: minmax(0, 1fr) }
+}
