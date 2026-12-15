@@ -1,0 +1,117 @@
+import { useState, type FormEvent } from 'react'
+import { Dialog } from '../../../shared/ui/Dialog'
+import { receiveInvoice } from '../api'
+import { money, totalCost, type IngredientIndex } from '../model'
+import { useRequestId } from '../useRequestId'
+import { csvHeader } from './csv'
+import { LineEditor } from './LineEditor'
+import { readInvoice, reviewInvoice, type Draft } from './parser'
+import './invoices.css'
+
+type Props = {
+  slug: string
+  ingredients: IngredientIndex
+  close: () => void
+  saved: (message: string) => void
+}
+
+const template = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csvHeader + '\r\n')
+
+function review(draft: Draft, ingredients: IngredientIndex) {
+  try {
+    return { invoice: reviewInvoice(draft, ingredients) }
+  } catch (reason) {
+    return { problem: reason instanceof Error ? reason.message : 'Verifică datele facturii.' }
+  }
+}
+
+export function InvoiceDialog({ slug, ingredients, close, saved }: Props) {
+  const [draft, setDraft] = useState<Draft>()
+  const [confirmed, setConfirmed] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const requestId = useRequestId()
+  const result = draft && review(draft, ingredients)
+  const invoice = result?.invoice
+
+  function edit(value?: Draft) {
+    setError('')
+    setConfirmed(false)
+    setDraft(value)
+  }
+
+  async function load(file: File) {
+    setBusy(true)
+    setError('')
+    try {
+      edit(await readInvoice(file, ingredients))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Verifică fișierul ales.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || !confirmed || !invoice) return
+    setBusy(true)
+    setError('')
+    try {
+      await receiveInvoice(slug, invoice, requestId(invoice))
+      saved('Factura ' + invoice.number + ' a fost recepționată. Stocul și costurile au fost actualizate.')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Nu am primit confirmarea recepției.')
+      setBusy(false)
+    }
+  }
+
+  return <Dialog close={() => { if (!busy) close() }}>
+    <h2 id="dialog-title">{draft ? 'Verifică recepția' : 'Încarcă factura'}</h2>
+    {!draft ? <div className="inv-fields inv-file">
+      <label>Factură în lei
+        <input type="file" accept=".csv,.xml" disabled={busy} onChange={event => {
+          const file = event.target.files?.[0]
+          event.target.value = ''
+          if (file) void load(file)
+        }} />
+      </label>
+      <p>CSV în UTF-8 sau XML UBL din e-Factura. Maximum 2 MB și 100 de linii.</p>
+      <a href={template} download="model-factura.csv">Descarcă modelul CSV</a>
+      <small>O linie pentru fiecare ingredient. Folosește data AAAA-LL-ZZ, unitatea kg, l sau buc și prețul unitar în lei fără TVA.</small>
+      {busy && <p role="status">Se citește factura…</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+    </div> : <form onSubmit={submit} className="edit-form inv-invoice">
+      <fieldset disabled={busy} className="inv-fields">
+        <div className="inv-row">
+          <label>Furnizor<input required maxLength={100} value={draft.supplier}
+            onChange={e => edit({ ...draft, supplier: e.target.value })} /></label>
+          <label>Număr factură<input required maxLength={60} value={draft.number}
+            onChange={e => edit({ ...draft, number: e.target.value })} /></label>
+          <label>Data emiterii<input required type="date" value={draft.issued_on}
+            onChange={e => edit({ ...draft, issued_on: e.target.value })} /></label>
+        </div>
+        <div className="inv-row">
+          <h3>Ingrediente · {draft.lines.length}</h3>
+          <button type="button" className="text-button" onClick={() => edit()}>Alt fișier</button>
+        </div>
+        <small>Verifică asocierile și elimină liniile care nu intră în stoc. Transformăm g în kg și ml în l. Prețurile nete se rotunjesc la bani.</small>
+        {draft.lines.map(line => <LineEditor key={line.index} line={line} ingredients={ingredients}
+          change={value => edit({ ...draft, lines: draft.lines.map(row => row === line ? value : row) })}
+          remove={() => edit({ ...draft, lines: draft.lines.filter(row => row !== line) })} />)}
+        {invoice ? <>
+          <div className="inv-row inv-invoice-total">
+            <span>Valoare stoc fără TVA</span><strong>{money(totalCost(invoice.lines, ingredients))}</strong>
+          </div>
+          <label className="stock"><input type="checkbox" required checked={confirmed}
+            onChange={e => setConfirmed(e.target.checked)} />
+            Confirm cantitățile primite și costurile unitare.</label>
+        </> : <p className="error" role="status">{result?.problem}</p>}
+      </fieldset>
+      {error && <p role="alert" className="error">{error}</p>}
+      <button className="primary" disabled={!invoice || !confirmed || busy}>
+        {busy ? 'Se înregistrează…' : 'Confirmă recepția'}
+      </button>
+    </form>}
+  </Dialog>
+}

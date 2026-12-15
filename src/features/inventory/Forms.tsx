@@ -4,7 +4,8 @@ import { Dialog } from '../../shared/ui/Dialog'
 import { IconButton } from '../../shared/ui/IconButton'
 import { asLei } from '../menu/model'
 import * as api from './api'
-import { decimal, money, qty, totalCost, type Editor, type Ingredient, type IngredientIndex, type Part } from './model'
+import { decimal, money, qty, stockReason, totalCost, type Editor, type Ingredient, type IngredientIndex, type Part } from './model'
+import { useRequestId } from './useRequestId'
 
 type Props = {
   slug: string
@@ -96,7 +97,7 @@ function Receipt({ editor, ingredients }: {editor: Extract<Editor, {kind: 'resol
   </>
 }
 
-async function submit(slug: string, editor: Editor, data: FormData) {
+async function submit(slug: string, editor: Editor, data: FormData, requestId: (input: unknown) => string) {
   const value = (key: string) => String(data.get(key) ?? '').trim()
   if (editor.kind === 'new') {
     await api.addIngredient(slug, value('name'), value('unit'), decimal(value('stock')), decimal(value('minimum')),
@@ -104,8 +105,17 @@ async function submit(slug: string, editor: Editor, data: FormData) {
     return 'Ingredient adăugat.'
   }
   if (editor.kind === 'count') {
-    await api.countStock(slug, editor.ingredient, decimal(value('stock')), decimal(value('minimum')), value('reason'))
+    const stock = decimal(value('stock'))
+    const minimum = decimal(value('minimum'))
+    const reason = value('reason')
+    if (!reason) throw new Error('Introdu motivul corecției.')
+    await api.countStock(slug, editor.ingredient, stock, minimum, reason, requestId([stock, minimum, reason]))
     return 'Inventar salvat.'
+  }
+  if (editor.kind === 'availability') {
+    const automatic = data.has('automatic')
+    await api.setAutoStock(slug, editor.product.id, editor.revision, automatic)
+    return automatic ? 'Verificarea automată a stocului este activă.' : 'Disponibilitatea se stabilește manual.'
   }
   if (editor.kind === 'resolve') {
     await api.resolve(slug, editor.order.id, editor.receive)
@@ -135,6 +145,7 @@ function title(editor: Editor) {
     case 'new': return 'Ingredient nou'
     case 'count': return 'Inventar fizic'
     case 'recipe': return 'Rețetă · ' + editor.product.name
+    case 'availability': return 'Disponibilitate · ' + editor.product.name
     case 'purchase': return 'Comandă de aprovizionare'
     case 'resolve': return editor.receive ? 'Recepție marfă' : 'Anulare comandă'
   }
@@ -143,13 +154,14 @@ function title(editor: Editor) {
 export function InventoryDialog({ slug, editor, ingredients, close, saved }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const requestId = useRequestId()
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     setBusy(true)
     setError('')
     try {
-      saved(await submit(slug, editor, new FormData(event.currentTarget)))
+      saved(await submit(slug, editor, new FormData(event.currentTarget), requestId))
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Verifică datele și reîncearcă.')
       setBusy(false)
@@ -165,6 +177,13 @@ export function InventoryDialog({ slug, editor, ingredients, close, saved }: Pro
           <StockFields item={editor.kind === 'count' ? editor.ingredient : undefined} />}
         {(editor.kind === 'recipe' || editor.kind === 'purchase') &&
           <LineFields ingredients={ingredients} recipe={editor.kind === 'recipe' ? editor.product.recipe : undefined} />}
+        {editor.kind === 'availability' && <>
+          <p>Acum · {stockReason(editor.product, ingredients)}</p>
+          <label className="stock"><input type="checkbox" name="automatic" defaultChecked={editor.product.auto_stock} />
+            Verifică automat stocul</label>
+          <p>Produsul apare epuizat dacă lipsește un ingredient pentru o porție. Revine automat după aprovizionare.</p>
+          <p>Oprirea manuală din meniu are prioritate. Fără rețetă, disponibilitatea se stabilește manual.</p>
+        </>}
         {editor.kind === 'resolve' && <Receipt editor={editor} ingredients={ingredients} />}
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}

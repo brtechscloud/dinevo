@@ -1,9 +1,10 @@
 import { Plus } from 'lucide-react'
-import { date, money, qty, totalCost, type Editor, type IngredientIndex, type Overview } from './model'
+import { date, money, qty, stockReason, totalCost, type Editor, type IngredientIndex, type Overview } from './model'
+import { Invoices } from './invoices/Invoices'
 
-export const sections = ['Ingrediente', 'Rețete', 'Aprovizionare', 'Mișcări'] as const
+export const sections = ['Ingrediente', 'Rețete', 'Aprovizionare', 'Facturi', 'Mișcări'] as const
 export type Section = typeof sections[number]
-type Props = { data: Overview, ingredients: IngredientIndex, edit: (editor: Editor) => void }
+type Props = { data: Overview, ingredients: IngredientIndex, edit: (editor: Editor | { kind: 'invoice' }) => void }
 
 function Stock({ data, edit }: Props) {
   const low = data.ingredients.filter(item => item.stock <= item.minimum)
@@ -24,7 +25,7 @@ function Stock({ data, edit }: Props) {
           </td>
           <td>{qty(item.minimum)} {item.unit}</td>
           <td>{money(item.unit_bani)}{item.unit_bani !== null && '/' + item.unit}</td>
-          <td><button className="text-button" onClick={() => edit({ kind: 'count', ingredient: item })}>Actualizează</button></td>
+          <td><button className="text-button" onClick={() => edit({ kind: 'count', ingredient: item })}>Corectează stocul</button></td>
         </tr>)}
       </tbody></table>
     </div>}
@@ -36,7 +37,7 @@ function Recipes({ data, ingredients, edit }: Props) {
   return <>
     <p>Stocul scade când clientul trimite comanda. Costul pe porție folosește ultimul preț de achiziție.</p>
     <div className="dv-scroll"><table className="dv-table"><thead><tr>
-      <th>Produs</th><th>Ingrediente pe porție</th><th>Cost</th><th>Preț meniu</th><th>Rețetă</th>
+      <th>Produs</th><th>Ingrediente pe porție</th><th>Cost</th><th>Preț meniu</th><th>Disponibilitate</th><th>Rețetă</th>
     </tr></thead><tbody>
       {data.products.map(item => <tr key={item.id}>
         <td>{item.name}<small>{item.category}</small></td>
@@ -46,6 +47,14 @@ function Recipes({ data, ingredients, edit }: Props) {
         })}</td>
         <td>{money(totalCost(item.recipe, ingredients))}</td>
         <td>{money(item.price_bani)}</td>
+        <td>
+          {item.recipe.length || item.auto_stock ? <button className="text-button"
+            aria-label={'Disponibilitate pentru ' + item.name}
+            onClick={() => edit({ kind: 'availability', product: item, revision: data.revision })}>
+            {item.auto_stock && item.recipe.length ? 'Automată' : 'Manuală'}
+          </button> : 'Manuală'}
+          <small className={item.effective_available ? undefined : 'inv-low'}>{stockReason(item, ingredients)}</small>
+        </td>
         <td><button className="text-button" onClick={() => edit({ kind: 'recipe', product: item })}>
           {item.recipe.length ? 'Editează' : 'Adaugă'}
         </button></td>
@@ -101,6 +110,8 @@ function Movements({ data, ingredients }: Props) {
 }
 
 export function List({ section, ...props }: Props & {section: Section}) {
+  if (section === 'Facturi') return <Invoices receipts={props.data.invoices} ingredients={props.ingredients}
+    upload={() => props.edit({ kind: 'invoice' })} addIngredient={() => props.edit({ kind: 'new' })} />
   if (!props.ingredients.size || section === 'Ingrediente') return <Stock {...props} />
   if (section === 'Rețete') return <Recipes {...props} />
   if (section === 'Aprovizionare') return <Purchases {...props} />

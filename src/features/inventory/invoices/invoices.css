@@ -1,0 +1,25 @@
+.inv-panel dialog:has(.inv-invoice) { --dialog-width: 46rem }
+.inv-panel .inv-file a { color: var(--dv-action); font: var(--dv-control) }
+.inv-panel .inv-file input[type=file] { height: auto; padding: .5rem; overflow: hidden }
+.inv-file input::file-selector-button {
+  font: inherit;
+  color: var(--dv-action);
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  border-radius: var(--dv-radius);
+  padding: .5rem;
+  cursor: pointer;
+}
+.inv-invoice-line { display: grid; min-width: 0; gap: .5rem }
+.inv-invoice-line small { overflow-wrap: anywhere }
+.inv-invoice-columns {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: minmax(0, 2fr) minmax(5.5rem, .8fr) repeat(2, minmax(7rem, 1fr));
+}
+.inv-invoice-total { padding-block: 1rem; border-block: 1px solid var(--dv-divider) }
+.inv-panel .dv-table summary { cursor: pointer; color: var(--dv-action); font: var(--dv-control) }
+.inv-panel .dv-table caption { color: var(--dv-muted); text-align: left; font: var(--dv-caption) }
+@media (max-width: 660px) {
+  .inv-invoice-columns { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

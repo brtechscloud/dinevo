@@ -11,7 +11,24 @@ export type Ingredient = {
 export type IngredientIndex = Map<string, Ingredient>
 export type Part = { ingredient_id: string, quantity: number }
 export type Line = Part & { unit_bani: number }
-export type Dish = { id: string, name: string, category: string, price_bani: number, recipe: Part[] }
+export type Dish = {
+  id: string
+  name: string
+  category: string
+  price_bani: number
+  recipe: Part[]
+  available: boolean
+  auto_stock: boolean
+  effective_available: boolean
+}
+export type InvoiceLine = Line & { unit: Ingredient['unit'] }
+export type Invoice = {
+  supplier: string
+  number: string
+  issued_on: string
+  lines: InvoiceLine[]
+}
+export type Receipt = Invoice & { id: string, created_at: string }
 export type Purchase = {
   id: string
   supplier: string
@@ -29,13 +46,30 @@ export type Move = {
   balance: number
   unit_bani: number | null
 }
-export type Overview = { ingredients: Ingredient[], products: Dish[], purchases: Purchase[], moves: Move[] }
+export type Overview = {
+  revision: string
+  ingredients: Ingredient[]
+  products: Dish[]
+  purchases: Purchase[]
+  invoices: Receipt[]
+  moves: Move[]
+}
 export type Editor =
   | { kind: 'new' }
   | { kind: 'count', ingredient: Ingredient }
   | { kind: 'recipe', product: Dish }
+  | { kind: 'availability', product: Dish, revision: string }
   | { kind: 'purchase' }
   | { kind: 'resolve', order: Purchase, receive: boolean }
+
+export function stockReason(product: Dish, ingredients: IngredientIndex) {
+  if (!product.available) return 'Oprit manual în meniu'
+  if (!product.auto_stock || !product.recipe.length) return 'Disponibil manual'
+  if (product.effective_available) return 'Stoc suficient'
+  const missing = product.recipe.find(line => (ingredients.get(line.ingredient_id)?.stock ?? 0) < line.quantity)
+  const name = missing && ingredients.get(missing.ingredient_id)?.name
+  return name ? 'Stoc insuficient · ' + name : 'Stoc insuficient'
+}
 
 const quantityFormat = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 3, useGrouping: false })
 const dateFormat = new Intl.DateTimeFormat('ro-RO', { dateStyle: 'short', timeStyle: 'short' })

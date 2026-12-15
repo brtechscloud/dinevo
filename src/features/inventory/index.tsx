@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { WorkspaceProps } from '../../shared/workspace'
 import { overview } from './api'
 import { InventoryDialog } from './Forms'
+import { InvoiceDialog } from './invoices/InvoiceDialog'
 import { List, sections, type Section } from './Lists'
 import type { Editor, Overview } from './model'
 import './inventory.css'
@@ -14,7 +15,7 @@ export function Inventory(props: WorkspaceProps) {
 function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
   const [data, setData] = useState<Overview>()
   const [section, setSection] = useState<Section>('Ingrediente')
-  const [editor, edit] = useState<Editor>()
+  const [editor, edit] = useState<Editor | { kind: 'invoice' }>()
   const [error, setError] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -49,8 +50,10 @@ function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
     {data && <div className="dv-surface dv-section">
       <List section={section} data={data} ingredients={ingredients}
         edit={choice => { setMessage(''); edit(choice) }} />
-      {editor && <InventoryDialog editor={editor} slug={slug} ingredients={ingredients}
-        close={() => edit(undefined)} saved={saved} />}
+      {editor?.kind === 'invoice'
+        ? <InvoiceDialog slug={slug} ingredients={ingredients} close={() => edit(undefined)} saved={saved} />
+        : editor && <InventoryDialog editor={editor} slug={slug} ingredients={ingredients}
+          close={() => edit(undefined)} saved={saved} />}
     </div>}
   </div>
 }

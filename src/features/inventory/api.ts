@@ -1,12 +1,13 @@
 import { db } from '../../shared/api/supabase'
 import type { Json } from '../../shared/api/database.types'
-import type { Ingredient, Line, Overview, Part } from './model'
+import type { Ingredient, Invoice, Line, Overview, Part } from './model'
 
 const failures: Record<string, string> = {
   '23505': 'Ingredientul există deja. Folosește o singură linie pentru fiecare ingredient.',
   '42501': 'Doar administratorul localului poate gestiona stocurile.',
   '40001': 'Stocul sau comanda s-a schimbat. Închide formularul și verifică datele actuale.',
   P0002: 'Produsul nu mai există. Reîncarcă lista.',
+  PT409: 'Meniul s-a schimbat. Închide formularul și verifică produsul din nou.',
 }
 
 function check(error: { code: string } | null) {
@@ -20,7 +21,8 @@ function check(error: { code: string } | null) {
 function isOverview(value: Json): value is Overview {
   return !!value && typeof value === 'object' && !Array.isArray(value) &&
     Array.isArray(value.ingredients) && Array.isArray(value.products) &&
-    Array.isArray(value.purchases) && Array.isArray(value.moves)
+    Array.isArray(value.purchases) && Array.isArray(value.moves) &&
+    typeof value.revision === 'string' && Array.isArray(value.invoices)
 }
 
 export async function overview(slug: string, signal: AbortSignal) {
@@ -38,11 +40,29 @@ export async function addIngredient(slug: string, name: string, unit: string, st
   check(error)
 }
 
-export async function countStock(slug: string, item: Ingredient, quantity: number, minimum: number, reason: string) {
+export async function countStock(slug: string, item: Ingredient, quantity: number, minimum: number,
+  reason: string, requestId: string) {
   const { error } = await db.rpc('count_stock', {
     venue_slug: slug, ingredient_id: item.id, expected_stock: item.stock,
-    counted_qty: quantity, min_qty: minimum, reason,
+    counted_qty: quantity, min_qty: minimum, reason, request_id: requestId,
   })
+  check(error)
+}
+
+export async function setAutoStock(slug: string, id: string, revision: string, enabled: boolean) {
+  const { error } = await db.rpc('set_auto_stock', {
+    venue_slug: slug, product_id: id, enabled, expected_revision: revision,
+  })
+  check(error)
+}
+
+export async function receiveInvoice(slug: string, invoice: Invoice, requestId: string) {
+  const { error } = await db.rpc('receive_invoice', {
+    venue_slug: slug, supplier_name: invoice.supplier, invoice_number: invoice.number,
+    issued_on: invoice.issued_on, lines: invoice.lines, request_id: requestId,
+  })
+  if (error?.code === '23505') throw new Error('Această factură a fost deja recepționată. Verifică istoricul facturilor.')
+  if (error?.code === '22023') throw new Error('Verifică data facturii, unitățile, cantitățile și costurile.')
   check(error)
 }
 

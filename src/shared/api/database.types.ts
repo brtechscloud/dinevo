@@ -70,6 +70,7 @@ export type Database = {
       }
       products: {
         Row: {
+          auto_stock: boolean
           available: boolean
           category: string
           category_id: string
@@ -85,6 +86,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_stock?: boolean
           available: boolean
           category: string
           category_id: string
@@ -99,6 +101,7 @@ export type Database = {
           sample_image?: number | null
         }
         Update: {
+          auto_stock?: boolean
           available?: boolean
           category?: string
           category_id?: string
@@ -204,6 +207,7 @@ export type Database = {
           ingredient_id: string
           min_qty: number
           reason: string
+          request_id?: string
           venue_slug: string
         }
         Returns: undefined
@@ -263,6 +267,13 @@ export type Database = {
         Returns: string
       }
       kitchen_orders: { Args: { venue_slug: string }; Returns: Json }
+      menu_availability: {
+        Args: { venue_slug: string }
+        Returns: {
+          available: boolean
+          product_id: string
+        }[]
+      }
       move_category: {
         Args: { category_id: string; direction: number; expected_revision: string }
         Returns: undefined
@@ -279,6 +290,17 @@ export type Database = {
         Returns: undefined
       }
       preview_staff_invite: { Args: { invite_code: string }; Returns: Json }
+      receive_invoice: {
+        Args: {
+          invoice_number: string
+          issued_on: string
+          lines: Json
+          request_id: string
+          supplier_name: string
+          venue_slug: string
+        }
+        Returns: string
+      }
       record_payment: {
         Args: {
           amount_bani: number
@@ -392,6 +414,15 @@ export type Database = {
       service_point: { Args: { point_id: string; venue_slug: string }; Returns: Json }
       service_status: { Args: { point_id: string; request_id: string }; Returns: string }
       service_venues: { Args: Record<PropertyKey, never>; Returns: Json }
+      set_auto_stock: {
+        Args: {
+          enabled: boolean
+          expected_revision: string
+          product_id: string
+          venue_slug: string
+        }
+        Returns: string
+      }
       set_cart_quantity: {
         Args: { guest_key: string; item_id: string; quantity: number }
         Returns: undefined
