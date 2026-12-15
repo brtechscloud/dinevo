@@ -41,5 +41,5 @@ export function useSave(refresh: () => void) {
       refresh()
     }
   }
-  return { busy, error, save }
+  return { busy, error, save, clearError: () => setError('') }
 }

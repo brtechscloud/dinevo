@@ -31,9 +31,15 @@ function Request({ order, working, refresh, done }: Props) {
   const [rejecting, reject] = useState(false)
   const [reason, setReason] = useState('')
   const [submitted, setSubmitted] = useState(false)
-  const { busy, error, save } = useSave(refresh)
+  const { busy, error, save, clearError } = useSave(refresh)
   const locked = busy || submitted
   const number = '#' + order.id.slice(0, 8).toUpperCase()
+  function showRefusal(open: boolean) {
+    if (locked) return
+    clearError()
+    reject(open)
+  }
+
   function choose(accept: boolean) {
     if (locked || !working || (!accept && !reason.trim())) return
     void save(() => decide(order.id, accept, accept ? '' : reason.trim()), () => {
@@ -58,10 +64,10 @@ function Request({ order, working, refresh, done }: Props) {
       <button className="primary" disabled={locked} onClick={() => choose(true)}>
         <Check aria-hidden />{locked && !rejecting ? 'Se actualizează…' : 'Acceptă comanda'}
       </button>
-      <button className="dv-secondary" disabled={locked} onClick={() => reject(true)}>Refuză</button>
+      <button className="dv-secondary" disabled={locked} onClick={() => showRefusal(true)}>Refuză</button>
     </div>}
     {error && !rejecting && <p className="error" role="alert">{error}</p>}
-    {working && rejecting && <Dialog close={() => { if (!locked) reject(false) }}>
+    {working && rejecting && <Dialog close={() => showRefusal(false)}>
       <h2 id="dialog-title">Refuză comanda {number}</h2>
       <p>{order.point_label} · {lei(subtotal(order.items))}. Clientul va vedea motivul. Produsele rămân în afara notei.</p>
       <form className="edit-form" onSubmit={event => { event.preventDefault(); choose(false) }}>
@@ -74,7 +80,7 @@ function Request({ order, working, refresh, done }: Props) {
           <button className="primary ord-refuse" disabled={locked || !reason.trim()}>
             {locked ? 'Se trimite…' : 'Confirmă refuzul'}
           </button>
-          <button type="button" className="back" disabled={locked} onClick={() => reject(false)}>Renunță</button>
+          <button type="button" className="back" disabled={locked} onClick={() => showRefusal(false)}>Renunță</button>
         </div>
       </form>
     </Dialog>}

@@ -40,13 +40,16 @@ function isCartItem(value: unknown): value is CartItem {
     && Array.isArray(value.modifiers) && value.modifiers.every(isModifier)
 }
 
+function isGuestSubmission(value: unknown): value is GuestSubmission {
+  return isRecord(value) && typeof value.mine === 'boolean'
+    && (typeof value.request_id === 'string' || value.request_id === null)
+    && isSubmission(value) && value.items.every(item => 'mine' in item && typeof item.mine === 'boolean')
+}
+
 function isOrder(value: unknown): value is Order {
   return isRecord(value) && typeof value.visit_id === 'string'
     && Array.isArray(value.cart) && value.cart.every(isCartItem)
-    && Array.isArray(value.submissions) && value.submissions.every(order =>
-      isRecord(order) && typeof order.mine === 'boolean' &&
-      (typeof order.request_id === 'string' || order.request_id === null) && isSubmission(order)
-      && order.items.every(item => 'mine' in item && typeof item.mine === 'boolean'))
+    && Array.isArray(value.submissions) && value.submissions.every(isGuestSubmission)
     && Array.isArray(value.items) && value.items.every(isTicket) && isBill(value.bill)
 }
 
