@@ -33,6 +33,7 @@ const errors: Record<string, string> = {
   '22023': 'Verifică intervalul, datele clientului și capacitatea locului ales.',
   '23P01': 'Există o altă rezervare în acest interval. Alege alt loc sau schimbă ora.',
   '23505': 'Locul este ocupat. Încheie mai întâi vizita anterioară din planul locației.',
+  PT409: 'Locul confirmat cu oaspetele nu poate fi schimbat.',
   P0002: 'Rezervarea sau locul nu mai există. Verifică lista actualizată.',
 }
 

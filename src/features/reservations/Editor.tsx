@@ -48,6 +48,7 @@ function choices(places: Place[], kind: Place['kind'], guests: number, busy?: Se
 
 export function ReservationEditor({ slug, day, places, selected, revision, row, saved, ...dialog }: Props) {
   const request = row?.status === 'pending' ? row : undefined
+  const fixed = row?.status === 'confirmed' && row.preferred_id ? row : undefined
   const initial = selected ?? places.find(p => p.kind === 'table') ?? places[0]
   const [kind, setKind] = useState(row?.kind ?? initial?.kind ?? 'table')
   const [point, setPoint] = useState(row ? row.point_id ?? '' : selected?.id ?? '')
@@ -56,7 +57,8 @@ export function ReservationEditor({ slug, day, places, selected, revision, row, 
   const { busy, error } = useConflicts(slug, start, end, row?.id, revision)
   const needsSpace = request && !places.some(p =>
     p.kind === kind && p.spaceId === request.space_id && p.seats >= Number(guests))
-  const options = choices(places, kind, Number(guests), busy, needsSpace ? undefined : request)
+  const candidates = fixed ? places.filter(p => p.id === fixed.point_id) : places
+  const options = choices(candidates, kind, Number(guests), busy, needsSpace ? undefined : request)
   const available = options.filter(option => !option.reason)
   const chosen = available.find(option => option.point.id === point)?.point
   const title = request ? 'Confirmă cererea' : row ? 'Modifică rezervarea' : 'Rezervare nouă'
@@ -86,11 +88,12 @@ export function ReservationEditor({ slug, day, places, selected, revision, row, 
   return <ActionDialog {...dialog} title={title} submit={submit} disabled={!chosen || !busy}
     action={request ? 'Confirmă rezervarea' : 'Salvează rezervarea'}>
     {request && <p>{request.space_name || 'Alte zone'} · {kinds[kind]}<br />{interval(request)}</p>}
+    {fixed && <p>Loc confirmat cu oaspetele · <strong>{fixed.point_label}</strong> · {fixed.space_name}</p>}
     <label>Nume client<input name="name" required maxLength={80} defaultValue={row?.customer_name} /></label>
     <label>Telefon sau e-mail<input name="contact" minLength={3} maxLength={120} required={!!request}
       placeholder={request ? '' : 'Opțional'} defaultValue={row?.contact} /></label>
     <div className="res-pair">
-      {!request && <label>Tip<select value={kind} onChange={event => changeKind(event.target.value as Place['kind'])}>
+      {!request && !fixed && <label>Tip<select value={kind} onChange={event => changeKind(event.target.value as Place['kind'])}>
         {Object.entries(kinds).map(([key, name]) =>
           <option key={key} value={key} disabled={!places.some(p => p.kind === key)}>{name}</option>)}
       </select></label>}
@@ -108,7 +111,7 @@ export function ReservationEditor({ slug, day, places, selected, revision, row, 
     </div>
     {needsSpace && <p role="status">Spațiul solicitat nu mai are un loc de acest tip cu capacitatea necesară.
       Verifică alternativa cu oaspetele înainte de confirmare.</p>}
-    <label>Loc rezervat
+    {!fixed && <label>Loc rezervat
       <select value={chosen?.id ?? ''} required disabled={!busy} onChange={e => setPoint(e.target.value)}>
         <option value="">Alege locul</option>
         {options.map(({ point: p, reason }) => <option key={p.id} value={p.id} disabled={!!reason}>
@@ -116,9 +119,11 @@ export function ReservationEditor({ slug, day, places, selected, revision, row, 
               'Ocupat acum' : reason].filter(Boolean).join(' · ')}
         </option>)}
       </select>
-    </label>
+    </label>}
     <div aria-live="polite" className="res-hint">
       {error ? <span className="error">{error}</span> : !busy ? 'Verific disponibilitatea…' :
+        fixed ? chosen ? 'Locul confirmat este disponibil în acest interval.'
+          : 'Locul confirmat nu este disponibil pentru acest interval sau număr de oaspeți.' :
         !available.length ? 'Nu există un loc disponibil pentru acest interval și număr de oaspeți.' :
           chosen?.visit ? 'Aici este o vizită în curs. Verifică eliberarea locului la sosire.' :
             'Opțiuni disponibile pentru acest interval · ' + available.length}
