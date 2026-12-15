@@ -88,7 +88,7 @@ export function InvitePage({ code }: { code: string }) {
               <p>Cont conectat · {session.email}</p>
               <AcceptInvite key={session.id} info={info} code={code} action={action} joined={slug => {
                 forget(code)
-                location.replace('/servire/' + encodeURIComponent(slug) + '#sala')
+                location.replace('/servire/' + encodeURIComponent(slug))
               }} />
               <button type="button" className="text-button" disabled={action.busy}
                 onClick={() => action.run(logout, signIn)}>Folosește alt cont</button>
