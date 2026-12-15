@@ -260,6 +260,10 @@ export type Database = {
           visits: number
         }[]
       }
+      decide_order: {
+        Args: { accept: boolean; order_id: string; reason: string }
+        Returns: undefined
+      }
       delete_category: {
         Args: { category_id: string; expected_revision: string }
         Returns: undefined
@@ -301,6 +305,7 @@ export type Database = {
       my_menu_slug: { Args: Record<PropertyKey, never>; Returns: string }
       open_visit: { Args: { guests_count: number; point_id: string }; Returns: string }
       order_options: { Args: { venue_slug: string }; Returns: Json }
+      pending_orders: { Args: { venue_slug: string }; Returns: Json }
       place_order: {
         Args: { expected_cart: Json; guest_key: string; request_id: string; shared: boolean }
         Returns: undefined

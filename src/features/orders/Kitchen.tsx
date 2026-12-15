@@ -16,9 +16,10 @@ function ticketsByOrder(items: Ticket[], station: string, filter: string) {
   for (const item of items) {
     if (station && station !== item.station) continue
     if (filter ? filter !== item.status : item.status === 'served') continue
-    const lines = grouped.get(item.order_id) ?? []
+    const key = item.submission_id ?? item.order_id
+    const lines = grouped.get(key) ?? []
     lines.push(item)
-    grouped.set(item.order_id, lines)
+    grouped.set(key, lines)
   }
   return [...grouped.values()].sort((a, b) => Date.parse(a[0].created_at) - Date.parse(b[0].created_at))
 }
@@ -56,6 +57,7 @@ export function Kitchen({ slug, revision, refresh, board }: WorkspaceProps) {
   const tickets = ticketsByOrder(data ?? [], station, filter)
   return <section className="dv-section ord" aria-label="Comenzi pe stații">
     {!working && <p>Începe tura din <a href="#echipa">Echipă</a> pentru a actualiza comenzile.</p>}
+    {board.pending_orders > 0 && <p><a className="back" href="#comenzi">Comenzi de confirmat · {board.pending_orders}</a></p>}
     <div className="dv-tools">
       <label>Stație
         <select value={station} onChange={event => setStation(event.target.value)}>
@@ -72,13 +74,14 @@ export function Kitchen({ slug, revision, refresh, board }: WorkspaceProps) {
     </div>
     {!data ? <FeedStatus error={error} refresh={refresh} /> : !tickets.length
       ? <p className="dv-surface" role="status">{filter || station
-        ? 'Niciun produs pentru selecția curentă.' : 'Nicio comandă activă. Comenzile noi apar aici automat.'}</p>
+        ? 'Niciun produs pentru selecția curentă.' : 'Nicio comandă activă. Comenzile acceptate apar aici automat.'}</p>
       : <div className="ord-grid">{tickets.map(lines => {
         const order = lines[0]
-        return <article className="dv-surface ord-ticket" key={order.order_id}>
+        const key = order.submission_id ?? order.order_id
+        return <article className="dv-surface ord-ticket" key={key}>
           <header className="ord-row">
             <h2>{order.point_label}</h2>
-            <span className="ord-detail">Comanda #{order.order_id.slice(0, 8).toUpperCase()} ·{' '}
+            <span className="ord-detail">Comanda #{key.slice(0, 8).toUpperCase()} ·{' '}
               <time dateTime={order.created_at}>{clock.format(new Date(order.created_at))}</time>
             </span>
           </header>

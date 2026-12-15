@@ -4,6 +4,9 @@ import type { Board } from '../../shared/workspace'
 
 function changes(board: Board) {
   return [
+    ...Array.from({ length: board.pending_orders }, (_, index) => ({
+      id: 'order-' + index, text: 'Comandă de confirmat', href: '#comenzi',
+    })),
     ...board.requests.filter(item => item.status === 'pending').map(item => ({
       id: item.id, text: item.label + ' solicită servire', href: '#cereri',
     })),

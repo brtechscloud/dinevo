@@ -46,6 +46,7 @@ export type Board = {
   tickets: { id: string, label: string, status: 'queued' | 'ready' }[]
   bookings: { id: string, point_id: string, starts_at: string, ends_at: string }[]
   pending_reservations: number
+  pending_orders: number
   layout_revision: number
 }
 

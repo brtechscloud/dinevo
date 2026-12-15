@@ -30,6 +30,7 @@ function isBoard(value: Json): value is Board {
     && Array.isArray(value.tickets) && value.tickets.every(t => isRecord(t) && typeof t.id === 'string'
       && typeof t.label === 'string' && (t.status === 'ready' || t.status === 'queued'))
     && typeof value.layout_revision === 'number' && typeof value.pending_reservations === 'number'
+    && typeof value.pending_orders === 'number'
     && Array.isArray(value.bookings)
     && value.bookings.every(r => isRecord(r) && typeof r.id === 'string' && typeof r.point_id === 'string'
       && typeof r.starts_at === 'string' && typeof r.ends_at === 'string')

@@ -1,5 +1,8 @@
 import { db } from '../../shared/api/supabase'
-import { isBill, isModifier, isRoute, isTicket, type Bill, type Modifier, type Ticket } from '../orders/model'
+import {
+  isBill, isModifier, isRoute, isSubmission, isTicket,
+  type Bill, type Modifier, type Submission, type SubmittedItem, type Ticket,
+} from '../orders/model'
 
 export type CartItem = {
   id: string
@@ -13,7 +16,14 @@ export type CartItem = {
   valid: boolean
 }
 
-export type Order = { visit_id: string, cart: CartItem[], items: Ticket[], bill: Bill }
+export type GuestSubmission = Omit<Submission, 'items'> & {
+  request_id: string | null
+  mine: boolean
+  items: (SubmittedItem & { mine: boolean })[]
+}
+export type Order = {
+  visit_id: string, cart: CartItem[], items: Ticket[], bill: Bill, submissions: GuestSubmission[]
+}
 export type Selection = { product_id: string, quantity: number, modifier_ids: string[], note: string }
 export type CartSnapshot = Pick<CartItem, 'id' | 'quantity'>[]
 
@@ -33,6 +43,10 @@ function isCartItem(value: unknown): value is CartItem {
 function isOrder(value: unknown): value is Order {
   return isRecord(value) && typeof value.visit_id === 'string'
     && Array.isArray(value.cart) && value.cart.every(isCartItem)
+    && Array.isArray(value.submissions) && value.submissions.every(order =>
+      isRecord(order) && typeof order.mine === 'boolean' &&
+      (typeof order.request_id === 'string' || order.request_id === null) && isSubmission(order)
+      && order.items.every(item => 'mine' in item && typeof item.mine === 'boolean'))
     && Array.isArray(value.items) && value.items.every(isTicket) && isBill(value.bill)
 }
 
@@ -42,6 +56,7 @@ function check(error: { code: string } | null) {
   if (!error) return
   if (error.code === '42501') throw new ExpiredVisit()
   if (error.code === '40001') throw new Error('Coșul s-a schimbat. Verifică produsele și totalul.')
+  if (error.code === 'PT409') throw new Error('Un produs nu mai este disponibil în cantitatea aleasă. Verifică meniul și coșul.')
   if (error.code === '22023') throw new Error('Verifică produsele, cantitățile și opțiunile alese.')
   throw new Error('Nu am primit confirmarea. Verifică starea coșului înainte de a reîncerca.')
 }

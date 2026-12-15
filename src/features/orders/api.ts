@@ -1,5 +1,24 @@
 import { db } from '../../shared/api/supabase'
-import { isRoute, isTicket, isVisitBill, type Method, type Route, type Station, type Status, type Ticket, type VisitBill } from './model'
+import {
+  isRoute, isSubmission, isTicket, isVisitBill,
+  type Method, type Route, type Station, type Status, type Submission, type Ticket, type VisitBill,
+} from './model'
+
+export async function pendingOrders(slug: string, signal: AbortSignal): Promise<Submission[]> {
+  const { data, error } = await db.rpc('pending_orders', { venue_slug: slug }).abortSignal(signal)
+  if (error || !Array.isArray(data) || !data.every(isSubmission) || data.some(order => order.status !== 'pending')) {
+    throw new Error('Nu am putut citi comenzile de confirmat.')
+  }
+  return data.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
+}
+
+export async function decide(id: string, accept: boolean, reason: string) {
+  const { error } = await db.rpc('decide_order', { order_id: id, accept, reason })
+  if (error?.code === 'PT409') {
+    throw new Error('Un produs este indisponibil. Verifică meniul și stocul sau explică motivul refuzului.')
+  }
+  if (error) failed(error.code, 'Comanda a fost deja procesată.', 'Introdu un motiv de refuz de maximum 200 de caractere.')
+}
 
 export async function kitchenOrders(slug: string, signal: AbortSignal): Promise<Ticket[]> {
   const { data, error } = await db.rpc('kitchen_orders', { venue_slug: slug }).abortSignal(signal)

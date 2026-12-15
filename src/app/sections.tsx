@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react'
 import {
-  BellRing, BookOpen, CalendarDays, ChartColumn, ChefHat, CircleUserRound, LayoutGrid, Package,
+  BellRing, BookOpen, CalendarDays, ChartColumn, ChefHat, CircleUserRound, ClipboardCheck, LayoutGrid, Package,
   Plug, ReceiptText, SlidersHorizontal, Store, UsersRound, type LucideIcon,
 } from 'lucide-react'
 import type { Board, WorkspaceProps } from '../shared/workspace'
@@ -10,6 +10,7 @@ import { Team } from '../features/team'
 const FloorPlan = lazy(() => import('../features/floor').then(m => ({ default: m.FloorPlan })))
 const Reservations = lazy(() => import('../features/reservations').then(m => ({ default: m.Reservations })))
 const Kitchen = lazy(() => import('../features/orders').then(m => ({ default: m.Kitchen })))
+const OrderRequests = lazy(() => import('../features/orders').then(m => ({ default: m.OrderRequests })))
 const Billing = lazy(() => import('../features/orders').then(m => ({ default: m.Billing })))
 const Routing = lazy(() => import('../features/orders').then(m => ({ default: m.Routing })))
 const Inventory = lazy(() => import('../features/inventory').then(m => ({ default: m.Inventory })))
@@ -31,6 +32,8 @@ const operations: Section[] = [
     count: b => b.pending_reservations },
   { href: '#cereri', label: 'Cereri', icon: BellRing, screen: Queue,
     count: b => b.requests.filter(r => r.status === 'pending').length },
+  { href: '#comenzi', label: 'Comenzi de confirmat', icon: ClipboardCheck, screen: OrderRequests,
+    count: b => b.pending_orders },
   { href: '#bucatarie', label: 'Bucătărie și bar', icon: ChefHat, screen: Kitchen,
     count: b => b.tickets.length },
   { href: '#note', label: 'Note de plată', icon: ReceiptText, screen: Billing },

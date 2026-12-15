@@ -49,7 +49,11 @@ function Check({ point, canSettle, revision, refresh }: Props) {
         <p className="ord-detail">{visit.party_size === 1 ? 'O persoană' : visit.party_size + ' persoane'} · de la{' '}
           <time dateTime={visit.opened_at}>{clock.format(new Date(visit.opened_at))}</time></p>
       </div>
-      {items.length === 0 && <p>Nu s-a trimis nicio comandă.</p>}
+      {items.length === 0 && <p>Nu există produse acceptate pe notă.</p>}
+      {data.pending_count > 0 && <div className="ord-cart">
+        <p>Comenzi în așteptare, neincluse în notă · {data.pending_count}</p>
+        <a className="back" href="#comenzi">Vezi comenzile de confirmat</a>
+      </div>}
       <ul className="ord-list">{items.map(item => <li key={item.id} className="ord-row">
         <div>
           <strong>{item.quantity} × {item.name}</strong>
@@ -69,7 +73,9 @@ function Check({ point, canSettle, revision, refresh }: Props) {
       {!canSettle && <p>Începe tura ca să poți înregistra plăți sau goli coșul.</p>}
       {bill.due_bani > 0 && canSettle && <button className="primary" disabled={!!updating}
         onClick={() => setDialog('pay')}>{updating ? 'Se actualizează nota…' : 'Înregistrează o plată'}</button>}
-      {bill.total_bani > 0 && bill.due_bani === 0 && <p className="ord-success">Nota este achitată.</p>}
+      {bill.total_bani > 0 && bill.due_bani === 0 && <p className="ord-success">
+        {data.pending_count ? 'Produsele acceptate sunt achitate.' : 'Nota este achitată.'}
+      </p>}
     </div>
     {dialog === 'pay' && canSettle && <PaymentDialog visitId={visit.id} label={label} due={bill.due_bani}
       room={kind === 'room'} parties={visit.party_size} splitRemaining={partsLeft} refresh={refresh} close={() => setDialog(null)}

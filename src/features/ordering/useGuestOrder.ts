@@ -4,7 +4,7 @@ import { newId, readVisit, remember, submissionFor, type Visit } from './session
 
 export type Panel = 'products' | 'cart' | 'bill'
 
-export function useGuestOrder(storageKey: string, slug: string, pointId: string) {
+export function useGuestOrder(storageKey: string, slug: string, pointId: string, productId?: string) {
   const [visit, setVisit] = useState(() => readVisit(storageKey))
   const [order, setOrder] = useState<Order>()
   const [panel, setPanel] = useState<Panel>()
@@ -14,6 +14,14 @@ export function useGuestOrder(storageKey: string, slug: string, pointId: string)
   const [unavailable, setUnavailable] = useState(false)
   const [revision, retry] = useState(0)
   const key = visit?.key
+  const submittedId = visit?.submission?.id
+
+  useEffect(() => {
+    if (productId) {
+      setPanel('products')
+      setError('')
+    }
+  }, [productId])
 
   const saveVisit = useCallback((next: Visit | null) => {
     remember(storageKey, next)
@@ -36,20 +44,29 @@ export function useGuestOrder(storageKey: string, slug: string, pointId: string)
       try {
         const next = await getOrder(guestKey, controller.signal)
         if (controller.signal.aborted) return
+        // An interrupted response may have reached the server. Confirm by request
+        // ID on a read, without placing the order again or guessing from an empty cart.
+        if (submittedId && next.submissions.some(item => item.request_id === submittedId)) {
+          saveVisit({ key: guestKey })
+          setError('')
+          if (panel === 'cart') setPanel('bill')
+        }
         setOrder(next)
         setSyncing(false)
         setUnavailable(false)
+        const pending = next.submissions.some(item => item.status === 'pending')
+        timer = window.setTimeout(() => read(guestKey), panel || pending ? 4000 : 25000)
       } catch (reason) {
         if (controller.signal.aborted) return
         if (reason instanceof ExpiredVisit) return expire()
         setSyncing(false)
         setUnavailable(true)
+        timer = window.setTimeout(() => read(guestKey), panel ? 6000 : 25000)
       }
-      timer = window.setTimeout(() => read(guestKey), panel ? 6000 : 25000)
     }
     void read(key)
     return () => { controller.abort(); window.clearTimeout(timer) }
-  }, [key, busy, panel, revision, expire])
+  }, [key, busy, panel, revision, expire, saveVisit, submittedId])
 
   function show(next?: Panel) {
     if (busy) return

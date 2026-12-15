@@ -2,12 +2,25 @@ import { ShoppingBag } from 'lucide-react'
 import { Dialog } from '../../shared/ui/Dialog'
 import { useSession } from '../auth'
 import type { Menu } from '../menu/model'
-import { Bill, Cart } from './Cart'
+import { Bill } from './Bill'
+import { Cart } from './Cart'
+import type { GuestSubmission } from './api'
 import { Products } from './Products'
 import { useGuestOrder } from './useGuestOrder'
 import './ordering.css'
 
-type Props = { slug: string, pointId: string, menu: Menu }
+type Props = { slug: string, pointId: string, menu: Menu, productId?: string, clearProduct?: () => void }
+
+function OrderUpdate({ submissions, open }: { submissions: GuestSubmission[], open: () => void }) {
+  const relevant = submissions.filter(entry => entry.mine || entry.items.some(item => item.mine))
+  const latest = relevant.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0]
+  if (!latest) return null
+  const label = latest.status === 'pending' ? 'Comandă în verificare' : latest.status === 'accepted' ?
+    'Comandă acceptată' : 'Comandă refuzată · Vezi motivul'
+  return <span role="status">
+    <button className="order-state" data-status={latest.status} onClick={open}>{label}</button>
+  </span>
+}
 
 export function GuestOrder(props: Props) {
   const session = useSession()
@@ -16,15 +29,16 @@ export function GuestOrder(props: Props) {
   return <GuestCart key={storageKey} {...props} storageKey={storageKey}/>
 }
 
-function GuestCart({ slug, pointId, menu, storageKey }: Props & {storageKey: string}) {
-  const order = useGuestOrder(storageKey, slug, pointId)
+function GuestCart({ slug, pointId, menu, storageKey, productId, clearProduct }: Props & {storageKey: string}) {
+  const order = useGuestOrder(storageKey, slug, pointId, productId)
   const { joined, panel, show, busy, unavailable, order: state } = order
   const locked = busy || order.syncing || unavailable
   const count = state?.cart.reduce((sum, item) => sum + item.quantity, 0) ?? 0
+  const selected = menu.products.find(item => item.id === productId)
   const panels = [
     { id: 'products', label: 'Produse' },
     { id: 'cart', label: count ? 'Coș (' + count + ')' : 'Coș' },
-    { id: 'bill', label: 'Notă' },
+    { id: 'bill', label: 'Comenzi și notă' },
   ] as const
 
   return <div className="guest-order">
@@ -32,13 +46,19 @@ function GuestCart({ slug, pointId, menu, storageKey }: Props & {storageKey: str
       <ShoppingBag aria-hidden="true"/>{count ? 'Vezi coșul (' + count + ')' : 'Comandă'}
     </button>
     {joined && <button className="text-button" onClick={() => show('bill')}>Comenzi și notă</button>}
-    {panel && <Dialog close={() => show()}>
+    {state && <OrderUpdate submissions={state.submissions} open={() => show('bill')} />}
+    {panel && <Dialog close={() => {
+      if (busy) return
+      show()
+      clearProduct?.()
+    }}>
       <h2 id="dialog-title">{joined ? 'Comanda ta' : 'Comandă'}</h2>
       {order.error && <p role="alert" className="error">{order.error}</p>}
       {!joined ? <form className="order-section" onSubmit={event => {
         event.preventDefault()
         order.join(String(new FormData(event.currentTarget).get('pin')))
       }}>
+        {selected && <p>Ai ales <strong>{selected.name}</strong>. Introdu PIN-ul pentru a alege cantitatea și opțiunile.</p>}
         <label>PIN de la personal
           <input name="pin" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required
             autoComplete="off" placeholder="6 cifre" disabled={busy}/>
@@ -54,7 +74,7 @@ function GuestCart({ slug, pointId, menu, storageKey }: Props & {storageKey: str
           <button className="text-button" onClick={order.refresh}>Reîncearcă</button>
         </div>}
         {!state ? !unavailable && <p role="status">Se actualizează comanda…</p>
-          : panel === 'products' ? <Products menu={menu} busy={locked} add={order.add}/>
+          : panel === 'products' ? <Products menu={menu} productId={productId} busy={locked} add={order.add}/>
           : panel === 'cart' ? <Cart items={state.cart} busy={locked} addMore={() => show('products')}
               change={order.change} submit={order.submit}/>
           : <Bill order={state}/>}

@@ -24,6 +24,8 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
   const { menu, error, refreshing, refresh } = useMenu(slug, Boolean(onLogout))
   const [category, select] = useState<string>()
   const [query, search] = useState('')
+  const [orderProduct, setOrderProduct] = useState<string>()
+  const clearProduct = useCallback(() => setOrderProduct(undefined), [])
   const [target, setTarget] = useState<CatalogTarget | {kind: 'qr'}>()
   const [notice, setNotice] = useState('')
   const dismiss = useCallback(() => setNotice(''), [])
@@ -59,7 +61,8 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
     <main className="wrap menu">
       {!onLogout && !pointId && <Suspense fallback={null}><GuestBooking slug={slug} /></Suspense>}
       {pointId && <Suspense fallback={null}><GuestService slug={slug} pointId={pointId} /></Suspense>}
-      {pointId && <Suspense fallback={null}><GuestOrder slug={slug} pointId={pointId} menu={menu} /></Suspense>}
+      {pointId && <Suspense fallback={null}><GuestOrder slug={slug} pointId={pointId} menu={menu}
+        productId={orderProduct} clearProduct={clearProduct} /></Suspense>}
       <div className={onLogout ? 'title-row managing' : 'title-row'}>
         <h1>{onLogout ? 'Editează meniul' : 'Meniu'}</h1>
         <MenuSearch value={query} change={search} />
@@ -80,6 +83,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
       <MediaThumbnails slug={slug} kind="product" revision={menu.revision}>
         <section className="dishes" aria-label="Produse">
           {matches.map(item => <ProductCard key={item.id} item={item}
+            onOrder={pointId && !onLogout ? setOrderProduct : undefined}
             locked={locked} onEdit={onLogout ? () => edit({kind: 'product', productId: item.id}) : undefined} />)}
         </section>
       </MediaThumbnails>

@@ -2,7 +2,7 @@ import { asLei } from '../menu/model'
 
 export const stations = { kitchen: 'Bucătărie', bar: 'Bar' } as const
 export const statusLabel = {
-  queued: 'În așteptare', preparing: 'În pregătire', ready: 'Gata', served: 'Servit',
+  queued: 'De pregătit', preparing: 'În pregătire', ready: 'Gata', served: 'Servit',
 } as const
 export const methods = { cash: 'Numerar', card: 'Card', room: 'În contul camerei' } as const
 
@@ -13,6 +13,7 @@ export type Modifier = { id: string, name: string, price_bani: number }
 export type Route = { id: string, name: string, station: Station, modifiers: Modifier[] }
 export type Ticket = Route & {
   order_id: string
+  submission_id: string | null
   visit_id: string
   point_label: string
   quantity: number
@@ -25,7 +26,22 @@ export type Ticket = Route & {
 }
 type Payment = { id: string, amount_bani: number, tip_bani: number, method: Method, created_at: string }
 export type Bill = { total_bani: number, paid_bani: number, due_bani: number, tip_bani: number, payments: Payment[] }
-export type VisitBill = { items: Ticket[], bill: Bill, cart_count: number }
+export type VisitBill = { items: Ticket[], bill: Bill, cart_count: number, pending_count: number }
+export type SubmittedItem = Pick<Ticket, 'name' | 'quantity' | 'unit_bani' | 'modifiers' | 'station' | 'note'>
+export type Submission = {
+  id: string
+  visit_id: string
+  point_label: string
+  created_at: string
+  shared: boolean
+  status: 'pending' | 'accepted' | 'rejected'
+  reason: string | null
+  items: SubmittedItem[]
+}
+
+export function subtotal(items: Pick<SubmittedItem, 'quantity' | 'unit_bani'>[]) {
+  return items.reduce((sum, item) => sum + item.unit_bani * item.quantity, 0)
+}
 
 function record(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -45,6 +61,7 @@ export function isRoute(v: unknown): v is Route {
 
 export function isTicket(v: unknown): v is Ticket {
   return record(v) && typeof v.order_id === 'string' && typeof v.visit_id === 'string'
+    && (v.submission_id === null || typeof v.submission_id === 'string')
     && typeof v.point_label === 'string' && typeof v.quantity === 'number' && Number.isInteger(v.quantity)
     && v.quantity > 0 && money(v.unit_bani) && typeof v.note === 'string' && typeof v.mine === 'boolean'
     && typeof v.status === 'string' && Object.hasOwn(statusLabel, v.status)
@@ -63,6 +80,21 @@ export function isBill(v: unknown): v is Bill {
 
 export function isVisitBill(v: unknown): v is VisitBill {
   return record(v) && isBill(v.bill) && Array.isArray(v.items) && v.items.every(isTicket) && money(v.cart_count)
+    && money(v.pending_count)
+}
+
+function isSubmittedItem(v: unknown): v is SubmittedItem {
+  return record(v) && typeof v.name === 'string' && typeof v.quantity === 'number'
+    && Number.isInteger(v.quantity) && v.quantity > 0 && money(v.unit_bani) && typeof v.note === 'string'
+    && (v.station === 'kitchen' || v.station === 'bar') && Array.isArray(v.modifiers) && v.modifiers.every(isModifier)
+}
+
+export function isSubmission(v: unknown): v is Submission {
+  return record(v) && typeof v.id === 'string' && typeof v.visit_id === 'string'
+    && typeof v.point_label === 'string' && timestamp(v.created_at) && typeof v.shared === 'boolean'
+    && (v.status === 'pending' || v.status === 'accepted' || v.status === 'rejected')
+    && (v.reason === null || typeof v.reason === 'string') && Array.isArray(v.items)
+    && v.items.length > 0 && v.items.every(isSubmittedItem)
 }
 
 export const lei = (bani: number) => asLei(bani) + '\u00a0lei'

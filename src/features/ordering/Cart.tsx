@@ -1,31 +1,53 @@
-import { useState } from 'react'
-import { Send } from 'lucide-react'
-import { lei, statusLabel, type Ticket } from '../orders/model'
-import type { CartItem, Order } from './api'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowRight, Send } from 'lucide-react'
+import { lei, subtotal } from '../orders/model'
+import type { CartItem } from './api'
+import { OrderLine } from './OrderLine'
 import { Quantity } from './Quantity'
-
-function Item({ item }: {item: CartItem | Ticket}) {
-  return <>
-    <div className="order-row">
-      <strong>{item.quantity} × {item.name}</strong>
-      <strong>{lei(item.quantity * item.unit_bani)}</strong>
-    </div>
-    {item.modifiers.length > 0 && <p>{item.modifiers.map(option => option.name).join(', ')}</p>}
-    {item.note && <p>{item.note}</p>}
-  </>
-}
 
 type Props = {
   items: CartItem[], busy: boolean, addMore: () => void,
   change: (itemId: string, quantity: number) => void, submit: (shared: boolean) => void
 }
 
+type Preview = { lines: CartItem[], shared: boolean }
+
+function Review({ preview, items, busy, submit, back }: Pick<Props, 'items' | 'busy' | 'submit'> & {
+  preview: Preview, back: () => void
+}) {
+  const { lines, shared } = preview
+  const heading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => { heading.current?.focus() }, [])
+  const current = items.filter(item => shared || item.mine)
+  const changed = current.length !== lines.length || current.some((item, index) => {
+    const seen = lines[index]
+    return !item.valid || item.id !== seen.id || item.quantity !== seen.quantity || item.unit_bani !== seen.unit_bani
+  })
+  return <>
+    <h3 className="order-heading" tabIndex={-1} ref={heading}>{shared ? 'Comanda comună' : 'Comanda mea'}</h3>
+    <div className="order-lines">
+      {lines.map(item => <div key={item.id} className="order-line">
+        <OrderLine item={item}/>
+        {shared && <span>{item.mine ? 'Adăugat de tine' : 'Adăugat de altcineva'}</span>}
+      </div>)}
+    </div>
+    <div className="order-row order-total"><strong>Total de trimis</strong><strong>{lei(subtotal(lines))}</strong></div>
+    {changed ? <p className="error" role="alert">Coșul s-a schimbat. Verifică noul conținut înainte de confirmare.</p> :
+      <p>Personalul va verifica această comandă. Produsele intră pe nota de plată după acceptare.</p>}
+    <button className="primary" disabled={busy || changed} onClick={() => submit(shared)}>
+      <Send aria-hidden />Confirmă și trimite
+    </button>
+    <button className="text-button" disabled={busy} onClick={back}>Înapoi la coș</button>
+  </>
+}
+
 export function Cart({ items, busy, addMore, change, submit }: Props) {
   const [sendAll, setSendAll] = useState(false)
+  const [preview, review] = useState<Preview>()
   const sharedCart = items.some(item => !item.mine)
   const shared = sharedCart && sendAll
   const chosen = items.filter(item => item.mine || shared)
-  const total = chosen.reduce((sum, item) => sum + item.unit_bani * item.quantity, 0)
+  if (preview) return <Review {...{ preview, items, busy, submit }} back={() => review(undefined)} />
   if (!items.length) return <>
     <p>Coșul este gol.</p>
     <button className="primary" onClick={addMore}>Alege produse</button>
@@ -34,7 +56,7 @@ export function Cart({ items, busy, addMore, change, submit }: Props) {
   return <>
     <div className="order-lines">
       {items.map(item => <div key={item.id} className="order-line">
-        <Item item={item}/>
+        <OrderLine item={item}/>
         {!item.valid && <span className="error">{item.mine
           ? 'Produsul s-a schimbat. Șterge-l și adaugă-l din nou.'
           : 'Produsul trebuie eliminat de persoana care l-a adăugat.'}</span>}
@@ -51,33 +73,12 @@ export function Cart({ items, busy, addMore, change, submit }: Props) {
       <input type="checkbox" checked={shared} onChange={event => setSendAll(event.target.checked)} disabled={busy}/>
       Include produsele celorlalți
     </label>}
+    <div className="order-row order-total"><strong>{shared ? 'Total comun' : 'Totalul meu'}</strong>
+      <strong>{lei(subtotal(chosen))}</strong></div>
     <button disabled={busy || !chosen.length || chosen.some(item => !item.valid)} className="primary"
-      onClick={() => submit(shared)}>
-      <Send/>{shared ? 'Trimite tot coșul' : 'Trimite comanda mea'} · {lei(total)}
+      onClick={() => review({ lines: chosen, shared })}>
+      Verifică comanda <ArrowRight aria-hidden />
     </button>
-  </>
-}
-
-export function Bill({ order }: {order: Order}) {
-  const { items, bill } = order
-  const own = items.filter(item => item.mine).reduce((sum, item) => sum + item.unit_bani * item.quantity, 0)
-  if (!items.length) return <p>Încă nu ai comenzi trimise.</p>
-  return <>
-    <div className="order-lines">
-      {items.map(item => <div key={item.id} className="order-line">
-        <Item item={item}/>
-        <div className="order-row">
-          <span>{item.mine ? 'Comanda ta' : 'Comandă comună'}</span>
-          <strong>{statusLabel[item.status]}</strong>
-        </div>
-      </div>)}
-    </div>
-    <div className="order-summary">
-      <div className="order-row"><span>Produsele tale</span><span>{lei(own)}</span></div>
-      <div className="order-row"><span>Total comun</span><span>{lei(bill.total_bani)}</span></div>
-      <div className="order-row"><span>Achitat</span><span>{lei(bill.paid_bani)}</span></div>
-      {bill.tip_bani > 0 && <div className="order-row"><span>Bacșiș</span><span>{lei(bill.tip_bani)}</span></div>}
-      <div className="order-row"><strong>Rest de plată</strong><strong>{lei(bill.due_bani)}</strong></div>
-    </div>
+    <button className="text-button" disabled={busy} onClick={addMore}>Mai adaugă produse</button>
   </>
 }

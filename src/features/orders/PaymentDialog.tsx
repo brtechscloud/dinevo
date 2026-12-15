@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Dialog } from '../../shared/ui/Dialog'
+import { newId } from '../../shared/id'
 import { recordPayment } from './api'
 import { lei, methods, parseAmount, type Method } from './model'
 import { useSave } from './useFeed'
@@ -18,7 +19,7 @@ type Props = {
 
 export function PaymentDialog({ visitId, label, due, room, parties, splitRemaining, refresh, close, done }: Props) {
   const [original] = useState(due)
-  const [requestId] = useState(() => crypto.randomUUID())
+  const [requestId] = useState(newId)
   const [mode, setMode] = useState(splitRemaining > 1 && splitRemaining <= due ? 'split' : 'full')
   const [parts, setParts] = useState(String(Math.max(splitRemaining || parties, 2)))
   const [partial, setPartial] = useState('')

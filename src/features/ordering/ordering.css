@@ -11,6 +11,27 @@
 .guest-order > .primary { width: auto; min-height: var(--button-height) }
 .guest-order .text-button { min-height: var(--button-height) }
 .guest-order .dialog-content { gap: var(--space-4) }
+.guest-order { --dialog-width: 29rem }
+.order-heading { font-size: 1.125rem; margin: 0 }
+.order-state {
+  width: fit-content;
+  margin: 0;
+  padding: .3rem .7rem;
+  border-radius: var(--radius-small);
+  font-size: var(--type-small);
+  font-weight: var(--weight-control);
+  color: var(--action);
+  background: var(--surface-hover);
+}
+.guest-order .order-state[data-status="rejected"] { color: var(--danger); background: var(--sold-out-surface) }
+.guest-order .order-state[data-status="accepted"] { color: var(--on-action); background: var(--action) }
+.guest-order button.order-state { min-height: var(--button-height); border-radius: var(--radius-pill); padding-inline: 1rem }
+.guest-order button.order-state:hover { text-decoration: underline; text-underline-offset: .15em }
+.guest-order .order-reason { color: var(--ink); font-weight: var(--weight-control); white-space: pre-wrap }
+.order-request { display: grid; gap: var(--space-2); grid-template-columns: minmax(0, 1fr) }
+.order-request .order-lines { margin-top: var(--space-2) }
+.order-excluded, .order-reference { font-size: var(--type-small); color: var(--subtle) }
+.order-total { color: var(--action); font-size: 1.125rem }
 .order-section, .order-lines, .order-summary, .order-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

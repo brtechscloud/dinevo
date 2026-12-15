@@ -5,15 +5,15 @@ import { lei, type Modifier } from '../orders/model'
 import { getOptions, type Selection } from './api'
 import { Quantity } from './Quantity'
 
-type Props = { menu: Menu, busy: boolean, add: (selection: Selection) => void }
+type Props = { menu: Menu, productId?: string, busy: boolean, add: (selection: Selection) => void }
 
-export function Products({ menu, busy, add }: Props) {
-  const [selected, select] = useState('')
+export function Products({ menu, productId, busy, add }: Props) {
+  const [selected, select] = useState(productId ?? '')
   const [options, setOptions] = useState<Map<string, Modifier[]>>()
   const [failed, setFailed] = useState(false)
   const [attempt, retry] = useState(0)
   const available = menu.products.filter(item => item.available)
-  const current = available.find(item => item.id === selected) ?? available[0]
+  const current = selected ? available.find(item => item.id === selected) : available[0]
 
   useEffect(() => {
     const controller = new AbortController()
@@ -25,7 +25,10 @@ export function Products({ menu, busy, add }: Props) {
     return () => controller.abort()
   }, [menu.slug, attempt])
 
-  if (!current) return <p>Nu sunt produse disponibile acum.</p>
+  if (!current) return available.length ? <>
+    <p role="alert">Produsul ales nu mai este disponibil.</p>
+    <button className="text-button" onClick={() => select('')}>Alege alt produs</button>
+  </> : <p>Nu sunt produse disponibile acum.</p>
   if (failed) return <div role="alert">
     <p>Opțiunile nu sunt disponibile.</p>
     <button className="text-button" onClick={() => { setFailed(false); retry(n => n + 1) }}>Reîncearcă</button>
@@ -52,7 +55,7 @@ export function Products({ menu, busy, add }: Props) {
   </>
 }
 
-type CustomizeProps = Omit<Props, 'menu'> & { product: Product, modifiers: Modifier[] }
+type CustomizeProps = Pick<Props, 'busy' | 'add'> & { product: Product, modifiers: Modifier[] }
 
 function Customize({ product, modifiers, busy, add }: CustomizeProps) {
   const [picks, setPicks] = useState<string[]>([])
@@ -83,6 +86,7 @@ function Customize({ product, modifiers, busy, add }: CustomizeProps) {
       <span>Cantitate{product.portion ? ' · ' + product.portion : ''}</span>
       <Quantity name={product.name} quantity={quantity} change={setQuantity} busy={busy}/>
     </div>
+    <div className="order-row"><span>Preț pe bucată</span><strong>{lei(unit)}</strong></div>
     <button className="primary" disabled={busy}><ShoppingBag/>Adaugă în coș · {lei(quantity * unit)}</button>
   </form>
 }

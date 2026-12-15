@@ -30,6 +30,10 @@
   gap: 1rem;
 }
 .dv .ord-ticket header { padding-bottom: .75rem; border-bottom: 1px solid var(--dv-divider) }
+.dv .ord-request-line { display: grid; gap: .25rem }
+.dv .ord-request-total { margin: 1rem 0; border-top: 1px solid var(--dv-divider); padding-top: 1rem; font-size: 1.125rem }
+.dv .ord .ord-refuse.primary { background: var(--dv-danger) }
+.dv .ord .ord-refuse.primary:not(:disabled):hover { background: var(--dv-ink) }
 .dv .ord-line { display: grid; gap: .75rem }
 .dv .ord-line > div:first-child > strong { font-size: 1.125rem }
 .dv .ord-note { font-weight: 650; color: var(--dv-text); white-space: pre-line }
