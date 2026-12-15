@@ -1,0 +1,16 @@
+body { margin: 0; background: transparent; font-family: Onest, system-ui, sans-serif }
+main { background: var(--dv-surface); color: var(--dv-text); overflow-wrap: anywhere }
+.card { display: grid; gap: .75rem; padding: 1.25rem; font: var(--dv-body) }
+.card h2, .card p, .card dl, .card dd { margin: 0 }
+.card dl { font: var(--dv-caption); max-height: 45vh; overflow: auto }
+.card dl dl { max-height: none }
+.card dl > div { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  border-top: 1px solid var(--dv-divider); padding: .5rem 0 }
+.card dt { color: var(--dv-muted) }
+.card button { border: none; padding: .75rem; border-radius: var(--dv-radius); font: var(--dv-control);
+  background: var(--dv-action); color: var(--dv-on-action); cursor: pointer }
+.card .alt { background: var(--dv-paper); color: var(--dv-text) }
+.card button:disabled { opacity: .6; cursor: default }
+.card button:focus-visible { outline: var(--dv-focus); outline-offset: 2px }
+body[aria-busy] button { pointer-events: none; opacity: .6 }
+#feedback:not(:empty) { padding: .75rem; color: #ad2835; background: white; overflow-wrap: anywhere }
