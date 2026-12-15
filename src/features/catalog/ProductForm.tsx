@@ -49,7 +49,18 @@ export function ProductForm({ menu, product, categoryId, actions }: Props) {
     if (!validCategory) return actions.setError('Alege o categorie disponibilă.')
     if (!values.price_bani) return actions.setError('Introdu un preț între 0,01 și 9999,99 lei, cu cel mult două zecimale.')
     if (values.image_url && !isImageUrl(values.image_url)) return actions.setError('Folosește o adresă HTTPS pentru fotografie.')
-    if (product && values.price_bani === product.price_bani) change('price', initial.price)
+    if (product) {
+      // Whitespace and equivalent price formats must not pin stale server values.
+      const edits = { ...draft }
+      if (values.price_bani === product.price_bani) delete edits.price
+      if (values.name === product.name) delete edits.name
+      if (values.description === product.description) delete edits.description
+      if (values.portion === product.portion) delete edits.portion
+      if (values.image_url === product.image_url) delete edits.url
+      if (values.category_id === product.category_id) delete edits.category
+      if (values.available === product.available) delete edits.available
+      setDraft(edits)
+    }
     actions.run(() => actions.api.saveProduct(product, values, removeSample),
       product ? 'Produs actualizat.' : 'Produs adăugat.')
   }
