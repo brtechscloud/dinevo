@@ -6,7 +6,18 @@ Citește [README](README.md), [arhitectura](ARCHITECTURE.md) și [ghidul vizual]
 
 Pentru o funcționalitate, pornește din [inventarul produsului](technical-debt.md). Modifică numai [fișa de utilizare](proof-of-usecase/README.md) și păstrează ID-ul stabil. După verificarea rezultatului observabil, actualizează starea și rulează `npm run cases:index`, apoi `npm run cases:check`.
 
+## Git și calitatea codului
+
+- Folosește un branch și un worktree dedicate fiecărei funcționalități. Verifică `git worktree list` înainte să creezi unul nou. Refolosește worktree-ul aceleiași funcționalități și lasă intacte schimbările din celelalte.
+- Păstrează `main` compilabil. Înainte de integrare, verifică în worktree-ul funcționalității rezultatul combinat cu versiunea curentă din `main`. Integrează numai după ce `npm run build` și verificările relevante trec.
+- Fă commituri atomice, fiecare cu o singură responsabilitate. Include în același commit o migrare și modificările aferente ale contractului TypeScript. Verifică `git diff --cached` și `git diff --cached --check` înainte de commit, apoi `git status --short --branch`.
+- Ține sursele 3D, randările și arhivele de livrare în afara depozitului aplicației. Include doar resursele folosite direct de aplicație sau documentație. Păstrează în Git contractele și indexurile generate pe care proiectul le verifică explicit.
+- La configurarea [ESLint](technical-debt/08-lint.md), aplică regulile de import de mai jos. Folosește EditorConfig pentru convențiile de bază și Prettier pentru formatare. Limitează verificările pre-commit de lint și formatare la fișierele pregătite pentru commit. Până la configurarea acestor verificări, controlează manual importurile și formatarea în diff.
+
 ## Organizarea codului
+
+- Folosește `index.ts` în principal pentru exporturile publice explicite ale modulului. Pune componentele, hook-urile și logica în fișiere cu nume descriptive. Evită reexporturile globale și dependențele circulare.
+- Între funcționalități, importă prin API-ul public al modulului. Evită importurile directe din implementarea internă sau din CSS-ul altei funcționalități. `src/app/` compune modulele, iar `src/shared/` rămâne independent de `app` și `features`.
 
 - În `src/features/`, pune autentificarea în `auth`, citirea și căutarea în `menu`, administrarea în `catalog` și generarea codului în `qr`. Ține cererile de date lângă funcția care le folosește.
 - Pentru servire, folosește `team` pentru personal și puncte QR, `guest` pentru parcursul clientului și `service` pentru coada personalului. Expune numai schema `public` prin PostgREST.
@@ -24,4 +35,4 @@ Pentru o funcționalitate, pornește din [inventarul produsului](technical-debt.
 4. Rulează `npm run db:types:check` cu baza locală actualizată când schimbi contractul. Verifică [scenariul în două file](README.md#două-file-editează-același-meniu) pentru scrierile de catalog.
 5. Actualizează documentația afectată și precizează ce ai verificat, ce s-a observat și ce a rămas neverificat. Distinge emularea mobilă de o scanare pe telefon fizic. Pentru o sarcină din [datoria tehnică](technical-debt/README.md), actualizează fișa și indexul.
 
-Folosește date fictive. Exclude secretele, datele personale, adresele rețelei locale și fișierele generate. Lucrează local dacă cererea nu include explicit o operațiune externă.
+Folosește date fictive. Exclude secretele, datele personale, adresele rețelei locale, cache-urile și rezultatele locale de build. Lucrează local dacă cererea nu include explicit o operațiune externă.
