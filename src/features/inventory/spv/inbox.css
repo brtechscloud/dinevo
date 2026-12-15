@@ -1,0 +1,110 @@
+.spv-inbox, .spv-access, .spv-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.spv-inbox {
+  container-type: inline-size;
+  min-width: 0;
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--dv-divider);
+}
+.spv-bar, .spv-controls, .spv-inbox h3, .spv-status, .spv-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.spv-bar { justify-content: space-between; gap: var(--space-3) }
+.spv-bar > div, .spv-results li > div { min-width: 0 }
+.spv-heading small, .spv-access p { margin-top: var(--space-1) }
+.spv-access, .spv-setup {
+  padding: var(--space-4);
+  background: var(--surface-hover);
+  border-radius: var(--dv-radius);
+}
+.spv-access h3 .lucide, .spv-setup summary .lucide, .spv-pages .icon,
+.spv-access .back, .spv-inbox .text-button { color: var(--dv-action) }
+.spv-setup { padding-block: var(--space-2) }
+.spv-setup summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--dv-target);
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+  cursor: pointer;
+  list-style: none;
+  font: var(--dv-control);
+}
+.spv-setup summary::-webkit-details-marker { display: none }
+.spv-setup summary > span { flex: 1; min-width: 0 }
+.spv-setup summary small { margin-top: var(--space-1) }
+.spv-setup[open] summary > svg:last-child { transform: rotate(180deg) }
+.spv-setup p { max-width: 72ch; padding-block: var(--space-2) }
+.spv-mode {
+  font: var(--dv-caption);
+  color: var(--dv-success);
+  background: var(--dv-surface);
+  border-radius: var(--space-1);
+  padding: .125rem var(--space-2);
+}
+.spv-mode[data-mode=test] {
+  color: var(--dv-ink);
+  background: color-mix(in srgb, var(--dv-apricot) 45%, var(--dv-surface));
+}
+.spv-controls { align-items: end; gap: var(--space-3) }
+.spv-controls label { width: min(100%, 14.5rem); font: var(--dv-caption); font-weight: 650 }
+.spv-access .back { font: var(--dv-caption); font-weight: 650 }
+.spv-access p strong { color: var(--dv-success) }
+.spv-status, .spv-access p, .spv-setup p, .spv-results li p, .spv-pages {
+  color: var(--dv-muted);
+  font: var(--dv-caption);
+}
+.spv-search { position: relative; flex: 0 1 20rem }
+.spv-results h3 { scroll-margin-block: 6rem 1rem }
+.spv-search svg {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dv-muted);
+  pointer-events: none;
+}
+.spv-search input[type=search] { padding-left: 2.5rem }
+.spv-results ul { list-style: none; padding: 0; margin: 0 }
+.spv-results li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr) minmax(12rem, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--dv-divider);
+}
+.spv-results time { font: var(--dv-caption); font-weight: 650 }
+.spv-results li small, .spv-results li strong + p { margin-top: var(--space-1) }
+.spv-results li button { justify-self: end; font: var(--dv-control) }
+.spv-recorded {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  color: var(--dv-success);
+  font: var(--dv-caption);
+  font-weight: 650;
+}
+.spv-pages { justify-content: end; border-top: 1px solid var(--dv-divider); padding-top: var(--space-2) }
+.spv-pages span { margin-right: auto }
+@container (max-width: 44rem) {
+  .spv-results li { grid-template-columns: minmax(0, 1fr) minmax(10rem, 12rem); gap: var(--space-2) }
+  .spv-results li > :last-child { grid-column: 2; grid-row: 1 / span 2 }
+}
+@container (max-width: 32rem) {
+  .spv-heading > button, .spv-controls > *, .spv-controls label, .spv-search { flex: 1 1 100% }
+  .spv-access .spv-bar { gap: 0 }
+  .spv-results li { grid-template-columns: minmax(0, 1fr) }
+  .spv-results li > :last-child { grid-area: auto; margin-top: var(--space-1) }
+  .spv-results li button { width: 100% }
+  .spv-results li > :first-child { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3) }
+  .spv-results li > :first-child small { margin-top: 0 }
+}
