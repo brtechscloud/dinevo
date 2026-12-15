@@ -44,7 +44,12 @@ export async function sendDelivery(slug: string, pointId: string, delivery: Deli
   const { data, error } = await db.rpc('import_delivery', { venue_slug: slug, point_id: pointId, delivery })
   if (error?.code === '23505') throw new Error('Comanda a fost deja importată. Verifică numărul la partener.')
   if (error?.code === '40001') throw new Error('S-a schimbat punctul sau oferta. Verifică locul și prețurile.')
-  if (error?.code === 'PT409') throw new Error('Punctul are o rezervare activă. Alege alt loc pentru livrare.')
+  if (error?.code === 'PT409') {
+    if (error.message === 'Stoc insuficient.' || error.message === 'Produs indisponibil.') {
+      throw new Error(error.message + ' Verifică produsele și cantitățile din livrare.')
+    }
+    throw new Error('Punctul are o rezervare activă. Alege alt loc pentru livrare.')
+  }
   if (error?.code === '22023') throw new Error('Verifică partenerul, numărul comenzii și cantitățile.')
   if (error || !data) throw new Error('Trimiterea nu a fost confirmată. Verifică lista de livrări.')
 }
