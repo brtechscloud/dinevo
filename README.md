@@ -1,6 +1,8 @@
-# QR Menu Community
+# QR Menu
 
-Meniu digital open source pentru restaurante, baruri și cafenele, disponibil sub [licența MIT](LICENSE). Clientul scanează codul de pe masă și deschide meniul în browser, fără cont. Proprietarul poate schimba oferta și numele localului păstrând aceeași adresă și același cod QR.
+Meniu digital și solicitări de servire pentru restaurante, baruri și room service. Clientul scanează codul și deschide meniul în browser, cu sau fără cont. Proprietarul poate schimba oferta și numele localului păstrând aceeași adresă și același cod QR.
+
+Dezvoltăm toate funcționalitățile în acest depozit privat. [Versiunea publică inițială](https://github.com/brtechscloud/qr-menu/tree/16ebae7f8267516426f8e0ea8e63ea2d5dbf02eb) păstrează [licența MIT](LICENSE.community). Distribuția funcțiilor între ediții se decide ulterior.
 
 Interfața folosește React, TypeScript și Vite. Supabase asigură autentificarea, API-ul PostgREST și baza de date PostgreSQL.
 
@@ -13,7 +15,7 @@ npm ci
 npm run local
 ```
 
-[Deschide meniul Miez](http://127.0.0.1:5178/m/miez) · [Administrează localul tău](http://127.0.0.1:5178/admin)
+[Meniu demonstrativ](http://127.0.0.1:5178/m/miez) · [Administrare](http://127.0.0.1:5178/admin) · [Cont și servire](http://127.0.0.1:5178/servire)
 
 La prima pornire, [scriptul local](scripts/start-local.mjs) descarcă imaginile Docker necesare. Apoi pornește Supabase, aplică migrările restante și transmite către Vite adresa API și cheia publicabilă. Poți lucra fără cont Supabase extern și fără fișier `.env`.
 
@@ -46,14 +48,27 @@ Oprește serverul Vite cu Ctrl+C. În comanda de mai jos, înlocuiește `<IP_PRI
 npm run local -- <IP_PRIVAT>
 ```
 
-Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin` și scanează codul din meniul tău. Telefonul primește o versiune statică pe portul `5179`. Serverul de previzualizare acceptă doar GET și HEAD, iar proxy-ul deservește citirea meniului. Repornește comanda după modificări în codul interfeței. Pentru modificări în catalog, reîncarcă pagina de pe telefon.
+Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin`. Telefonul primește o versiune statică pe portul `5179`. Proxy-ul deservește citirea meniului și cele trei RPC-uri de client anonim pentru punctul de servire, solicitare și stare. Repornește comanda după modificări în codul interfeței. Pentru modificări în catalog, reîncarcă pagina de pe telefon.
+
+## Cereri de servire
+
+1. Ca administrator, din „Servire” deschide „Puncte de servire”. Adaugă „Masa 4”, „Bar” sau „Camera 12”. Fiecare punct are un QR propriu. Cel general rămâne pentru consultarea meniului.
+2. În „Echipă” generează un cod de invitație. Într-un profil separat, creează un cont în `/servire`, alege „Alătură-te echipei” și introdu codul plus un nume distinct în local. Codul este valabil 15 minute și se consumă la prima înscriere reușită.
+3. Ca vizitator, deschide linkul punctului și alege „Cheamă personalul”. Opțional, autentifică-te înainte. Cererea activă se păstrează la reîncărcarea filei.
+4. Ca ospătar, alege „Preia”, apoi „Încheie”. Clientul vede starea actualizată la următoarea citire, aproximativ la patru secunde. Un punct poate avea o singură cerere activă.
+
+Codul QR identifică punctul. Oricine are linkul poate solicita servirea. Confirmarea ocupării și verificarea prezenței fizice rămân de implementat.
 
 ## Ce poate face fiecare
 
 | Rol | Acces |
 | --- | --- |
-| Client | Citește meniul, filtrează după categorie și caută în nume și descrieri, inclusiv fără diacritice. Vede cantitatea, prețul și disponibilitatea. |
-| Proprietar | Administrează un singur meniu per cont. Poate schimba numele localului. Adaugă, editează, reordonează și șterge categorii și produse. Mută produsele între categorii și le marchează ca epuizate. |
+| Anonim | Citește meniul, caută inclusiv fără diacritice și filtrează după categorie. Poate cere servire prin QR-ul punctului. |
+| Client autentificat | Are același acces la meniu și poate iniția o cerere asociată contului. |
+| Angajat · ospătar | Vede coada localului, preia o cerere și o închide dacă îi este atribuită. |
+| Administrator · proprietar | Administrează localul, produsele, categoriile, disponibilitatea, punctele de servire și echipa. Poate prelua și închide solicitări. |
+
+Același cont poate administra un local și lucra în echipa altuia. Revocarea accesului unui ospătar mută solicitările sale active înapoi în coadă.
 
 În editorul de produse poți schimba numele, descrierea, cantitatea, prețul, fotografia și disponibilitatea. Prețurile acceptate sunt între 0,01 și 9.999,99 lei, stocate în bani întregi. Poți șterge o categorie după ce ai mutat sau șters toate produsele din ea.
 
@@ -80,12 +95,12 @@ Verifică proiectul țintă și lista [migrărilor](supabase/migrations/). După
 npx supabase db push --remote
 ```
 
-În CLI 3.6, `db push` fără `--remote` vizează baza locală. Păstrează schema `qr_menu_internal` în afara schemelor expuse prin API.
+În CLI 3.6, `db push` fără `--remote` vizează baza locală. Instanța completă include [servirea](supabase/migrations/20261215144200_service.sql) și [unicitatea numelor](supabase/migrations/20261215144800_staff_names.sql). Expune prin API doar schema `public`.
 
 1. Copiază [.env.example](.env.example) în `.env.local` și completează `VITE_SUPABASE_URL` și `VITE_SUPABASE_PUBLISHABLE_KEY` cu valorile din proiect. Folosește [cheia publicabilă](https://supabase.com/docs/guides/api/api-keys) cu prefixul `sb_publishable_`. Orice valoare `VITE_*` folosită de interfață poate fi citită în browser.
 2. Configurează în Supabase Auth [adresa aplicației și redirecționările permise](https://supabase.com/docs/guides/auth/redirect-urls). Dacă proiectul cere confirmare, deschide linkul primit prin e-mail înainte de autentificare.
 3. Rulează `npm run dev` pentru a folosi proiectul găzduit în dezvoltare. `npm run local` selectează întotdeauna instanța Docker.
-4. `npm run build` verifică TypeScript și generează `dist/`. Serverul care livrează fișierele trebuie să servească `index.html` și la accesarea directă a rutelor `/admin` și `/m/<slug>`.
+4. `npm run build` verifică TypeScript și generează `dist/`. Serverul trebuie să servească `index.html` pentru `/admin`, `/servire` și `/m/<slug>`. Permite în Auth întoarcerea la aceste rute pe domeniul aplicației. Pentru confirmări trimise în afara echipei configurează [SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
 ## Contribuții
 

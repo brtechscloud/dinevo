@@ -1,6 +1,6 @@
-# Datorie tehnică · QR Menu Community
+# Datorie tehnică · QR Menu
 
-Alege o singură fișă. De exemplu, poți cere „Implementează doar TD-01 din `community/technical-debt/` și verifică toate criteriile din fișă.”
+Alege o singură fișă. De exemplu, poți cere „Implementează doar TD-01 din `app/technical-debt/` și verifică toate criteriile din fișă.”
 
 Ordinea recomandată începe cu riscul de pierdere a modificărilor. Numerele identifică fișele și rămân stabile dacă prioritățile se schimbă.
 

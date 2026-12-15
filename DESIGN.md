@@ -1,4 +1,4 @@
-# QR Menu Community · Design
+# QR Menu · Design
 
 Miez este tema cafenelei demonstrative. Numele produsului, prețul și disponibilitatea trebuie să rămână ușor de citit pe telefon, inclusiv fără o fotografie.
 

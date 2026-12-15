@@ -1,8 +1,12 @@
-# Ghid de lucru pentru QR Menu Community
+# Ghid de lucru pentru QR Menu
+
+Dezvoltă o singură aplicație în acest depozit privat. Păstrează toate funcțiile și un singur model de identitate. Publicarea unei ediții reduse se decide ulterior.
 
 Citește [README](README.md), [arhitectura](ARCHITECTURE.md) și [ghidul vizual](DESIGN.md). Verifică `git status --short --branch` înainte să editezi. Păstrează modificările existente ale celorlalți contributori.
 
 ## Organizarea codului
+
+- Pentru servire, folosește `team` pentru personal și puncte QR, `guest` pentru parcursul clientului și `service` pentru coada personalului. Expune numai schema `public` prin PostgREST. Verifică rolurile per local și pentru fiecare operațiune.
 
 - În `src/features/`, pune autentificarea în `auth`, citirea și căutarea în `menu`, administrarea în `catalog` și generarea codului în `qr`. Ține cererile de date lângă funcția care le folosește.
 - Reutilizează clientul Supabase din `src/shared/api/`, componentele din `src/shared/ui/` și variabilele din `src/styles/tokens.css`. Păstrează textele interfeței în română, cu diacritice.

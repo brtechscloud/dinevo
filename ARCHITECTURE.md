@@ -1,4 +1,4 @@
-# Arhitectura QR Menu Community
+# Arhitectura QR Menu
 
 Fluxurile sunt organizate pe funcționalități. Componentele se compun de la controale mici la ecrane. Un formular specific produselor rămâne lângă modelul și operațiile sale.
 
@@ -6,13 +6,17 @@ Fluxurile sunt organizate pe funcționalități. Componentele se compun de la co
 src/
   main.tsx                montare React și ordinea stilurilor globale
   app/
-    App.tsx               rutele /, /m/<slug> și /admin
+    App.tsx               rutele /, /m/<slug>, /admin și /servire
+    ServicePage.tsx       cont, local activ și coada de servire
     MenuPage.tsx          compune meniul, filtrarea și comenzile editorului
   features/
     auth/                 sesiune, acces, inițializarea meniului
     menu/                 model, prețuri, filtrare, citire și afișare
     catalog/              formulare, validare și operații de scriere
     qr/                   URL canonic, copiere și export SVG
+    team/                 puncte QR, invitații și acces în echipă
+    guest/                solicitarea de servire și starea ei
+    service/              coada, preluarea și închiderea cererilor
   shared/
     api/                  clientul Supabase și tipurile schemei publice
     ui/                   controale, identitate, dialoguri și feedback
@@ -54,6 +58,14 @@ Versiunea este comună întregului catalog. Un proprietar care editează două p
 | Confirmare lipsă sau conexiune întreruptă | Editorul recitește meniul. Dacă citirea eșuează, formularul rămâne deschis. Reîncercarea repetă doar citirea. |
 
 O pagină publică deja deschisă vede datele noi la reîncărcare. Nu există abonament Realtime.
+
+## Identitate și servire
+
+Un cont Supabase Auth poate avea roluri diferite în localuri diferite. Un vizitator anonim nu are cont. Utilizatorul autentificat poate fi client fără să dețină un local. `menus.owner_id` stabilește administratorul, iar `qr_service.staff` leagă angajații de local. Operarea catalogului rămâne rezervată administratorului. Funcțiile SQL verifică permisiunile din sesiune, independent de opțiunile afișate în interfață.
+
+Linkul general este `/m/<slug>`. Un punct adaugă parametrul `?point=<uuid>`. RPC-urile publice verifică asocierea cu localul și întorc doar eticheta, identificatorul sau starea solicitării. Schema `qr_service` păstrează intern invitațiile, echipa, punctele și solicitările. API-ul de citire a catalogului nu enumeră punctele.
+
+Tranzițiile permise sunt `pending → accepted → done`. PostgreSQL serializează cererile pentru același punct și validează preluarea concurentă. Retragerea accesului unui ospătar eliberează cererile preluate de el. Clientul păstrează în `sessionStorage` identificatorul cererii active. Coada și cererea se actualizează la intervale de patru secunde.
 
 ## Cum adaugi o funcționalitate
 
