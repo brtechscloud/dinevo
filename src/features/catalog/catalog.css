@@ -4,6 +4,19 @@ dialog:has(.catalog-fields) {
 }
 
 .dialog-content:has(.catalog-fields) h2 { padding-right: var(--control-height) }
+.catalog-review {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--sold-out-surface);
+  border-radius: var(--radius-small);
+  font-size: var(--type-control);
+  overflow-wrap: anywhere;
+}
+.catalog-review p:first-child { font-weight: var(--weight-control); color: var(--sold-out-ink) }
+.catalog-review ul { padding-left: var(--space-5); margin: 0; min-width: 0 }
+.catalog-review .text-button { color: var(--action); min-height: var(--button-height) }
 .catalog-fields {
   min-width: 0;
   margin: 0;

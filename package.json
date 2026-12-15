@@ -1,11 +1,13 @@
 {
-  "name": "qr-menu-premium",
+  "name": "qr-menu",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "local": "node scripts/start-local.mjs",
     "stop": "supabase stop",
+    "db:types": "node scripts/database-types.mjs",
+    "db:types:check": "node scripts/database-types.mjs --check",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
@@ -15,6 +17,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "3.9.9",
     "supabase": "^3.6.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"

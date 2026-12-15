@@ -1,30 +1,8 @@
-export type Category = {
-  id: string
-  name: string
-  position: number
-}
+import type { fetchMenu } from './api'
 
-export type Product = {
-  id: string
-  category_id: string
-  category: string
-  position: number
-  name: string
-  description: string
-  portion: string
-  price_bani: number
-  available: boolean
-  sample_image: number | null
-  image_url: string | null
-}
-
-export type Menu = {
-  id: string
-  slug: string
-  name: string
-  categories: Category[]
-  products: Product[]
-}
+export type Menu = Awaited<ReturnType<typeof fetchMenu>>
+export type Category = Menu['categories'][number]
+export type Product = Menu['products'][number]
 
 export function asLei(bani: number) {
   return (bani / 100).toLocaleString('ro-RO', {

@@ -29,6 +29,15 @@ La prima pornire, [scriptul local](scripts/start-local.mjs) descarcă imaginile 
 3. În administrare, schimbă prețul la 17,50 lei și salvează. Reîncarcă pagina clientului. Noul preț apare la aceeași adresă. Exemplul public `/m/miez` rămâne la 16 lei.
 4. În „Cod QR”, copiază adresa sau descarcă fișierul SVG. Pentru tipar, generează codul de pe domeniul stabil al meniului. Adresele locale servesc doar la testare.
 
+### Două file editează același meniu
+
+1. Deschide `/admin` în două file ale aceluiași cont și intră în editorul aceluiași produs în ambele.
+2. În prima filă, schimbă prețul și salvează. În a doua, schimbă doar descrierea și apasă „Salvează modificările”.
+3. A doua filă afișează prețul salvat în prima și păstrează descrierea scrisă de tine. Alege „Actualizează formularul”. Verifică datele și salvează din nou. Dacă ai editat același câmp în ambele file, decide ce valoare păstrezi înainte să salvezi.
+4. Reîncarcă linkul meniului în fereastra privată. Clientul vede prețul nou și descrierea actualizată.
+
+Versiunea este comună meniului. Poți primi avertismentul și după o modificare la alt produs. Dacă se întrerupe conexiunea, folosește „Reîncearcă citirea” sau „Reîncarcă lista”. Ambele verifică ce există pe server fără a retrimite salvarea. Textul nesalvat se păstrează cât timp formularul rămâne deschis.
+
 ### Test pe telefon în aceeași rețea
 
 Oprește serverul Vite cu Ctrl+C. În comanda de mai jos, înlocuiește `<IP_PRIVAT>` cu adresa IPv4 privată a calculatorului, fără paranteze unghiulare.
@@ -62,7 +71,10 @@ npx supabase link --project-ref <PROJECT_REF>
 npx supabase db push --remote --dry-run
 ```
 
-Verifică proiectul țintă și lista migrărilor. Pe o bază nouă se aplică întâi [meniurile și produsele](supabase/migrations/20261215000100_menu.sql), apoi [categoriile și editarea catalogului](supabase/migrations/20261215000200_catalog.sql). Comanda următoare aplică migrările restante.
+Verifică proiectul țintă și lista [migrărilor](supabase/migrations/). După meniuri și categorii urmează [versiunea catalogului](supabase/migrations/20261215000300_catalog_revision.sql) și [răspunsurile pentru elementele indisponibile](supabase/migrations/20261215000400_missing_items.sql). Comanda următoare aplică migrările restante.
+
+> [!IMPORTANT]
+> Actualizează împreună baza și interfața. Versiunea anterioară a editorului folosește operații de scriere retrase. Încheie editările și reîncarcă filele de administrare după actualizare. Adresele publice și codurile QR rămân valabile.
 
 ```sh
 npx supabase db push --remote
@@ -77,4 +89,6 @@ npx supabase db push --remote
 
 ## Contribuții
 
-Consultă [arhitectura](ARCHITECTURE.md), [ghidul vizual](DESIGN.md) și [instrucțiunile de lucru](AGENTS.md).
+Consultă [arhitectura](ARCHITECTURE.md), [ghidul vizual](DESIGN.md) și [instrucțiunile de lucru](AGENTS.md). În [datoria tehnică](technical-debt/README.md) găsești câte o fișă pentru fiecare sarcină amânată.
+
+După o schimbare a schemei, pornește `npm run local` pentru aplicarea migrărilor și rulează `npm run db:types` într-un al doilea terminal. Include [contractul TypeScript](src/shared/api/database.types.ts) în aceeași schimbare cu migrarea. Verifică-l fără rescriere cu `npm run db:types:check`. Ambele comenzi citesc schema `public` din instanța locală. Buildul folosește contractul din depozit și nu necesită Docker.

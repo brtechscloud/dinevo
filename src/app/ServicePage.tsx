@@ -32,7 +32,7 @@ function Workspace({ logout }: { logout: () => void }) {
   }, [])
 
   useEffect(() => {
-    document.title = 'Servire · QR Menu Premium'
+    document.title = 'Servire · QR Menu'
     if (venues) return
     const controller = new AbortController()
     const { signal } = controller

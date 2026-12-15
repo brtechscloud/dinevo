@@ -12,7 +12,9 @@ export async function fetchPoint(slug: string, pointId: string, signal: AbortSig
     venue_slug: slug, point_id: pointId,
   }).abortSignal(signal)
   if (error && invalid(error.code)) return null
-  if (error || !data?.label) throw new Error('Locul nu a putut fi verificat.')
+  if (error || !data || typeof data !== 'object' || Array.isArray(data) || typeof data.label !== 'string') {
+    throw new Error('Locul nu a putut fi verificat.')
+  }
   return data.label
 }
 
@@ -28,6 +30,8 @@ export async function fetchStatus(pointId: string, requestId: string, signal: Ab
     point_id: pointId, request_id: requestId,
   }).abortSignal(signal)
   if (error && invalid(error.code)) return null
-  if (error || !['pending', 'accepted', 'done'].includes(data)) throw new Error('Starea cererii nu este disponibilă.')
+  if (error || (data !== 'pending' && data !== 'accepted' && data !== 'done')) {
+    throw new Error('Starea cererii nu este disponibilă.')
+  }
   return data
 }
