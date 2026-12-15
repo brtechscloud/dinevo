@@ -27,7 +27,9 @@ src/
     ordering/             participare, coș și nota oaspetelui
     orders/               opțiuni, confirmări, stații, pregătire și încasări
     inventory/            ingrediente, rețete, consum, achiziții și recepție
-      invoices/           citire CSV și XML UBL, asociere și verificare linii
+      invoices/           citire CSV, UBL și ZIP, conversie și verificare linii
+      company/            repartizare și recepții parțiale pe puncte de lucru
+      spv/                mesaje primite și previzualizare RO e-Factura
     insights/             clienți, fidelitate, istoric, marjă și timpi
     integrations/         import livrări, export POS și PMS
   shared/
@@ -35,6 +37,7 @@ src/
     ui/                   controale, identitate, dialoguri și feedback
     workspace.ts          datele localului și contractul ecranelor interne
   styles/                 tokeni, bază și reguli UI comune
+server/spv/               conector local OAuth ANAF pentru facturile primite
 supabase/migrations/      schema, RPC, granturi și politici RLS
 ```
 
@@ -105,7 +108,16 @@ Oaspetele poate chema personalul înainte de a primi PIN-ul. Cererea urmează `p
 
 Un produs dezactivat manual rămâne indisponibil indiferent de stoc. Pentru produsele cu rețetă și `auto_stock`, [verificarea stocului](supabase/migrations/20261215192000_availability.sql) limitează porțiile. La acceptare, PostgreSQL blochează ingredientele într-o ordine stabilă și însumează necesarul tuturor liniilor. Un deficit la un ingredient controlat anulează întreaga acceptare. Produsele gestionate exclusiv manual pot înregistra deficit.
 
-[Importul de facturi](src/features/inventory/invoices/parser.ts) citește CSV sau XML UBL în browser. Administratorul verifică ingredientele, unitățile, cantitățile și costurile înainte de `receive_invoice`. Recepția păstrează liniile validate. Unicitatea pe locație, furnizor și număr previne dublarea facturii.
+### Facturi pe firmă și stoc pe locație
+
+[O firmă](supabase/migrations/20261215204000_fiscal_companies.sql) este identificată prin proprietar și CIF. O locație poate avea cel mult o firmă activă. [Citirea gestiunii](supabase/migrations/20261215207000_bill_overview.sql) întoarce într-un singur instantaneu firma, destinațiile permise, toate livrările deschise și ultimele 100 de livrări încheiate. Un punct cu rest de primit nu poate fi scos din firmă.
+
+- [Importul](src/features/inventory/invoices/parser.ts) citește CSV, XML UBL și arhive ZIP în browser. Pentru o locație fără firmă se păstrează `receive_invoice`. Asocierea la o firmă blochează această cale directă în PostgreSQL.
+- [Repartizarea](supabase/migrations/20261215205000_company_bills.sql) creează un document și câte o livrare pentru fiecare locație destinatară. Cheia cererii identifică o retrimitere identică. Suma cantităților trebuie să coincidă exact cu fiecare linie acceptată. Stocul rămâne neschimbat.
+- [Recepția](supabase/migrations/20261215206000_company_receipts.sql) blochează livrarea, însumează recepțiile și verifică ingredientul și unitatea în locația curentă. Costul este cel al liniei salvate. Fiecare confirmare are propria cheie de cerere. Depășirea cantității anulează întreaga tranzacție.
+- [Conectorul local](server/spv/plugin.ts) verifică sesiunea activă și firma la fiecare cerere. Tokenurile ANAF rămân în memorie, izolate după utilizator, sesiune și CIF. Doar o descărcare din producție emite o dovadă HMAC pentru sesiune, CIF și ID-ul mesajului. Aceasta confirmă proveniența identificatorului. Liniile revizuite sunt date operaționale, iar semnătura Ministerului Finanțelor nu este validată. Baza păstrează liniile acceptate și identificatorii, fără arhiva originală.
+
+Un client extern care preia facturi verifică întâi `company_intake`. Pentru o firmă asociată folosește `allocate_company_bill` și apoi `confirm_bill_delivery` la locația destinatară. În lipsa unei confirmări se recitește lista livrărilor înainte de orice nouă scriere.
 
 Rapoartele folosesc vizite închise și ziua locală. Marja include doar produsele cu rețetă și cost cunoscut la acceptare. Exportul POS folosește data închiderii, iar exportul PMS data plății pe cameră. Livrările importate intră direct în fluxul de pregătire și consum.
 

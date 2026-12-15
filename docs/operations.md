@@ -87,10 +87,29 @@ Sunt acceptate JPEG, PNG, WebP, HEIC, HEIF și AVIF, în limita formatelor pe ca
 
 - În **Ingrediente → Corectează stocul**, introdu soldul numărat și motivul. Pentru o recepție manuală, înregistrează comanda în **Aprovizionare** și confirmă primirea.
 - În **Facturi → Încarcă factura**, alege un fișier UTF-8 în lei, de cel mult 2 MiB și 100 de linii. [Exemplul CSV](examples/reception.csv) folosește separatorul punct și virgulă. Sunt acceptate și virgula sau tabul. Coloanele sunt `furnizor`, `numar`, `data` (AAAA-LL-ZZ), `ingredient`, `unitate`, `cantitate`, `pret_unitar` fără TVA și opțional `moneda` (RON).
-- Pentru e-Factura extrage documentul XML UBL de tip `Invoice`. [Exemplul XML simplificat](examples/reception.xml) conține doar câmpurile pentru gestiune. Se folosește valoarea netă a liniei, iar în lipsa ei prețul raportat la cantitatea de bază. Arhivele ZIP, PDF-urile și fotografiile facturilor nu se importă.
-- Verifică ingredientele și unitățile. Gramele și mililitrii se convertesc în kg și litri. Pentru ambalaje, convertește cantitatea și prețul în unitatea din gestiune. Păstrează o singură linie per ingredient. Un ingredient nou creat în previzualizare rămâne în gestiune cu stoc zero dacă anulezi recepția.
-- Confirmă cantitățile și costurile înainte de salvare. Recepția actualizează soldurile și costurile împreună. Combinația locație, furnizor și număr factură este unică.
+- Pentru RO e-Factura încarcă un XML UBL `Invoice` în RON, tip 380, sau un ZIP de cel mult 10 MiB cu o singură factură. [Exemplul XML minimal](examples/reception.xml) este pentru o locație fără firmă. Se folosește valoarea netă a liniei, iar în lipsa ei prețul raportat la cantitatea de bază. PDF-urile, fotografiile și notele de credit nu sunt acceptate.
+- Gramele și mililitrii se convertesc în kg și litri. Pentru ambalaje, verifică raportul dintre cantitate și prețul pe unitate. Un ingredient nou creat în previzualizare rămâne în gestiune cu stoc zero dacă anulezi recepția.
+- La o locație fără firmă confirmă direct recepția cu o singură linie per ingredient. Istoricul acestor recepții rămâne disponibil și după asocierea firmei.
 - În **Rețete**, alocă ingredientele per porție și activează **Verifică automat stocul**. Dacă un ingredient e insuficient, produsul apare epuizat. Actualizarea meniului public are loc la revenirea în filă sau în aproximativ 15 secunde. Debifarea manuală are prioritate. Fără rețetă, disponibilitatea rămâne manuală. Un produs gestionat manual cu rețetă poate înregistra deficit.
+
+### O singură factură pentru mai multe puncte de lucru
+
+1. În **Locații → Firme → Adaugă firmă**, introdu denumirea și CIF-ul, apoi bifează locațiile. Folosește CIF-ul fictiv `12345678` pentru [factura demonstrativă](examples/spv-invoice.xml). Fiecare locație aparține unei singure firme. CIF-ul rămâne fix după salvare.
+2. Din **Gestiune → Facturi**, încarcă factura o singură dată. Pentru XML și ZIP, CIF-ul cumpărătorului trebuie să corespundă firmei. Un CSV se înregistrează pe firma locației. O factură deja repartizată nu se mai importă la a doua locație.
+3. Implicit, toate articolele merg la locația curentă. Poți muta toate liniile, schimba destinația unui articol sau folosi **Împarte**. Din cei 2 l de lapte alocă 1,2 l primei locații, apoi apasă **Pune restul** pentru cealaltă. Confirmă repartizarea. Operația creează livrări, fără intrări în stoc.
+4. La prima locație confirmă 1 l de lapte și 0,5 kg de cafea. Rămân de primit 0,2 l. Deschide gestiunea celeilalte locații și confirmă 0,8 l. Asociază fiecare articol cu un ingredient local în aceeași unitate. Lasă cantitatea goală dacă tot articolul sosește mai târziu.
+5. Revino la prima locație pentru diferență. Detaliile fiecărei livrări arată alocarea și recepțiile succesive. Administratorul operează numai în gestiunea locației deschise. Ospătarul nu are acces la facturi. Repartizarea salvată nu se poate muta ulterior între locații.
+
+### Conectarea la SPV
+
+Importul din fișier funcționează fără acces ANAF. Conectorul pentru facturi primite este opțional și rulează prin `npm run local`, numai la `http://127.0.0.1:5178`. Nu se include în site-ul static sau în previzualizarea de pe telefon.
+
+1. Verifică [înregistrarea OAuth la ANAF](https://static.anaf.ro/static/10/Anaf/Informatii_R/API/Oauth_procedura_inregistrare_aplicatii_portal_ANAF.pdf) și [apelurile RO e-Factura](https://mfinante.gov.ro/static/10/eFactura/prezentare%20apeluri%20API%20E-factura.pdf). Conectorul folosește adresa de revenire `https://127.0.0.1:5180/api/spv/callback`. Acceptarea adresei și autorizarea efectivă rămân de verificat cu o aplicație înregistrată.
+2. Configurează în mediul procesului sau în `.env.local` variabilele `ANAF_CLIENT_ID`, `ANAF_CLIENT_SECRET`, `ANAF_ENVIRONMENT=test`, `ANAF_TLS_CERT` și `ANAF_TLS_KEY`. Ultimele două sunt căi absolute către certificatul HTTPS local pentru `127.0.0.1` și cheia sa, în afara proiectului. Certificatul trebuie să fie acceptat de browser. Nu folosi cheia certificatului calificat ca fișier TLS al serverului. Evită prefixul `VITE_` pentru toate valorile ANAF.
+3. Repornește aplicația. În **Gestiune → Facturi**, verifică firma, alege **Conectează SPV** și autorizează accesul pentru CIF-ul asociat. Sesiunea folosește certificatul calificat la ANAF. O conexiune este comună locațiilor aceleiași firme din sesiunea curentă. Expiră după cel mult opt ore și se pierde la repornire.
+4. Alege 1, 7, 30 sau 60 de zile și apasă **Citește mesajele SPV**. Restrânge intervalul dacă depășești 500 de mesaje. În mediul de test poți doar previzualiza. Modul `ANAF_ENVIRONMENT=prod` permite repartizarea după descărcare. Este necesar accesul procesului la containerul PostgreSQL local pentru semnarea identificatorului descărcării.
+
+Conectorul nu emite facturi, nu verifică semnătura fiscală și nu arhivează documente. **Deconectează** elimină conexiunea locală a firmei din sesiunea curentă.
 
 ## O tură în aplicație
 

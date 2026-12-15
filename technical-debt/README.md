@@ -17,7 +17,7 @@ Ordinea recomandată începe cu riscul de pierdere a modificărilor. Numerele id
 | [TD-07](07-configurare-build.md) | Oprirea buildului când configurația lipsește sau e invalidă | — | De făcut |
 | [TD-08](08-lint.md) | Verificare statică pentru TypeScript și React | — | De făcut |
 | [TD-09](09-ci.md) | Integrare continuă cu verificările disponibile | — | De făcut |
-| [TD-10](10-integrari-live.md) | Plăți, POS, PMS, livrări, furnizori și SMTP în producție | Acces la furnizori | Parțial |
+| [TD-10](10-integrari-live.md) | Plăți, POS, PMS, livrări, furnizori, RO e-Factura și SMTP în producție | Acces la furnizori | Parțial |
 | [TD-11](11-google-maps.md) | Localizarea și intrarea publică a fiecărei locații pe Google Maps | Adresa locației | De evaluat |
 
 ## Cum lucrezi cu o fișă

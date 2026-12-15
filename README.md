@@ -22,7 +22,7 @@ The two order screenshots show the same request. Acceptance creates the kitchen 
 
 | User | Workflow |
 | --- | --- |
-| Owner | Set up locations, choose each team's starting screen, invite waiters, edit menus and photos, configure stations, receive invoices and review margins. |
+| Owner | Set up locations, choose each team's starting screen, invite waiters, edit menus and photos, configure stations, allocate supplier invoices across locations and review margins. |
 | Waiter | Join a location by invitation, start a shift, confirm a table or room, open a visit, handle requests, review orders, track preparation and split the bill. |
 | Guest | Browse without an account, choose an available table, bar seat or room on a plan or list, review an alternative, order and track the bill. |
 | Signed-in customer | Associate a visit with an account for order history and loyalty credit. |
@@ -61,7 +61,13 @@ Use fictional data on a trusted network. Local email confirmation is off. Docker
 
 <a id="încearcă-meniul-în-două-ferestre"></a>
 <a id="două-file-editează-același-meniu"></a>
-More walkthroughs cover [concurrent edits](docs/operations.md#două-file-editează-același-meniu), [phone preview](docs/operations.md#telefon-în-rețeaua-locală), [visual reservations](docs/operations.md#plan-și-rezervări) and [CSV or UBL imports](docs/operations.md#gestiune-și-facturi).
+### Receive one invoice across two locations
+
+An organization can run several legal entities. Link two locations to one company in **Locații → Firme** using the fictional buyer ID `12345678`. In **Gestiune → Facturi**, import the [sample supplier invoice](docs/examples/spv-invoice.xml) and split the two litres of milk between the locations. Confirm only what each one receives. The outstanding quantity stays on the invoice and each stock ledger records its own intake.
+
+[Allocation](supabase/migrations/20261215205000_company_bills.sql) validates the buyer, destinations and line totals. [Receipt](supabase/migrations/20261215206000_company_receipts.sql) locks the delivery, checks prior receipts and posts the stock movements atomically. Duplicate invoice numbers from the same supplier are rejected within the company.
+
+More walkthroughs cover [concurrent edits](docs/operations.md#două-file-editează-același-meniu), [phone preview](docs/operations.md#telefon-în-rețeaua-locală), [visual reservations](docs/operations.md#plan-și-rezervări) and [invoice imports](docs/operations.md#gestiune-și-facturi).
 
 ## Architecture and decisions
 
@@ -87,7 +93,7 @@ The [application shell](src/app) composes [feature modules](src/features). Each 
 
 For a separate Supabase project, see [configuration and hosting](docs/operations.md#configurare-pentru-un-proiect-supabase-separat). The local preview includes a guest-only LAN mode. Its URLs are temporary.
 
-Payments are recorded manually. POS and PMS integrations export data, and deliveries can be imported. Live payment processing, provider sync and production email require external services. Receipt import supports structured CSV and UBL XML in RON. It does not read scanned invoices. Validation currently relies on type checks, builds and manual walkthroughs. [Engineering backlog](technical-debt/README.md) · [Product scope](ROADMAP.md) · [Design](DESIGN.md)
+Payments are recorded manually. POS and PMS integrations export data, and deliveries can be imported. Live payment processing, provider sync and production email require external services. Invoice intake accepts CSV, UBL XML and RO e-Factura ZIP archives in RON. The [local SPV connector](docs/operations.md#conectarea-la-spv) requires ANAF credentials and has not been verified against a live account. Scans, credit notes and signature verification are outside its scope. Validation currently relies on type checks, builds and manual walkthroughs. [Engineering backlog](technical-debt/README.md) · [Product scope](ROADMAP.md) · [Design](DESIGN.md)
 
 ## Code provenance
 
