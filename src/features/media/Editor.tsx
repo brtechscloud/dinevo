@@ -39,7 +39,7 @@ function useEditor(kind: Kind, id?: string) {
     setError('')
     setPreparing(true)
     try {
-      const next = limit === 1 ? [] : [...photos]
+      const next: Photo[] = limit === 1 ? [] : [...photos]
       // Decode one file at a time to bound memory use on phones.
       for (const file of files) next.push(await preparePhoto(file))
       setPhotos(next)
@@ -57,7 +57,8 @@ function useEditor(kind: Kind, id?: string) {
   } : undefined
   return {
     photos, limit, add, error, loadError, change, loading, preparing, busy: preparing || loading,
-    reload: () => setRetry(value => value + 1),
+    reload() { setPhotos(original); setError(''); setRetry(value => value + 1) },
+    savedTarget: !!id,
     reset() { setPhotos(original); setError('') },
     remove(item: Photo) { setPhotos(photos.filter(image => image !== item)); setError('') },
     cover(item: Photo) { setPhotos([item, ...photos.filter(image => image !== item)]) },
@@ -112,10 +113,14 @@ export function MediaEditor({ media }: Props) {
           : (!multiple || media.photos.length < media.limit) && <Picker media={media} />}
         <small>{multiple ? 'Până la opt fotografii vizibile la rezervare. ' : ''}Maximum 20 MB pe fișier.</small>
         {media.error && <p className="error" role="alert">{media.error}</p>}
-        {media.change !== undefined && <div className="media-actions">
-          <small>{media.photos.length ? 'Fotografiile se actualizează la salvare.' : 'La salvare se șterg fotografiile încărcate.'}</small>
-          <button type="button" className="text-button" onClick={media.reset}>Revino la fotografiile inițiale</button>
-        </div>}
+        {media.change !== undefined && <small>{media.photos.length
+          ? 'Fotografiile se actualizează la salvare.' : 'La salvare se șterg fotografiile încărcate.'}</small>}
+        {media.savedTarget && <button className="text-button" type="button"
+          onClick={() => {
+            if (media.change === undefined || window.confirm('Renunți la schimbările nesalvate ale fotografiilor?')) media.reload()
+          }}>{multiple ? 'Reîncarcă galeria salvată' : 'Reîncarcă fotografia salvată'}</button>}
+        {!media.savedTarget && media.change !== undefined && <button type="button" className="text-button"
+          onClick={media.reset}>Renunță la fotografii</button>}
         {preview !== undefined && media.photos[preview] && <PhotoViewer images={media.photos} initial={preview}
           title="Previzualizare" close={() => setPreview(undefined)} />}
       </>}
