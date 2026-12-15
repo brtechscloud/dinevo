@@ -1,0 +1,52 @@
+@import '../../styles/workspace.css';
+
+.locations { min-height: 100dvh; background: var(--dv-paper); overflow-wrap: anywhere }
+.locations header { background: white; border-bottom: 1px solid var(--dv-divider) }
+.location-wrap { width: min(68rem, 92%); margin-inline: auto }
+.locations header .location-wrap, .location-heading, .location-tools, .location-info, .location-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.locations header .location-wrap { padding-block: 1rem; flex-wrap: wrap }
+.locations .platform-brand { margin-right: auto }
+.locations a { text-decoration: none; display: inline-flex; gap: .5rem; align-items: center; min-height: var(--dv-target) }
+.locations a:not(.primary) { color: var(--dv-action); font: var(--dv-control) }
+.locations a:not(.primary):hover { text-decoration: underline }
+.locations main { padding-block: clamp(2rem, 6vw, 4rem) }
+.location-heading { margin-bottom: 2rem }
+.location-heading h1 { font-size: clamp(1.75rem, 5vw, 2.8rem) }
+.location-heading .icon { color: var(--dv-muted) }
+.location-tools, .location-info { justify-content: space-between }
+.location-tools h2 { font-size: 1.125rem }
+.location-tools span { color: var(--dv-muted); padding-left: .35rem; font: var(--dv-caption) }
+.location-tools { flex-wrap: wrap; margin-bottom: 1rem }
+.location-list { background: white; padding: 0; margin: 0; border: 1px solid var(--dv-divider); border-radius: var(--dv-radius) }
+.location-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.location-row + .location-row { border-top: 1px solid var(--dv-divider) }
+.location-info { justify-content: start; gap: .75rem }
+.location-info h2 { font-size: 1.375rem }
+.location-row p { font: var(--dv-caption); color: var(--dv-muted); display: flex; align-items: center; gap: .375rem }
+.location-info p { margin-top: .5rem }
+.location-actions { flex-wrap: wrap; gap: .25rem 1.5rem }
+.location-launch { display: grid; grid-area: 1 / 2 / span 2; grid-template-columns: auto auto; gap: .5rem }
+.location-launch .primary { justify-content: center }
+.location-launch .icon { border: 1px solid var(--dv-border); color: var(--dv-action) }
+.location-launch :is(p, input) { grid-column: 1 / -1 }
+@media (max-width: 840px) {
+  .location-row { grid-template-columns: minmax(0, 1fr); gap: .75rem }
+  .location-info { justify-content: space-between }
+  .location-launch { grid-area: auto; grid-template-columns: 1fr auto }
+  .location-actions { gap: .25rem 1rem }
+}
+@media (max-width: 480px) {
+  .locations header a { order: 3; flex-basis: 100% }
+  .location-tools .primary { padding-inline: .75rem }
+  .locations .location-actions a { font-size: .9rem }
+}

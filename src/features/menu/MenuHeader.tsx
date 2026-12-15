@@ -10,8 +10,9 @@ export function MenuHeader({ menu, onQR, onLogout }: Props) {
     <div className="wrap header-inner">
       <Brand name={menu.name} miez={menu.slug === 'miez'} />
       <nav className="actions" aria-label="Acțiuni meniu">
+        {onLogout && <a className="back" href="/admin"><Store />Locații</a>}
         {(onLogout || menu.slug === 'miez') && import.meta.env.MODE !== 'phone' &&
-          <a className="back" href="/servire">Servire</a>}
+          <a className="back" href={onLogout ? '/servire/' + menu.slug : '/servire'}>Servire</a>}
         <button className="qr-button" onClick={onQR} aria-label="Cod QR"><QrCode /><span>Cod QR</span></button>
         {menu.slug === 'miez' && import.meta.env.MODE !== 'phone' &&
           <a className="admin-link" href="/admin"><Store />Administrare</a>}

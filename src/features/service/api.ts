@@ -9,6 +9,9 @@ function isRecord(value: Json): value is { [key: string]: Json | undefined } {
 
 function isVenue(value: Json): value is Venue {
   return isRecord(value) && typeof value.name === 'string' && typeof value.slug === 'string'
+    && typeof value.home === 'string' && typeof value.address === 'string'
+    && typeof value.organization === 'string' && typeof value.revision === 'string'
+    && (value.role === 'admin' ? typeof value.organization_revision === 'string' : value.organization_revision === null)
     && (value.role === 'admin' || value.role === 'waiter')
 }
 

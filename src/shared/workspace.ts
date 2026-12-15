@@ -1,4 +1,13 @@
-export type Venue = { slug: string, name: string, role: 'admin' | 'waiter' }
+export type Venue = {
+  slug: string
+  name: string
+  address: string
+  role: 'admin' | 'waiter'
+  home: string
+  organization: string
+  organization_revision: string | null
+  revision: string
+}
 export type Staff = { id: string, name: string, shift_since: string | null, mine: boolean }
 
 export type Visit = {

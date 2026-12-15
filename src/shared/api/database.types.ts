@@ -36,26 +36,35 @@ export type Database = {
       }
       menus: {
         Row: {
+          address: string
+          creation_key: string | null
           id: string
           name: string
           owner_id: string | null
           revision: string
           slug: string
+          staff_home: string
         }
         ComputedFields: never
         Insert: {
+          address?: string
+          creation_key?: string | null
           id?: string
           name: string
           owner_id?: string | null
           revision?: string
           slug: string
+          staff_home?: string
         }
         Update: {
+          address?: string
+          creation_key?: string | null
           id?: string
           name?: string
           owner_id?: string | null
           revision?: string
           slug?: string
+          staff_home?: string
         }
         Relationships: []
       }
@@ -281,6 +290,10 @@ export type Database = {
       remove_service_point: { Args: { point_id: string }; Returns: undefined }
       remove_staff: { Args: { member_id: string }; Returns: undefined }
       rename_menu: { Args: { expected_revision: string; venue_name: string }; Returns: undefined }
+      rename_organization: {
+        Args: { expected_revision: string; organization_name: string }
+        Returns: undefined
+      }
       request_reservation: {
         Args: {
           contact: string
@@ -326,6 +339,17 @@ export type Database = {
           venue_slug: string
         }
         Returns: undefined
+      }
+      save_location: {
+        Args: {
+          address: string
+          expected_revision?: string
+          request_id: string
+          staff_home: string
+          venue_name: string
+          venue_slug?: string
+        }
+        Returns: string
       }
       save_product: {
         Args: {

@@ -3,19 +3,23 @@ import { Problem, Waiting } from '../shared/ui/Feedback'
 import { MenuPage } from './MenuPage'
 
 const Account = lazy(() => import('../features/auth'))
+const Locations = lazy(() => import('../features/locations'))
 const ServicePage = lazy(() => import('./ServicePage'))
 
 export function App() {
   const path = location.pathname.replace(/\/+$/, '')
   const params = new URLSearchParams(location.search)
-  if (path === '/servire' && import.meta.env.MODE !== 'phone') {
+  const route = /^\/(admin|servire)(?:\/([a-z0-9-]+))?$/.exec(path)
+  if (route?.[1] === 'servire' && import.meta.env.MODE !== 'phone') {
     return <Suspense fallback={<Waiting />}>
-      <ServicePage returnTo={params.get('returnTo') ?? undefined} />
+      <ServicePage slug={route[2]} returnTo={params.get('returnTo') ?? undefined} />
     </Suspense>
   }
-  if (path === '/admin' && import.meta.env.MODE !== 'phone') {
+  if (route?.[1] === 'admin' && import.meta.env.MODE !== 'phone') {
     return <Suspense fallback={<Waiting />}>
-      <Account>{(slug, logout) => <MenuPage key={slug} slug={slug} onLogout={logout} />}</Account>
+      <Account>{(initial, logout) => <Locations key={initial} slug={route[2]} logout={logout}>
+        {slug => <MenuPage key={slug} slug={slug} onLogout={logout} />}
+      </Locations>}</Account>
     </Suspense>
   }
   const match = /^\/m\/([a-z0-9-]+)$/.exec(path)

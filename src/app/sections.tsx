@@ -1,7 +1,7 @@
 import { lazy, type ComponentType } from 'react'
 import {
   BellRing, BookOpen, CalendarDays, ChartColumn, ChefHat, CircleUserRound, LayoutGrid, Package,
-  Plug, ReceiptText, SlidersHorizontal, UsersRound, type LucideIcon,
+  Plug, ReceiptText, SlidersHorizontal, Store, UsersRound, type LucideIcon,
 } from 'lucide-react'
 import type { Board, WorkspaceProps } from '../shared/workspace'
 import { Queue } from '../features/service/Queue'
@@ -50,7 +50,7 @@ export function currentSection(role: Board['role'], hash: string): Section {
   return allowed.find(item => item.href === hash.split('?')[0]) ?? operations[0]
 }
 
-export function Sections({ board, active, close }: { board: Board, active: string, close: () => void }) {
+export function Sections({ slug, board, active, close }: { slug: string, board: Board, active: string, close: () => void }) {
   function item({ href, label, icon: Icon, count }: Section) {
     const total = count?.(board)
     return <a key={href} href={href} onClick={close} aria-current={active === href ? 'page' : undefined}>
@@ -62,7 +62,8 @@ export function Sections({ board, active, close }: { board: Board, active: strin
     {operations.map(item)}
     {board.role === 'admin' && <>
       <h2>Administrare</h2>
-      <a href="/admin"><BookOpen aria-hidden />Meniu</a>
+      <a href="/admin"><Store aria-hidden />Locații</a>
+      <a href={'/admin/' + slug}><BookOpen aria-hidden />Meniu</a>
       {management.map(item)}
     </>}
   </nav>

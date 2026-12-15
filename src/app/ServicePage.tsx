@@ -25,7 +25,7 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
   const { board, error, refresh, revision, live } = useBoard(slug, reload)
   const [hash, setHash] = useState(location.hash)
   const [expanded, setExpanded] = useState(false)
-  const page = currentSection(board?.role ?? current.role, hash)
+  const page = currentSection(board?.role ?? current.role, hash || '#' + current.home)
   const Screen = page.screen
 
   useEffect(() => {
@@ -54,8 +54,8 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
       <Brand />
       <div className="venue-picker">
         {venues.length === 1 ? <strong>{current.name}</strong> : <span className="select-field">
-          <select aria-label="Local activ" value={slug} onChange={event => select(event.target.value)}>
-            {venues.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}
+          <select aria-label="Locația activă" value={slug} onChange={event => select(event.target.value)}>
+            {venues.map(v => <option key={v.slug} value={v.slug}>{v.name}{v.address && ' · ' + v.address}</option>)}
           </select>
           <ChevronDown aria-hidden />
         </span>}
@@ -65,7 +65,7 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
       <IconButton label="Ieși din cont" onClick={logout}><LogOut /></IconButton>
     </header>
     <aside id="workspace-nav" className={expanded ? 'sidebar expanded' : 'sidebar'}>
-      <Sections board={board} active={page.href} close={() => setExpanded(false)} />
+      <Sections slug={slug} board={board} active={page.href} close={() => setExpanded(false)} />
       <JoinTeam joined={reload} />
     </aside>
     <main className="workspace-body" key={page.href}>
@@ -85,12 +85,15 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
   </div>
 }
 
-function Workspace({ logout }: { logout: () => void }) {
+function openLocation(slug: string) {
+  location.assign('/servire/' + encodeURIComponent(slug))
+}
+
+function Workspace({ logout, slug }: { logout: () => void, slug?: string }) {
   const [venues, setVenues] = useState<Venue[]>()
-  const [selected, setSelected] = useState('')
   const [error, setError] = useState('')
-  const reload = useCallback((slug = '') => {
-    setSelected(slug)
+  const reload = useCallback((joined?: string) => {
+    if (joined) return openLocation(joined)
     setVenues(undefined)
   }, [])
 
@@ -108,7 +111,24 @@ function Workspace({ logout }: { logout: () => void }) {
 
   if (error) return <Problem message={error} />
   if (!venues) return <Waiting />
-  const current = venues.find(v => v.slug === selected) ?? venues.find(v => v.role === 'admin') ?? venues[0]
+  const current = slug ? venues.find(v => v.slug === slug) : venues.length === 1 ? venues[0] : undefined
+  if (slug && !current) return <main className="dv message start-work">
+    <Brand />
+    <h1>Locație indisponibilă</h1>
+    <p>Contul curent nu are acces la această locație.</p>
+    <a className="primary" href="/servire">Locațiile mele</a>
+    <button className="back" onClick={logout}>Schimbă contul</button>
+  </main>
+  if (!current && venues.length) return <main className="dv message start-work">
+    <Brand />
+    <h1>Alege locația</h1>
+    {venues.map(v => <a className="dv-secondary" href={'/servire/' + v.slug + location.hash} key={v.slug}>
+      <Store />{v.name}{v.address && ' · ' + v.address}
+    </a>)}
+    {venues.some(v => v.role === 'admin') && <a className="back" href="/admin">Administrează locațiile</a>}
+    <JoinTeam joined={openLocation} />
+    <button className="back" onClick={logout}><LogOut />Ieși din cont</button>
+  </main>
   if (!current) return <main className="dv message start-work">
     <Brand />
     <h1>Contul meu</h1>
@@ -120,9 +140,9 @@ function Workspace({ logout }: { logout: () => void }) {
   </main>
 
   return <VenueBoard key={current.slug} venues={venues} current={current}
-    select={setSelected} reload={reload} logout={logout} />
+    select={openLocation} reload={reload} logout={logout} />
 }
 
-export default function ServicePage({ returnTo }: { returnTo?: string }) {
-  return <SessionGate returnTo={returnTo}>{logout => <Workspace logout={logout} />}</SessionGate>
+export default function ServicePage({ slug, returnTo }: { slug?: string, returnTo?: string }) {
+  return <SessionGate returnTo={returnTo}>{logout => <Workspace logout={logout} slug={slug} />}</SessionGate>
 }
