@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { createMenu } from '../../src/features/auth/api'
 import { addIngredient } from '../../src/features/inventory/api'
+import { money, qty } from '../../src/features/inventory/model'
 import { message, origin, type Session } from './session'
 
 const MiB = 1024 * 1024
@@ -21,17 +22,37 @@ function escape(value: unknown) {
     .replaceAll('"', '&quot;').replace(/[\u202a-\u202e\u2066-\u2069]/g, '')
 }
 
+function details(state: NonNullable<Session['latest']>) {
+  const raw = JSON.stringify(state.result ?? state.preview, null, 2)
+  if (!raw) return ''
+  const technical = '<pre>' + escape(raw) + '</pre>'
+  if (state.action !== 'receive_invoice' || !state.preview) return technical
+  const invoice = state.preview as {
+    supplier: string, number: string, issued_on: string, total_net_bani: number, warnings: string[],
+    lines: { ingredient: string, quantity: number, unit: string, unit_bani: number, net_bani: number }[],
+  }
+  const stock = (state.result as { stock?: { ingredient: string, stock: number, unit: string }[] } | undefined)?.stock
+  return `<h2>Factura ${escape(invoice.number)} · ${escape(invoice.supplier)}</h2>
+    <p>Data emiterii · ${escape(invoice.issued_on)}</p>
+    ${invoice.lines.map(line => `<p><strong>${escape(line.ingredient)}</strong> · ${qty(line.quantity)} ${escape(line.unit)}
+      × ${money(line.unit_bani)} = ${money(line.net_bani)}</p>`).join('')}
+    <b>Total fără TVA · ${money(invoice.total_net_bani)}</b>
+    ${invoice.warnings.map(w => '<p>' + escape(w) + '</p>').join('')}
+    ${stock ? '<h2>Stoc actual</h2>' + stock.map(line => `<p>${escape(line.ingredient)} · ${qty(line.stock)} ${escape(line.unit)}</p>`).join('') : ''}
+    <details><summary>Detaliile recepției</summary>${technical}</details>`
+}
+
 function page(session: Session, flash = '') {
   const form = (content: string, upload = false) => `<form method="post" ${upload ? 'enctype="multipart/form-data"' : ''}>
     <input type="hidden" name="csrf" value="${session.csrf}">${content}</form>`
   const state = session.latest
-  const review = state ? `<section><h2>${escape(state.location?.name ?? 'Cont')} · ${escape(state.action)}</h2>
+  const review = state ? `<section><h2>${escape(state.location?.name ?? 'Cont')} · ${state.action === 'receive_invoice' ? 'Recepție' : escape(state.action)}</h2>
     <p>${escape(state.location?.organization ?? '')} ${escape(state.location?.slug ?? '')}</p>
     <p>${escape(state.message)}</p>
-    <pre>${escape(JSON.stringify(state.result ?? state.preview, null, 2))}</pre>
+    ${details(state)}
     ${state.status === 'review' ? form(`<input type="hidden" name="proposal" value="${state.proposal}">
       ${state.action === 'join_visit' ? '<label>PIN-ul vizitei<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" required></label>' : ''}
-      <button name="action" value="confirm">Confirmă operațiunea #${state.proposal}</button>
+      <button name="action" value="confirm">${state.action === 'receive_invoice' ? 'Confirmă recepția' : 'Confirmă operațiunea #' + state.proposal}</button>
       <button class="secondary" name="action" value="cancel" formnovalidate>Anulează</button>`) : ''}
     </section>` : ''
   const invitation = session.invitation
