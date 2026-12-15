@@ -1,0 +1,84 @@
+.invoice {
+  container: invoice / inline-size;
+  background: var(--dv-surface);
+  color: var(--dv-text);
+  font: var(--dv-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  padding: clamp(14px, 3vw, 24px);
+  color-scheme: light;
+}
+.invoice *, .invoice ::before, .invoice ::after { box-sizing: border-box; min-width: 0 }
+.invoice h2, .invoice h3, .invoice p, .invoice ul, .invoice fieldset { margin: 0; padding: 0; border: 0 }
+.invoice h2 { font: var(--dv-title); font-size: clamp(1.25rem, 5cqi, 1.55rem); letter-spacing: -.025em }
+.invoice h3 { font: var(--dv-caption); margin: 1.2rem 0 .4rem; color: var(--dv-muted) }
+.invoice strong { font-weight: 680 }
+.invoice p, .invoice small, .inv-list li > span { display: block; font: var(--dv-caption); color: var(--dv-muted) }
+.invoice p { margin-top: .25rem }
+.invoice [role="alert"], .invoice .inv-missing { color: var(--dv-danger) }
+.invoice svg { flex: none }
+.inv-location, .inv-space, .inv-actions, .inv-success, .inv-alert strong, .invoice button, .invoice label.inv-check {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.inv-location { font: var(--dv-caption); color: var(--dv-action); margin-bottom: .35rem }
+.inv-space { justify-content: space-between }
+.inv-success { color: var(--dv-success); margin-top: 1rem }
+.inv-alert { background: var(--dv-paper); border-left: 3px solid var(--dv-apricot); padding: .8rem; margin-top: .9rem }
+.inv-alert p { color: var(--dv-text) }
+.invoice .inv-list { list-style: none; margin-block: 1.25rem .25rem }
+.inv-list li, .inv-stock { padding: .8rem 0; border-top: 1px solid var(--dv-divider) }
+.inv-list li { display: grid; align-items: center; grid-template-columns: 1.25fr 1fr .8fr; gap: .125rem .5rem }
+.inv-list li > span, .inv-list li > strong, .inv-stock strong, .inv-total strong { text-align: right }
+.inv-total { margin-top: .65rem; padding: .85rem 1rem; background: var(--dv-paper); border-radius: var(--dv-radius); font: var(--dv-caption) }
+.inv-total strong { font-size: 1.35rem; letter-spacing: -.02em }
+.inv-actions { justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap }
+.inv-actions small { margin-right: auto }
+.invoice button, .invoice input, .invoice select {
+  border: 1px solid var(--dv-border);
+  border-radius: var(--dv-radius);
+  background: var(--dv-surface);
+  color: var(--dv-text);
+  min-height: 2.75rem;
+  font: var(--dv-body);
+  padding: .45rem .6rem;
+}
+.invoice :is(button,input,select):focus-visible { outline: var(--dv-focus); outline-offset: var(--dv-focus-offset) }
+.invoice button {
+  justify-content: center;
+  cursor: pointer;
+  font: var(--dv-control);
+  font-size: .925rem;
+  color: var(--dv-action);
+  padding-inline: .85rem;
+  transition: background var(--dv-motion);
+}
+.invoice button.inv-edit, .invoice button[aria-label] { border-color: transparent; padding-inline: .25rem; min-width: 2.75rem; flex: none }
+.invoice button[aria-label] { color: var(--dv-danger) }
+.invoice button:enabled:hover { background: var(--dv-paper) }
+.invoice .inv-primary { background: var(--dv-action); color: var(--dv-on-action); border-color: transparent }
+.invoice .inv-primary:enabled:hover { background: var(--dv-action-hover) }
+.invoice button:disabled { opacity: .6; cursor: default }
+.invoice label { display: grid; gap: .25rem; font: var(--dv-caption); align-content: end }
+.invoice input, .invoice select { width: 100% }
+.invoice [type="checkbox"] { width: 1.25rem; min-height: 1.25rem; flex: none; accent-color: var(--dv-action) }
+.inv-check { margin-block: .9rem }
+.inv-fields, .inv-numbers { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem), 1fr)); gap: .8rem; margin-top: .8rem }
+.inv-numbers { grid-template-columns: .85fr 1fr 1fr; gap: .5rem }
+.inv-row { border-top: 1px solid var(--dv-divider); padding-block: .5rem; margin: .8rem 0 }
+@container invoice (width < 31rem) {
+  .inv-actions small { width: 100% }
+  .inv-list li { grid-template-columns: 1fr auto }
+  .inv-list li > span { grid-row: 2; text-align: left }
+  .inv-list li > strong { grid-column: 2; grid-row: 1/3; max-width: 34cqi }
+  .inv-total { padding: .7rem }
+  .inv-total strong { font-size: 1.15rem }
+  .inv-actions .inv-primary { flex: 1 1 auto }
+  .inv-actions button { padding-inline: .6rem }
+}
+@container invoice (width < 19rem) {
+  .inv-actions button { width: 100% }
+  .inv-numbers { grid-template-columns: 1fr 1fr }
+  .inv-numbers label:first-child { grid-column: 1/-1 }
+}
