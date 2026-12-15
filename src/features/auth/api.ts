@@ -30,7 +30,7 @@ export async function authenticate(email: string, password: string, registration
         email,
         password,
         options: {
-          emailRedirectTo: new URL(registration.redirectTo, location.origin).href,
+          emailRedirectTo: new URL(registration.redirectTo, globalThis.location?.origin).href,
           data: registration.initialName ? { initial_venue_name: registration.initialName } : {},
         },
       })

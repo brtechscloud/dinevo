@@ -12,17 +12,26 @@
     "cases:check": "node scripts/use-cases.mjs --check",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "chat:local": "node tools/dinevo-mcp/local.mjs",
+    "chat:stop": "node tools/dinevo-mcp/local.mjs --stop",
+    "chat:check": "tsc --noEmit -p tools/dinevo-mcp"
   },
   "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@xmldom/xmldom": "^0.9.12",
     "prettier": "3.9.9",
+    "sharp": "^0.35.6",
     "supabase": "^3.6.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "zod": "^4.6.7"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -32,5 +41,11 @@
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "imports": {
+    "#dinevo-client": {
+      "node": "./tools/dinevo-mcp/client.ts",
+      "default": "./src/shared/api/browser.ts"
+    }
   }
 }
