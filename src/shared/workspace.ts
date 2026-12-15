@@ -52,6 +52,7 @@ export type Board = {
 
 export type WorkspaceProps = {
   slug: string
+  venueLabel: string
   board: Board
   refresh: () => void
   revision: number

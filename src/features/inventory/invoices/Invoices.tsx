@@ -1,17 +1,20 @@
-import { FileUp } from 'lucide-react'
-import { date, money, qty, totalCost, type IngredientIndex, type Receipt } from '../model'
+import { ClipboardPaste, FileUp } from 'lucide-react'
+import { date, money, qty, totalCost, type IngredientIndex, type InvoiceSource, type Receipt } from '../model'
 
 type Props = {
   receipts: Receipt[]
   ingredients: IngredientIndex
-  upload: () => void
+  upload: (source: InvoiceSource) => void
 }
 
 export function Invoices({ receipts, ingredients, upload }: Props) {
   return <>
     <div className="inv-row">
       <p>Recepție din CSV sau XML e-Factura. Verifică liniile înainte de a actualiza stocul.</p>
-      <button className="primary" onClick={upload}><FileUp /> Încarcă factura</button>
+      <div className="dv-tools">
+        <button className="primary" onClick={() => upload('file')}><FileUp aria-hidden /> Încarcă factura</button>
+        <button className="dv-secondary" onClick={() => upload('paste')}><ClipboardPaste aria-hidden /> Lipește CSV</button>
+      </div>
     </div>
     {!receipts.length ? <p>Nu ai recepționat încă facturi.</p> :
       <div className="dv-scroll"><table className="dv-table">

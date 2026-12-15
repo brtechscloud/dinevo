@@ -1,7 +1,7 @@
 import { asLei } from '../../menu/model'
 import { decimal, type Ingredient, type IngredientIndex, type Invoice, type InvoiceLine } from '../model'
 import { parseCsv } from './csv'
-import { parseUbl } from './ubl'
+import { parseUbl, type XmlReader } from './ubl'
 
 type SourceLine = {
   name: string
@@ -56,7 +56,7 @@ function prepareLine(source: SourceLine, index: number, ingredients: Ingredient[
   return { index, source, ingredientId: match?.id ?? '', unit, quantity, price }
 }
 
-export async function readInvoice(file: File, ingredients: IngredientIndex): Promise<Draft> {
+export async function readInvoice(file: File, ingredients: IngredientIndex, reader?: XmlReader): Promise<Draft> {
   if (!file.size || file.size > 2 * 1024 * 1024) throw new Error('Alege un fișier de cel mult 2 MB, cu linii de factură.')
   if (!/\.(csv|xml)$/i.test(file.name)) throw new Error('Alege un fișier CSV sau XML UBL.')
   let text: string
@@ -66,7 +66,10 @@ export async function readInvoice(file: File, ingredients: IngredientIndex): Pro
     throw new Error('Nu am putut citi fișierul. Verifică dacă este salvat în UTF-8.')
   }
   if (text.includes('\0')) throw new Error('Încarcă un fișier text în format UTF-8.')
-  const invoice = /\.xml$/i.test(file.name) ? parseUbl(text) : parseCsv(text)
+  return prepareInvoice(/\.xml$/i.test(file.name) ? parseUbl(text, reader) : parseCsv(text), ingredients)
+}
+
+export function prepareInvoice(invoice: SourceInvoice, ingredients: IngredientIndex): Draft {
   const items = [...ingredients.values()]
   return { ...invoice, lines: invoice.lines.map((line, i) => prepareLine(line, i, items)) }
 }

@@ -1,8 +1,22 @@
 import type { SourceInvoice } from './parser'
 
+// Only the DOM subset shared by the browser and the server's XML reader.
+type XmlElement = {
+  localName: string | null
+  children: ArrayLike<XmlElement>
+  textContent: string | null
+  getAttribute(name: string): string | null
+}
+export type XmlReader = {
+  parseFromString(text: string, type: 'application/xml'): {
+    documentElement: XmlElement | null
+    getElementsByTagName(name: string): { length: number }
+  }
+}
+
 // Resolve immediate children by local name. UBL namespace prefixes vary,
 // and IDs are repeated throughout the supplier, tax and item subtrees.
-function field(node: Element | undefined, ...path: string[]): Element | undefined {
+function field(node: XmlElement | undefined, ...path: string[]): XmlElement | undefined {
   for (const key of path) {
     if (!node) return
     node = Array.from(node.children).find(child => child.localName === key)
@@ -10,15 +24,20 @@ function field(node: Element | undefined, ...path: string[]): Element | undefine
   return node
 }
 
-function value(node: Element | undefined, ...path: string[]) {
+function value(node: XmlElement | undefined, ...path: string[]) {
   return field(node, ...path)?.textContent?.trim() ?? ''
 }
 
-export function parseUbl(text: string): SourceInvoice {
+export function parseUbl(text: string, reader: XmlReader = new DOMParser()): SourceInvoice {
   if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new Error('Încarcă XML-ul UBL fără definiții de entități.')
-  const xml = new DOMParser().parseFromString(text, 'application/xml')
+  let xml
+  try {
+    xml = reader.parseFromString(text, 'application/xml')
+  } catch {
+    throw new Error('Verifică structura fișierului XML.')
+  }
   const root = xml.documentElement
-  if (root.localName !== 'Invoice' || xml.querySelector('parsererror')) {
+  if (root?.localName !== 'Invoice' || xml.getElementsByTagName('parsererror').length) {
     throw new Error('Încarcă o factură XML UBL de tip Invoice, extrasă din arhiva e-Factura.')
   }
   const party = field(root, 'AccountingSupplierParty', 'Party')

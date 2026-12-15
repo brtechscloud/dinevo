@@ -62,6 +62,9 @@ export type Editor =
   | { kind: 'purchase' }
   | { kind: 'resolve', order: Purchase, receive: boolean }
 
+export type InvoiceSource = 'file' | 'paste'
+export type InventoryEditor = Editor | { kind: 'invoice', source: InvoiceSource }
+
 export function stockReason(product: Dish, ingredients: IngredientIndex) {
   if (!product.available) return 'Oprit manual în meniu'
   if (!product.auto_stock || !product.recipe.length) return 'Disponibil'

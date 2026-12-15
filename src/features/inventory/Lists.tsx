@@ -1,10 +1,10 @@
 import { Plus } from 'lucide-react'
-import { date, money, qty, stockReason, totalCost, type Editor, type IngredientIndex, type Overview } from './model'
+import { date, money, qty, stockReason, totalCost, type InventoryEditor, type IngredientIndex, type Overview } from './model'
 import { Invoices } from './invoices/Invoices'
 
 export const sections = ['Ingrediente', 'Rețete', 'Aprovizionare', 'Facturi', 'Mișcări'] as const
 export type Section = typeof sections[number]
-type Props = { data: Overview, ingredients: IngredientIndex, edit: (editor: Editor | { kind: 'invoice' }) => void }
+type Props = { data: Overview, ingredients: IngredientIndex, edit: (editor: InventoryEditor) => void }
 
 function Stock({ data, edit }: Props) {
   const low = data.ingredients.filter(item => item.stock <= item.minimum)
@@ -111,7 +111,7 @@ function Movements({ data, ingredients }: Props) {
 
 export function List({ section, ...props }: Props & {section: Section}) {
   if (section === 'Facturi') return <Invoices receipts={props.data.invoices} ingredients={props.ingredients}
-    upload={() => props.edit({ kind: 'invoice' })} />
+    upload={source => props.edit({ kind: 'invoice', source })} />
   if (!props.ingredients.size || section === 'Ingrediente') return <Stock {...props} />
   if (section === 'Rețete') return <Recipes {...props} />
   if (section === 'Aprovizionare') return <Purchases {...props} />

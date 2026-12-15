@@ -20,6 +20,10 @@ type Props = {
   logout: () => void
 }
 
+function venueLabel(venue: Venue) {
+  return venue.name + (venue.address ? ' · ' + venue.address : '')
+}
+
 function VenueBoard({ venues, current, select, reload, logout }: Props) {
   const { slug } = current
   const { board, error, refresh, revision, live } = useBoard(slug, reload)
@@ -55,7 +59,7 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
       <div className="venue-picker">
         {venues.length === 1 ? <strong>{current.name}</strong> : <span className="select-field">
           <select aria-label="Locația activă" value={slug} onChange={event => select(event.target.value)}>
-            {venues.map(v => <option key={v.slug} value={v.slug}>{v.name}{v.address && ' · ' + v.address}</option>)}
+            {venues.map(v => <option key={v.slug} value={v.slug}>{venueLabel(v)}</option>)}
           </select>
           <ChevronDown aria-hidden />
         </span>}
@@ -78,7 +82,7 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       <Suspense fallback={<p role="status">Se încarcă…</p>}>
-        <Screen slug={slug} board={board} refresh={refresh} revision={revision} />
+        <Screen slug={slug} venueLabel={venueLabel(current)} board={board} refresh={refresh} revision={revision} />
       </Suspense>
     </main>
     <Alerts board={board} />
@@ -123,7 +127,7 @@ function Workspace({ logout, slug }: { logout: () => void, slug?: string }) {
     <Brand />
     <h1>Alege locația</h1>
     {venues.map(v => <a className="dv-secondary" href={'/servire/' + v.slug + location.hash} key={v.slug}>
-      <Store />{v.name}{v.address && ' · ' + v.address}
+      <Store />{venueLabel(v)}
     </a>)}
     {venues.some(v => v.role === 'admin') && <a className="back" href="/admin">Administrează locațiile</a>}
     <JoinTeam joined={openLocation} />
