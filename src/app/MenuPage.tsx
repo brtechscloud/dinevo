@@ -12,10 +12,11 @@ import './manager.css'
 
 const CatalogDialog = lazy(() => import('../features/catalog').then(module => ({ default: module.CatalogDialog })))
 const QRDialog = lazy(() => import('../features/qr/QRDialog').then(module => ({ default: module.QRDialog })))
+const GuestService = lazy(() => import('../features/guest').then(module => ({ default: module.GuestService })))
 
-type Props = { slug: string, onLogout?: () => void }
+type Props = { slug: string, onLogout?: () => void, pointId?: string }
 
-export function MenuPage({ slug, onLogout }: Props) {
+export function MenuPage({ slug, onLogout, pointId }: Props) {
   const { menu, error, refresh } = useMenu(slug, Boolean(onLogout))
   const [category, select] = useState<string>()
   const [query, search] = useState('')
@@ -46,6 +47,7 @@ export function MenuPage({ slug, onLogout }: Props) {
   return <>
     <MenuHeader menu={menu} onQR={() => setTarget({kind: 'qr'})} onLogout={onLogout} />
     <main className="wrap menu">
+      {pointId && <Suspense fallback={null}><GuestService slug={slug} pointId={pointId} /></Suspense>}
       <div className={onLogout ? 'title-row managing' : 'title-row'}>
         <h1>{onLogout ? 'Editează meniul' : 'Meniu'}</h1>
         <MenuSearch value={query} change={search} />
@@ -70,10 +72,10 @@ export function MenuPage({ slug, onLogout }: Props) {
     </main>
     <footer className="wrap">
       <span>{slug === 'miez' ? 'Miez este o cafenea fictivă. Meniu demonstrativ.' : menu.name}</span>
-      <span>QR Menu Community</span>
+      <span>QR Menu Premium</span>
     </footer>
     <Suspense fallback={<div className="notice" role="status">Se încarcă…</div>}>
-      {target?.kind === 'qr' ? <QRDialog name={menu.name} slug={slug} close={close} /> :
+      {target?.kind === 'qr' ? <QRDialog name={menu.name} slug={slug} pointId={pointId} close={close} /> :
         onLogout && target && <CatalogDialog menu={menu} target={target} close={close} saved={saved} />}
     </Suspense>
     {notice && !target && <Notice message={notice} dismiss={dismiss} />}

@@ -14,8 +14,11 @@ function download(svg: SVGSVGElement, slug: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function QRDialog({ name, slug, close }: { name: string, slug: string, close: () => void }) {
+type Props = { name: string, slug: string, pointId?: string, close: () => void }
+
+export function QRDialog({ name, slug, pointId, close }: Props) {
   const link = new URL('/m/' + slug, import.meta.env.VITE_MENU_ORIGIN || location.origin)
+  if (pointId) link.searchParams.set('point', pointId)
   const [copied, setCopied] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   const svg = useRef<SVGSVGElement>(null)
@@ -38,6 +41,8 @@ export function QRDialog({ name, slug, close }: { name: string, slug: string, cl
       <IconButton label="Copiază adresa" onClick={copy}>{copied ? <Check /> : <Copy />}</IconButton>
     </div>
     {copied && <span role="status">Adresa a fost copiată.</span>}
-    <button className="primary" onClick={() => svg.current && download(svg.current, slug)}><Download />Descarcă SVG</button>
+    <button className="primary" onClick={() => svg.current && download(svg.current, pointId ? slug + '-' + pointId : slug)}>
+      <Download />Descarcă SVG
+    </button>
   </Dialog>
 }

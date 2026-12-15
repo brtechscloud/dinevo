@@ -1,24 +1,26 @@
 import { db } from '../../shared/api/supabase'
 
-export type Owner = { id: string, initialName: string }
+export type AccountSession = { id: string, email: string, initialName: string }
 
-export function observeOwner(onChange: (owner: Owner | null) => void) {
+export function observeSession(onChange: (account: AccountSession | null) => void) {
   const { data } = db.auth.onAuthStateChange((_event, session) => {
     const user = session?.user
     const name = user?.user_metadata?.initial_venue_name
-    onChange(user ? { id: user.id, initialName: typeof name === 'string' ? name.trim() : '' } : null)
+    onChange(user ? { id: user.id, email: user.email ?? '', initialName: typeof name === 'string' ? name.trim() : '' } : null)
   })
   return () => data.subscription.unsubscribe()
 }
 
-export async function authenticate(email: string, password: string, name?: string) {
-  const { data, error } = name
+type Registration = { redirectTo: string, initialName?: string }
+
+export async function authenticate(email: string, password: string, registration?: Registration) {
+  const { data, error } = registration
     ? await db.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: new URL('/admin', location.origin).href,
-          data: { initial_venue_name: name },
+          emailRedirectTo: new URL(registration.redirectTo, location.origin).href,
+          data: registration.initialName ? { initial_venue_name: registration.initialName } : {},
         },
       })
     : await db.auth.signInWithPassword({ email, password })

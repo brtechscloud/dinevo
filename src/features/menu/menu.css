@@ -9,6 +9,8 @@
 }
 header:has(> .header-inner) { border-bottom: 1px solid var(--line) }
 .header-inner { min-height: 88px; padding-block: var(--space-4) }
+.header-inner:has(.qr-button:only-child) { flex-wrap: nowrap }
+.header-inner:has(.qr-button:only-child) .actions { flex-shrink: 0 }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.4rem; max-width: 100% }
 .qr-button { min-height: var(--button-height) }
 .qr-button:hover { color: var(--link-hover) }

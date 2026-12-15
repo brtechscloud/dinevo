@@ -1,0 +1,46 @@
+.team-trigger {
+  min-height: var(--button-height);
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-3);
+  color: var(--action);
+}
+.team-trigger:hover { background: var(--surface-hover) }
+.manager-tools .team-trigger { flex: 0 0 auto }
+
+.team-fields, .team-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.team-fields { min-width: 0; margin: 0; padding: 0; border: 0 }
+.team-fields p { font-size: var(--type-small) }
+.team-fields ul { margin: 0; padding: 0; list-style: none }
+.team-fields li, .team-confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.team-fields li { border-top: 1px solid var(--line); padding-block: var(--space-2) }
+.team-fields strong { margin-right: auto; overflow-wrap: anywhere }
+.team-fields li .icon:last-child { color: var(--danger) }
+.team-confirm { flex-wrap: wrap; justify-content: space-between }
+.team-confirm .primary { width: auto; background: var(--danger) }
+.team-confirm .primary:not(:disabled):hover { background: var(--sold-out-ink) }
+
+.team-invite code {
+  display: block;
+  padding: var(--space-3);
+  text-align: center;
+  font-size: var(--type-control);
+  overflow-wrap: anywhere;
+  color: var(--action);
+  background: var(--surface-hover);
+  border-radius: var(--control-radius);
+  user-select: all;
+}
+
+@media (max-width: 450px) {
+  .dialog-content:has(.team-fields, .team-confirm) { --type-dialog: 1.5rem }
+  .team-trigger { padding-inline: var(--space-2); font-size: var(--type-small) }
+  .team-invite code { max-width: calc(16ch + 2 * var(--space-3)); justify-self: center }
+}

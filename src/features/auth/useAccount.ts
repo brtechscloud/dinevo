@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createMenu, getMenuSlug, observeOwner, signOut, type Owner } from './api'
+import { createMenu, getMenuSlug, observeSession, signOut, type AccountSession } from './api'
 
-export function useOwner() {
-  const [owner, setOwner] = useState<Owner | null>()
-  useEffect(() => observeOwner(setOwner), [])
-  return owner
+export function useSession() {
+  const [session, setSession] = useState<AccountSession | null>()
+  useEffect(() => observeSession(setSession), [])
+  return session
 }
 
 export function useOwnerMenu(initialName: string) {

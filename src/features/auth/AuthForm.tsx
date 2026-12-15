@@ -25,8 +25,9 @@ function PasswordField({ signup }: { signup: boolean }) {
   </div>
 }
 
-export function AuthForm({ setup }: { setup?: Setup }) {
-  const [signup, setSignup] = useState(true)
+export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: string }) {
+  const [signup, setSignup] = useState(!clientPath?.startsWith('/m/'))
+  const needsVenue = signup && !clientPath
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -44,7 +45,7 @@ export function AuthForm({ setup }: { setup?: Setup }) {
     const name = String(form.get('name') ?? '').trim()
     setError('')
     setNotice('')
-    if (signup && !name) {
+    if (needsVenue && !name) {
       setError('Introdu numele localului.')
       return
     }
@@ -57,7 +58,10 @@ export function AuthForm({ setup }: { setup?: Setup }) {
       }
       const email = String(form.get('email')).trim()
       const password = String(form.get('password'))
-      const result = await authenticate(email, password, signup ? name : undefined)
+      const registration = signup
+        ? { redirectTo: clientPath ?? '/admin', initialName: needsVenue ? name : undefined }
+        : undefined
+      const result = await authenticate(email, password, registration)
       if (result === 'confirm-email') {
         setNotice('Verifică e-mailul pentru confirmare, apoi intră în cont.')
         setSignup(false)
@@ -70,14 +74,16 @@ export function AuthForm({ setup }: { setup?: Setup }) {
   }
 
   return <main className="account">
-    <a className="back" href="/">Înapoi la meniu</a>
+    <a className="back" href={clientPath?.startsWith('/m/') ? clientPath : '/'}>Înapoi la meniu</a>
     <div className="auth-layout">
       <div className="auth-image" aria-hidden="true"><div className="photo" /></div>
       <form className="auth-form" onSubmit={submit}>
         <Brand name="QR Menu" />
         <h1>{setup ? 'Primul meniu' : signup ? 'Creează un cont' : 'Intră în cont'}</h1>
-        <p>{signup ? 'Meniul inițial este o copie a meniului Miez.' : 'Administrează meniul localului tău.'}</p>
-        {signup && <label>Numele localului
+        <p>{clientPath
+          ? 'Acces pentru clienți și personal.'
+          : signup ? 'Meniul inițial este o copie a meniului Miez.' : 'Administrează meniul localului tău.'}</p>
+        {needsVenue && <label>Numele localului
           <input name="name" autoComplete="organization" required maxLength={80}
             defaultValue={setup?.initialName} placeholder="Cafeneaua mea" />
         </label>}
@@ -100,6 +106,9 @@ export function AuthForm({ setup }: { setup?: Setup }) {
               {signup ? 'Intră în cont' : 'Creează un cont'}
             </button>
           </div>}
+        {clientPath
+          ? <a className="back" href="/admin">Administrează un local</a>
+          : <a className="back" href="/servire">Acces clienți și personal</a>}
       </form>
     </div>
   </main>
