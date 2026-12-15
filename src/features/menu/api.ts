@@ -1,9 +1,8 @@
 import { db } from '../../shared/api/supabase'
-import type { Menu } from './model'
 
-export async function fetchMenu(slug: string, signal: AbortSignal): Promise<Menu> {
+export async function fetchMenu(slug: string, signal: AbortSignal) {
   const { data, error } = await db.from('menus')
-    .select(`id, name, slug, categories(id, name, position),
+    .select(`id, name, slug, revision, categories(id, name, position),
       products(id, category_id, category, position, name, description, portion, price_bani, available, sample_image, image_url)`)
     .eq('slug', slug)
     .order('position', { referencedTable: 'categories' })

@@ -17,7 +17,7 @@ function ProductPhoto({ item }: {item: Product}) {
   </div>
 }
 
-export function ProductCard({ item, onEdit }: {item: Product, onEdit?: () => void}) {
+export function ProductCard({ item, onEdit, locked }: {item: Product, onEdit?: () => void, locked: boolean}) {
   return <article className="dish">
     <ProductPhoto item={item} />
     <div className="dish-info">
@@ -28,6 +28,6 @@ export function ProductCard({ item, onEdit }: {item: Product, onEdit?: () => voi
         {item.portion && <span>{item.portion}</span>}
       </div>
     </div>
-    {onEdit && <IconButton className="edit" label={'Editează ' + item.name} onClick={onEdit}><Pencil /></IconButton>}
+    {onEdit && <IconButton className="edit" aria-disabled={locked} label={'Editează ' + item.name} onClick={onEdit}><Pencil /></IconButton>}
   </article>
 }
