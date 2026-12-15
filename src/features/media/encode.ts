@@ -1,3 +1,4 @@
+import { newId } from '../../shared/id'
 // Only locally re-encoded pixels leave the device. Never send the source file or EXIF metadata.
 async function encode(source: HTMLImageElement, edge: number, limit: number, quality: number) {
   const canvas = document.createElement('canvas')
@@ -43,7 +44,7 @@ export async function preparePhoto(file: File) {
     }
     const photo = await encode(image, 1440, 320 * 1024, .84)
     const thumb = await encode(image, 224, 18 * 1024, .76)
-    return { id: crypto.randomUUID(), photo, thumb }
+    return { id: newId(), photo, thumb }
   } finally {
     URL.revokeObjectURL(url)
   }

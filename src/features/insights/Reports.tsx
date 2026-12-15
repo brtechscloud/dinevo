@@ -46,7 +46,7 @@ function ProductReport({ products }: Pick<Report, 'products'>) {
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="dv-insight-note">Produsele sunt grupate după numele de la comandă. Marja este diferența dintre vânzări și costul ingredientelor. Prepararea se măsoară de la trimiterea comenzii până când produsul este marcat ca gata.</p>
+    <p className="dv-insight-note">Produsele sunt grupate după numele de la comandă. Marja este diferența dintre vânzări și costul ingredientelor. Prepararea se măsoară de la intrarea în pregătire până când produsul este marcat ca gata.</p>
   </section>
 }
 

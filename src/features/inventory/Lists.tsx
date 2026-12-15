@@ -35,7 +35,7 @@ function Stock({ data, edit }: Props) {
 function Recipes({ data, ingredients, edit }: Props) {
   if (!data.products.length) return <p>Adaugă un produs în meniu pentru a-i defini rețeta.</p>
   return <>
-    <p>Stocul scade când clientul trimite comanda. Costul pe porție folosește ultimul preț de achiziție.</p>
+    <p>Stocul scade când personalul acceptă comanda. Costul pe porție folosește ultimul preț de achiziție.</p>
     <div className="dv-scroll"><table className="dv-table"><thead><tr>
       <th>Produs</th><th>Ingrediente pe porție</th><th>Cost</th><th>Preț meniu</th><th>Disponibilitate</th><th>Rețetă</th>
     </tr></thead><tbody>

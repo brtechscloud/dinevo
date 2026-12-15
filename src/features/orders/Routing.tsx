@@ -1,3 +1,4 @@
+import { newId } from '../../shared/id'
 import { useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Dialog } from '../../shared/ui/Dialog'
@@ -66,7 +67,7 @@ function EditRoute({ product, changed, close, refresh }: Props) {
         </IconButton>
       </div>)}
       {options.length < 30 && <button className="dv-secondary" type="button" disabled={busy}
-        onClick={() => setOptions([...options, { key: crypto.randomUUID(), name: '', price: '0' }])}>
+        onClick={() => setOptions([...options, { key: newId(), name: '', price: '0' }])}>
         <Plus />Adaugă o opțiune
       </button>}
       {changed ? <p className="error" role="alert">Produsul s-a modificat între timp. Închide și verifică lista actualizată.</p>
