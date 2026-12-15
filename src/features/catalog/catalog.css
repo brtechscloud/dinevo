@@ -1,0 +1,67 @@
+dialog:has(.catalog-fields) {
+  --dialog-width: 29rem;
+  max-height: calc(100dvh - var(--space-6));
+}
+
+.dialog-content:has(.catalog-fields) h2 { padding-right: var(--control-height) }
+.catalog-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.catalog-fields .catalog-form, .catalog-categories, .catalog-confirm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.catalog-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.catalog-tools, .catalog-order, .catalog-categories li {
+  display: flex;
+  align-items: center;
+}
+
+.catalog-tools {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.catalog-tools p { font-size: var(--type-small) }
+.catalog-remove { min-height: var(--button-height); color: var(--danger); margin-left: auto }
+.catalog-remove:hover { text-decoration: underline; text-underline-offset: .2em }
+.catalog-confirm .primary { width: auto; background: var(--danger) }
+.catalog-confirm .primary:not(:disabled):hover { background: var(--sold-out-ink) }
+.catalog-order { flex: none }
+.catalog-order .icon:disabled { opacity: .3 }
+
+.catalog-categories .text-button { justify-self: start }
+.catalog-categories ul { margin: 0; padding: 0; list-style: none }
+.catalog-categories li { min-height: 4rem; border-top: 1px solid var(--line); padding-block: var(--space-2) }
+.catalog-category { margin-right: auto; padding-right: var(--space-2); overflow-wrap: anywhere }
+.catalog-category span { display: block; color: var(--subtle); font-size: var(--type-small) }
+
+@media (max-width: 450px) {
+  .dialog-content:has(.catalog-fields) h2 { font-size: 1.5rem }
+}
+
+@media (max-height: 820px) {
+  .dialog-content:has(.catalog-fields) { gap: var(--space-3); padding: var(--space-6) }
+  .catalog-fields { --control-height: var(--button-height) }
+  .catalog-fields .catalog-form { gap: var(--space-2) }
+  .catalog-fields label { gap: var(--space-1) }
+}
+
+@media (max-width: 360px) {
+  .dialog-content:has(.catalog-fields) { padding-inline: var(--space-4) }
+  .dialog-content:has(.catalog-fields) h2 { font-size: var(--type-heading) }
+  .catalog-order .icon { width: 2.25rem }
+  .catalog-confirm .primary { width: 100% }
+}

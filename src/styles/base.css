@@ -1,0 +1,29 @@
+*, *::before, *::after { box-sizing: border-box }
+
+:root {
+  font: 100%/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  scrollbar-color: var(--scrollbar) var(--paper);
+  caret-color: var(--action);
+}
+
+body, h1, h2, p { margin: 0 }
+body:has(dialog[open]) { overflow: hidden }
+::selection { color: var(--on-action); background: var(--action) }
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset) }
+
+h1, h2 {
+  font-family: var(--serif);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  overflow-wrap: anywhere;
+}
+h1 { font-size: var(--type-title); font-weight: 570 }
+h2 { font-size: var(--type-heading); font-weight: 580 }
+
+a { color: inherit; text-underline-offset: .2em }
+button, input, select, textarea { color: inherit; font: inherit }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button { padding: 0; background: none; border: 0; cursor: pointer }
+button:disabled { cursor: default; opacity: .58 }

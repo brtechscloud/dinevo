@@ -1,0 +1,24 @@
+.manager-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.manager-tools button {
+  min-height: var(--button-height);
+  min-width: 0;
+  width: auto;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--type-control);
+}
+.manager-tools button:not(.primary):hover { background: var(--surface-hover) }
+
+@media (max-width: 600px) {
+  .manager-tools { gap: var(--space-1); margin-bottom: var(--space-4); padding-bottom: var(--space-3) }
+  .manager-tools button { padding-inline: var(--space-2); font-size: var(--type-small); flex: 1 }
+  .manager-tools .primary { flex-basis: 100% }
+}

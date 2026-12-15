@@ -1,0 +1,28 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "qr-menu-community",
+  "api": {
+    "enabled": true,
+    "port": 45321,
+    "schemas": ["public"],
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "port": 45322,
+    "major_version": 17,
+    "seed": { "enabled": false }
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:5178",
+    "additional_redirect_urls": ["http://localhost:5178"],
+    "minimum_password_length": 10,
+    "email": { "enable_signup": true, "enable_confirmations": false }
+  },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "analytics": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false }
+}
