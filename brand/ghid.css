@@ -1,0 +1,311 @@
+/* Planșe 1440 × 900. Unitățile rem păstrează proporțiile pe desktop. */
+* { box-sizing:border-box }
+html { font-size: min(1.1111111vw, 16px); background:#e9e9ee }
+body {
+  margin:0;
+  font:var(--dv-body);
+  color:var(--dv-text);
+  --c:var(--dv-blue);
+  --p:var(--dv-paper);
+  --l:var(--dv-lime);
+  --a:var(--dv-apricot);
+  --i:var(--dv-ink);
+  --m:var(--dv-muted);
+  --rule:1px solid #171b3640;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+main { max-width:90rem; margin:auto }
+h1,h2,h3,p,figure { margin:0 }
+img { display:block; height:auto }
+b,strong { font-weight:700 }
+a { color:inherit; text-decoration-thickness:.07em; text-underline-offset:.18em }
+a:focus-visible { outline:var(--dv-focus); outline-offset:3px }
+.cobalt a:focus-visible { outline:var(--dv-focus-inverse) }
+h2 { font-size:4.25rem; line-height:1.04; letter-spacing:-.043em; font-weight:735 }
+h3 { font-size:1.6rem; line-height:1.16; letter-spacing:-.035em; font-weight:690 }
+p { font-size:1.3rem; line-height:1.45; letter-spacing:-.015em; text-wrap:pretty }
+em { font-style:normal; color:var(--c) }
+h3+p { margin-top:.85rem }
+.page { width:100%; height:56.25rem; position:relative; padding:2.5rem 5rem 4rem; display:flex; flex-direction:column; background:var(--p) }
+.page+.page { margin-top:.8rem }
+.page>header,.edition { display:flex; align-items:center; gap:2.4rem; margin-bottom:3.2rem }
+.page>header { padding-bottom:1.5rem; border-bottom:var(--rule) }
+header img { width:9.25rem }
+header span,header b,.edition,figcaption,.role { font-size:1rem; text-transform:uppercase; font-weight:650; letter-spacing:.085em; line-height:1.3 }
+header b { margin-left:auto; font-variant-numeric:tabular-nums }
+header a { display:block }
+.thirds,.resources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3.5rem }
+.thirds p,.notes p,.resources p { font-size:1.185rem; line-height:1.45 }
+.spread,.workspace,.run { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center }
+.lineTitle { display:flex; align-items:center; gap:3rem; justify-content:space-between }
+.lineTitle p { max-width:28rem; font-size:1.18rem; line-height:1.4 }
+.lead { font-size:1.68rem; font-weight:540; line-height:1.34; letter-spacing:-.028em; margin:2.2rem 0 1.5rem }
+.small { font-size:1.1rem; color:var(--m); margin-top:1.9rem; line-height:1.5 }
+.nums,time,.req span,.receipt a span,.order span,.product strong { font-variant-numeric:tabular-nums }
+.cobalt { background:var(--c); color:white; --rule:1px solid #ffffff66 }
+.ink { background:var(--i); color:white }
+.apricot { background:var(--a) }
+.lime { background:var(--l) }
+.paper { background:var(--p) }
+
+/* Deschidere și cuprins */
+.cover { padding-top:3.45rem; justify-content:space-between }
+.edition { margin:0; gap:0 }
+.edition span+span::before { content:""; display:inline-block; width:.6rem; height:.6rem; background:var(--l); border-radius:50%; margin:0 1.2rem .08rem }
+.hero { margin-bottom:2rem }
+.hero img { width:39.6rem }
+.hero p { font-size:4.6rem; line-height:1.04; font-weight:540; letter-spacing:-.041em; margin-top:3.1rem; color:var(--l) }
+.tray { position:absolute; width:42rem; right:0; bottom:0 }
+.start { display:flex; align-items:center; gap:1rem; width:max-content; color:white; font-size:1.25rem; text-decoration:none; font-weight:550 }
+.start span { border:1.5px solid white; font-size:1.5rem; height:3rem; width:3rem; border-radius:100%; display:grid; place-items:center }
+.start:hover span { background:var(--l); color:var(--i); border-color:var(--l) }
+.intro { background:linear-gradient(to right,var(--p) 55%,var(--l) 55%) }
+.intro .spread { grid-template-columns:1.2fr 1fr; gap:10rem }
+.intro h2 { font-size:4.64rem }
+.receipt { background:white; padding:2rem 2.7rem 2.4rem; position:relative; color:var(--i); margin:0 1rem; filter:drop-shadow(.5rem .65rem 0 #171b3618) }
+.receipt::after { content:""; position:absolute; height:1rem; top:calc(100% - 1px); left:0; right:0; background:conic-gradient(from 135deg at 50% 0,white 90deg,transparent 90deg) 0 0/1.5rem .76rem repeat-x }
+.receipt h3,.receipt a { display:flex; justify-content:space-between; align-items:center }
+.receipt h3 { font-size:2.25rem; border-bottom:2px solid; padding-bottom:1.2rem; margin-bottom:.65rem }
+.receipt img { width:2.3rem }
+.receipt a { padding:.53rem 0; gap:.3em; text-decoration:none; font-size:1.22rem; font-weight:520; letter-spacing:-.02em; line-height:1.45 }
+.receipt a span { color:var(--c); font-weight:660 }
+.receipt a:hover,.links a:hover { color:var(--c); text-decoration:underline }
+
+/* Semnătura */
+.construction,.colors,.pictures,.ui { background:white }
+.specimen { display:grid; place-items:center; background:var(--p); flex:1; margin:2.7rem 0 3rem }
+.space { width:62%; position:relative; outline:1px dashed #2939cb8c; aspect-ratio:695/204; background:#2939cb06 }
+.bounds { position:absolute; inset:24.51% 7.194%; outline:1px solid #2939cb50 }
+.bounds img { width:100% }
+.bounds span { position:absolute; display:grid; place-items:center; background:var(--l); color:var(--i); font-size:1rem; font-weight:600; border-radius:100%; width:4.202%; aspect-ratio:1; right:-8.403%; bottom:0 }
+.bounds span::before { content:"x"; position:absolute; right:100%; width:100%; aspect-ratio:1; border-radius:100%; display:grid; place-items:center; background:var(--a) }
+.logos { margin:2.5rem 0; display:grid; gap:1.75rem; grid-template-columns:repeat(2,1fr) }
+.logos figure>div { display:flex; align-items:center; justify-content:center; height:9.5rem }
+.logos figure:first-child>div { background:white }
+.logos img { width:52% }
+.logos .mono { background:linear-gradient(to right,white 50%,var(--i) 50%); gap:17% }
+.mono img { width:33% }
+.icons { background:linear-gradient(to right,var(--l) 50%,var(--c) 50%); gap:29.5%; padding-left:1.75rem }
+.icons img:first-child { width:4.5rem }
+.icons img+img { width:8rem }
+figcaption { font-size:.94rem; letter-spacing:.055em; margin-top:.85rem; font-weight:500 }
+.variants .thirds { border-top:var(--rule); padding-top:1.8rem; margin-top:auto }
+
+/* Culoare și literă */
+.blocks { display:grid; grid-template-columns:1.28fr 1.22fr 1fr 1fr 1fr; margin-top:3rem; flex:1 }
+.blocks>div { padding:2rem 1.5rem; display:flex; flex-direction:column; justify-content:space-between }
+.blocks h3 { font-size:1.7rem }
+.blocks p { font-size:1.08rem; font-weight:520; line-height:1.55 }
+.functional { display:grid; grid-template-columns:repeat(4,1fr); margin:2.7rem 0 0; border-bottom:var(--rule); padding-bottom:2.5rem }
+.functional i { width:3.3rem; height:3.3rem; float:left; margin-right:1rem; border-radius:50% }
+.functional p { font-size:1.08rem; margin-top:.1rem }
+.functional b { font-size:1.23rem; font-weight:650 }
+.typeSample { display:flex; justify-content:space-between; align-items:center; gap:1.8rem; color:var(--c) }
+.typeSample h2 { font-size:10.4rem; letter-spacing:-.046em; line-height:.97; margin-left:-.04em }
+.typeSample p { font-size:1.24rem; margin-top:1.2rem; font-weight:520; line-height:1.35 }
+.glyphs { font-size:5.7rem; font-weight:550; letter-spacing:-.041em; line-height:1.07 }
+.glyphs span { font-size:.96em }
+.scale { margin:2.25rem 0 0 }
+.scale>div { padding:.93rem 0; display:grid; grid-template-columns:11rem 18rem 1fr; align-items:center; border-bottom:var(--rule); font-size:1.12rem }
+.scale>div:first-child { border-top:var(--rule); padding:1.35rem 0 }
+.scale>div:first-child p { font:var(--dv-display); letter-spacing:-.037em }
+.scale>div:nth-child(2) p { font:var(--dv-title); letter-spacing:-.035em }
+.scale>div:nth-child(3) p { font:var(--dv-body) }
+.scale>div:nth-child(4) p { font:var(--dv-control) }
+.scale>div:nth-child(5) p { font:var(--dv-caption) }
+.type .small { margin-top:1.5rem; color:var(--i) }
+.gallery { margin:2.35rem 0 3rem }
+.gallery figure>div { height:21rem; display:grid; place-items:center }
+.gallery img { width:17.2rem; max-width:88% }
+.gallery figcaption { font-weight:660 }
+
+/* Mesaje și machete */
+.voice { background:linear-gradient(to right,var(--a) 43%,var(--p) 43%) }
+.voice .spread { grid-template-columns: .82fr 1.18fr; gap:10rem }
+.voice h2 { font-size:5.9rem; line-height:.97 }
+.voice em { color:var(--i); text-decoration:underline; text-decoration-thickness:.069em; text-underline-offset:.1em }
+.phrases>div { padding:1.7rem 0; border-bottom:var(--rule) }
+.phrases>div:last-child { border:0 }
+.phrases h3 { font-size:1.1rem; font-weight:600; color:var(--c); letter-spacing:-.012em }
+.phrases p { font-size:1.9rem; font-weight:660; letter-spacing:-.035em; margin:.5rem 0; line-height:1.2 }
+.phrases small { display:block; font-size:1.12rem; line-height:1.45 }
+.workspace { grid-template-columns:1.95fr 1fr; gap:4.5rem; margin-top:3rem }
+.screen { border:1.6rem solid var(--p); background:white; border-radius:2rem; font-size:1.18rem }
+.toolbar,.req { display:flex; align-items:center; border-bottom:1px solid var(--dv-divider) }
+.toolbar { padding:1.4rem 2.4rem; gap:1.5rem; font-weight:550 }
+.toolbar img { width:10rem; margin-right:auto }
+.toolbar b { font-size:.95rem; border-radius:100%; height:2.5rem; width:2.5rem; display:grid; place-items:center; background:var(--l) }
+.panel { padding:2.1rem 2.4rem 1.2rem }
+.role { color:var(--c); font-size:.875rem; margin-bottom:.5rem }
+.panel h3 { font-size:2.35rem; margin-bottom:.9rem }
+.req { justify-content:space-between; padding:1.35rem 0; gap:.75rem }
+.req:last-child { border:0 }
+.req strong { display:block; font-size:1.37rem; line-height:1.22 }
+.req span { display:block; color:var(--m); margin-top:.27rem; font-size:1.09rem; font-weight:500 }
+.act { display:grid; place-items:center; font:var(--dv-control); color:white; background:var(--c); min-height:var(--dv-target); border-radius:var(--dv-radius); padding:.75rem 1.4rem; min-width:7rem }
+.outline { background:white; color:var(--c); border:2px solid var(--c) }
+.notes>div+div { margin-top:1.85rem; border-top:var(--rule); padding-top:1.85rem }
+.run { grid-template-columns:1.5fr 1fr; gap:8rem; margin:1.5rem 0 }
+.timeline>div { padding:1.08rem 0; display:grid; grid-template-columns:7rem 1fr; gap:.38rem 0 }
+.timeline>div+div { border-top:var(--rule) }
+.timeline time { color:var(--l); font-size:1.48rem; grid-row:1/3; line-height:1.16 }
+.timeline p { font-size:1.17rem; margin:0 }
+.order { color:var(--i); background:white; border-radius:1.5rem; box-shadow:.8rem .8rem 0 var(--l); padding:2.45rem; margin:0 1rem 0 0 }
+.order>div:first-child { display:flex; justify-content:space-between; align-items:center; font-size:1.16rem }
+.order img { width:9rem }
+.order h3 { font-size:3.6rem; margin-top:3rem }
+.order p { font-size:1.16rem; margin-top:.3rem; color:var(--m) }
+.dish { margin:1.7rem 0 .45rem; padding-top:1.65rem; border-top:1px solid var(--dv-divider); font-size:1.6rem; font-weight:690; letter-spacing:-.03em }
+.order .act { margin-top:2.4rem }
+.closing { font-size:1.17rem; color:var(--l); font-weight:550 }
+/* Meniul și suportul localului */
+.menuPage { background:linear-gradient(to right,white 54%,#e0e6dc 54%) }
+.menuPage .spread { gap:8rem }
+.menuPage h2,.print h2 { font-size:4.55rem }
+.menuPage .notes,.print .notes { margin-top:2rem }
+.print .notes>div+div { margin-top:1.6rem; padding-top:1.6rem }
+.phone { width:26.3rem; padding:2rem 1.8rem 1.45rem; border:solid .45rem #1e342b; border-radius:2.7rem; margin:0 auto; box-shadow:1.2rem 1.45rem 0 #164a361a }
+.phone .local { justify-content:flex-start; font-size:1.7rem }
+.phone h3 { font:600 2.8rem/1.1 Fraunces,Georgia,serif; margin:1.75rem 0 1.1rem }
+.tabs { display:flex; flex-wrap:wrap; gap:.42rem; margin-bottom:.45rem }
+.tabs span { font-size:.96rem; font-weight:600; padding:.48rem .93rem; border:1px solid #cecec2; border-radius:4rem }
+.tabs span:first-child { background:#164a36; border-color:#164a36; color:#fcfaf4 }
+.product { display:grid; grid-template-columns:1fr max-content; gap:.45rem; padding:1.12rem 0; border-bottom:1px solid #deddd1; align-items:baseline }
+.product>b { font:600 1.38rem/1.1 Fraunces,Georgia,serif; letter-spacing:-.03em }
+.product p,.product span { grid-column:1 / -1; color:#5e655b; font-size:.98rem; line-height:1.35 }
+.product span b { color:#8d3217 }
+.phone .credit { font-size:.92rem; margin-top:1.4rem; text-align:center }
+.print .spread { grid-template-columns:1fr 1.08fr; gap:5.5rem }
+.mount { display:grid; place-items:center; background:#e2ded1; align-self:stretch }
+.mount .card-miez { font-size:.247rem; box-shadow:1rem 1.15rem 1.55rem #26273726 }
+.resources { margin:4rem 0; border-top:var(--rule); border-bottom:var(--rule); padding:3rem 0 }
+.resources p { min-height:6rem }
+.links { display:flex; flex-wrap:wrap; gap:.95rem 1.45rem; margin-top:1.5rem; font-size:1.17rem; font-weight:600 }
+.end { display:flex; justify-content:space-between; align-items:flex-end; margin-top:auto }
+.end img { width:32rem }
+.end p { font-size:1.07rem; font-weight:560 }
+
+/* Pe ecrane înguste planșele devin capitole cu înălțime liberă. */
+@media screen and (max-width: 1050px) {
+  html { font-size:16px }
+  .page { height:auto; padding:2.5rem max(6vw,1.25rem) 3.5rem }
+  .page>header { margin-bottom:2.25rem; gap:1.5rem }
+  header img { width:9rem }
+  header span,header b,.edition,figcaption { font-size:.8rem }
+  .page h2 { font-size:clamp(2.32rem,7.7vw,4.2rem) }
+  h3 { font-size:1.35rem }
+  .lead { font-size:1.32rem; margin:1.6rem 0 1.25rem }
+  p,.thirds p,.notes p,.resources p,.lineTitle p,.timeline p,.phrases small,.closing { font-size:1.03rem }
+  .small { font-size:.96rem }
+  .cover { min-height:70vw }
+  .hero { margin:6rem 0 }
+  .hero img { width:45vw }
+  .hero p { font-size:5.3vw; margin-top:2rem }
+  .tray { width:45vw }
+  .start { font-size:1rem }
+  .start span { width:2.5rem; height:2.5rem }
+  .page .spread,.workspace,.run,.lineTitle,.typeSample,.end { display:flex; flex-direction:column; gap:2.5rem; align-items:stretch }
+  .lineTitle { gap:1rem }
+  .lineTitle p { max-width:none }
+  .intro,.voice,.menuPage { background:var(--p) }
+  .intro h2,.voice h2,.menuPage h2 { max-width:32rem }
+  .voice { background:var(--a) }
+  .voice .phrases { background:var(--p); padding:.3rem 1.5rem }
+  .voice .phrases p { font-size:1.42rem }
+  .receipt { margin:0; background:white }
+  .receipt a { font-size:1rem; padding:.7rem 0 }
+  .specimen { padding:9vw 0 }
+  .space { width:90% }
+  .bounds span { font-size:1.5vw }
+  .thirds,.resources { grid-template-columns:1fr; gap:1.8rem }
+  .logos { gap:1.5rem 1rem }
+  .logos img { width:75% }
+  .logos .mono { flex-direction:column; background:linear-gradient(white 50%,var(--i) 50%); gap:26% }
+  .logos .mono img { width:min(55%,12rem) }
+  .icons img:first-child { width:3.75rem }
+  .icons img+img { width:5.5rem }
+  .icons { padding-left:.875rem; gap:25% }
+  .blocks { grid-template-columns:repeat(2,1fr); margin-top:2rem }
+  .blocks>div { min-height:11rem; padding:1.25rem }
+  .blocks>div:first-child { grid-column:1/-1 }
+  .blocks h3 { font-size:1.36rem }
+  .blocks p { font-size:.93rem }
+  .functional { grid-template-columns:1fr 1fr; gap:1.6rem }
+  .functional p,.functional b { font-size:1rem }
+  .typeSample h2 { font-size:17vw }
+  .glyphs { font-size:11.5vw }
+  .scale>div { grid-template-columns:1fr auto; gap:.7rem; font-size:1rem }
+  .scale p { grid-column:1/-1 }
+  .scale>div:first-child p { font-size:clamp(2.25rem,6.6vw,4rem) }
+  .gallery { grid-template-columns:repeat(3,1fr); gap:.8rem }
+  .gallery figure>div { height:26vw }
+  .notes>div+div { margin-top:1.4rem; padding-top:1.4rem }
+  .run { margin:2rem 0 2.5rem }
+  .order { width:min(94%,28rem); align-self:center }
+  .mount { padding:2.25rem 0 }
+  .mount .card-miez { font-size:min(.72vw,.25rem) }
+  .resources { margin:2.25rem 0 3rem; gap:2.5rem }
+  .resources p { min-height:0 }
+  .links { font-size:1.04rem; gap:1.3rem }
+  .end img { width:min(80%,22rem) }
+}
+@media screen and (max-width:690px) {
+  .page { padding-top:1.6rem }
+  .page>header { display:grid; grid-template-columns:1fr auto; gap:1.15rem; padding-bottom:1rem }
+  header span { grid-area:2/1/3/3 }
+  .cover { padding-bottom:0 }
+  .hero { margin:4rem 0 1.3rem }
+  .hero img { width:min(80vw,25rem) }
+  .hero p { font-size:clamp(2rem,8vw,3rem); margin-top:1.45rem }
+  .edition { font-size:.66rem; letter-spacing:.045em; justify-content:space-between }
+  .edition span+span::before { display:none }
+  .tray { width:min(75vw,23rem); position:static; order:4; margin:1rem min(-6vw,-1.25rem) 0 auto }
+  .start { gap:.6rem }
+  .start span { height:2.05rem; width:2.05rem; font-size:1.2rem }
+  .receipt { padding:1.5rem 1.1rem }
+  .receipt h3 { font-size:1.8rem }
+  .receipt a { font-size:.94rem }
+  .logos,.gallery,.functional { grid-template-columns:1fr }
+  .logos figure>div { height:11rem }
+  .logos .mono img { width:min(60%,11rem) }
+  .blocks>div { min-height:9.6rem; padding:1rem .7rem }
+  .blocks p { font-size:.88rem }
+  .blocks h3 { font-size:1.17rem }
+  .gallery { gap:1.6rem }
+  .gallery figure>div { height:min(76vw,22rem) }
+  .gallery img { max-width:74% }
+  .voice .phrases { padding:0 1rem }
+  .voice h2 { font-size:clamp(2.7rem,12vw,4.4rem) }
+  .phrases h3 { font-size:1rem }
+  .screen { border:none; font-size:1rem; border-radius:0 }
+  .toolbar,.panel { padding:1.25rem 0 }
+  .toolbar { flex-wrap:wrap; gap:1rem }
+  .toolbar img { width:9rem }
+  .toolbar span { order:3; width:100% }
+  .panel h3 { font-size:1.85rem }
+  .req span { font-size:.95rem }
+  .req { flex-wrap:wrap }
+  .req>div { flex:1 1 8rem }
+  .act { min-width:5rem; padding:.7rem 1rem }
+  .timeline>div { grid-template-columns:4.6rem 1fr }
+  .timeline time { font-size:1.13rem; line-height:1.5 }
+  .order { padding:1.5rem 1rem }
+  .order img { width:9rem }
+  .order>div:first-child { flex-wrap:wrap; font-size:1rem; gap:.5rem }
+  .order h3 { margin-top:1.8rem; font-size:2.4rem }
+  .phone { width:min(100%,26rem); padding:1.4rem 1rem; border-width:.3rem; box-shadow:.4rem .5rem 0 #164a361a }
+  .product>b { font-size:1.15rem }
+  .tabs span { font-size:.88rem; padding:.45rem .66rem }
+  .print .mount { order:2 }
+}
+.paths { display:none }
+@page { size:1440px 900px; margin:0 }
+@media print {
+  html { background:white; font-size:16px }
+  .page+.page { margin:0; break-before:page }
+  .receipt { filter:none }
+  .links { display:none }
+  .paths { display:block; font-size:1.13rem; font-weight:600; margin-top:1.5rem; line-height:1.6; text-wrap:balance }
+  .paths span { white-space:nowrap }
+}

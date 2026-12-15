@@ -5,6 +5,7 @@ import { listVenues, type Venue } from '../features/service/api'
 import { useBoard } from '../features/service/useBoard'
 import { Queue } from '../features/service/Queue'
 import { JoinTeam, TeamTools } from '../features/team'
+import { PRODUCT_NAME } from '../shared/product'
 import { Brand } from '../shared/ui/Brand'
 import { IconButton } from '../shared/ui/IconButton'
 import { Problem, Waiting } from '../shared/ui/Feedback'
@@ -32,7 +33,7 @@ function Workspace({ logout }: { logout: () => void }) {
   }, [])
 
   useEffect(() => {
-    document.title = 'Servire · QR Menu'
+    document.title = 'Servire · ' + PRODUCT_NAME
     if (venues) return
     const controller = new AbortController()
     const { signal } = controller
@@ -50,7 +51,7 @@ function Workspace({ logout }: { logout: () => void }) {
   return <>
     <header>
       <div className="wrap header-inner">
-        <Brand name={current?.name ?? 'QR Menu'} />
+        <Brand name={current?.name} />
         <nav className="actions" aria-label="Cont">
           {current && <a className="back" href={'/m/' + current.slug}>Meniu</a>}
           {current?.role === 'admin' && <a href="/admin" className="admin-link">Administrare</a>}

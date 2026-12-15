@@ -28,9 +28,8 @@
   min-width: 0;
   max-width: 400px;
 }
-.auth-form .brand { font-size: 1.6rem; margin-bottom: var(--space-3) }
-.auth-form .brand img { width: 32px; height: 32px }
-.auth-form h1 { font-size: 2.6rem }
+.auth-form .platform-brand { margin-bottom: var(--space-3) }
+.auth-form h1 { font: var(--dv-title); font-size: clamp(2rem, 4vw, 2.6rem) }
 .auth-form h1 + p { margin-top: calc(-1 * var(--space-2)) }
 :where(.auth-form) p { color: var(--subtle); overflow-wrap: anywhere }
 .password-field { display: grid; gap: .4rem; min-width: 0 }
@@ -47,7 +46,4 @@
   .account { max-width: 420px; margin-top: 1.4rem }
   .auth-image { display: none }
   .auth-form { margin-inline: auto }
-}
-@media (max-width: 600px) {
-  .auth-form h1 { font-size: 2.1rem }
 }

@@ -1,0 +1,55 @@
+/* dinevo.ro · platformă · folosește pe un container .dv sau data-brand="dinevo.ro" */
+@font-face {
+  font-family: Onest;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/onest-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: Onest;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/onest-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:where(.dv, [data-brand="dinevo.ro"]) {
+  --dv-ink: #171B36;
+  --dv-paper: #F9F8F1;
+  --dv-white: #FFFFFF;
+  --dv-blue: #2939CB;
+  --dv-blue-hover: #1D299F;
+  --dv-lime: #E2F875;
+  --dv-apricot: #FF8963;
+  --dv-muted: #565C73;
+  --dv-border: #84879A;
+  --dv-divider: #DFE0E9;
+  --dv-danger: #AD2835;
+  --dv-success: #126448;
+
+  --dv-text: var(--dv-ink);
+  --dv-surface: var(--dv-white);
+  --dv-action: var(--dv-blue);
+  --dv-on-action: var(--dv-white);
+  --dv-action-hover: var(--dv-blue-hover);
+  --dv-focus: 3px solid var(--dv-blue);
+  --dv-focus-inverse: 3px solid var(--dv-lime);
+  --dv-focus-offset: 3px;
+  --dv-font: Onest, "Segoe UI", Arial, sans-serif;
+  --dv-display: 750 4rem/1.05 var(--dv-font);
+  --dv-title: 700 2rem/1.15 var(--dv-font);
+  --dv-body: 450 1rem/1.5 var(--dv-font);
+  --dv-control: 650 1rem/1.25 var(--dv-font);
+  --dv-caption: 550 .875rem/1.4 var(--dv-font);
+  --dv-step: .25rem;
+  --dv-target: 3rem;
+  --dv-radius: .625rem;
+  --dv-motion: 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.dv, [data-brand="dinevo.ro"]) { --dv-motion: 0s linear; }
+}

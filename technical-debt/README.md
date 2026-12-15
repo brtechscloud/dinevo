@@ -1,4 +1,6 @@
-# Datorie tehnică · QR Menu
+# Datorie tehnică · dinevo.ro
+
+În acest dosar urmărim sarcinile de inginerie. Pentru fluxurile restaurantului, consultă [inventarul de funcționalități](../technical-debt.md).
 
 Alege o singură fișă. De exemplu, poți cere „Implementează doar TD-01 din `app/technical-debt/` și verifică toate criteriile din fișă.”
 

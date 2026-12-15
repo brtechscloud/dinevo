@@ -1,5 +1,5 @@
 {
-  "name": "qr-menu",
+  "name": "dinevo.ro",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,6 +8,8 @@
     "stop": "supabase stop",
     "db:types": "node scripts/database-types.mjs",
     "db:types:check": "node scripts/database-types.mjs --check",
+    "cases:index": "node scripts/use-cases.mjs",
+    "cases:check": "node scripts/use-cases.mjs --check",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { ListTree, Plus, Store } from 'lucide-react'
+import { PRODUCT_NAME } from '../shared/product'
 import { Notice, Problem, Waiting } from '../shared/ui/Feedback'
 import { MenuHeader } from '../features/menu/MenuHeader'
 import { CategoryFilter, MenuSearch } from '../features/menu/Filters'
@@ -84,7 +85,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
     </main>
     <footer className="wrap">
       <span>{slug === 'miez' ? 'Miez este o cafenea fictivă. Meniu demonstrativ.' : menu.name}</span>
-      <span>QR Menu</span>
+      <span>{PRODUCT_NAME}</span>
     </footer>
     <Suspense fallback={<div className="notice" role="status">Se încarcă…</div>}>
       {target?.kind === 'qr' ? <QRDialog name={menu.name} slug={slug} pointId={pointId} close={close} /> :

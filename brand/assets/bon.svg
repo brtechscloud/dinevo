@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" role="img" aria-labelledby="titlu">
+  <title id="titlu">Bon de comandă prins pe o bară</title>
+  <g transform="rotate(-8 175 163)" stroke="#2939CB" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M93 64h195v259l-19-12-20 12-20-12-19 12-20-12-19 12-20-12-19 12-20-12-19 12Z" fill="#2939CB"/>
+    <path d="M74 54h195v253l-19-12-20 12-20-12-19 12-20-12-19 12-20-12-19 12-20-12-19 12Z" fill="#F9F8F1"/>
+    <path d="M40 43h264q9 0 9 9v21H31V52q0-9 9-9Z" fill="#E2F875"/>
+    <circle cx="105" cy="118" r="9" fill="#2939CB"/>
+    <circle cx="105" cy="154" r="9" fill="#2939CB"/>
+    <path d="M137 118h97m-97 36h69M98 191h145" fill="none"/>
+    <path d="M99 254h42" stroke-width="14"/>
+    <circle cx="242" cy="240" r="56" fill="#FF8963"/>
+    <path d="m217 240 17 18 34-36" fill="none" stroke-width="10"/>
+  </g>
+</svg>

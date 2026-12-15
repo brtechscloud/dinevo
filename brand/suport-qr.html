@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miez · Probă de meniu A6</title>
+  <link rel="stylesheet" href="miez.css">
+  <style>
+    @page { size: 105mm 148mm; margin: 0 }
+    * { box-sizing: border-box }
+    body { margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+    .card-miez { font-size: 1mm }
+    @media screen {
+      body { background: #e7e5de; padding: 5vh 0 }
+      .card-miez { margin: auto; font-size: min(.88vw, 1mm); box-shadow: 0 8px 48px #20200d22 }
+    }
+  </style>
+</head>
+<body>
+<div class="card-miez miez">
+  <div class="local"><img src="assets/miez.svg" alt="">Miez</div>
+  <h3>Scanează<br>pentru meniu</h3>
+  <img class="qr" src="assets/qr-miez.svg" alt="Cod QR pentru meniul demonstrativ Miez">
+  <p>Poți cere meniul și la bar.</p>
+  <div class="credit">Meniu prin <b>dinevo.ro</b></div>
+  <div class="proof">Probă · adresă temporară</div>
+</div>
+</body>
+</html>

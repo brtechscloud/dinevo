@@ -1,6 +1,8 @@
-# QR Menu · Design
+# dinevo.ro · Design
 
-Miez este tema cafenelei demonstrative. Numele produsului, prețul și disponibilitatea trebuie să rămână ușor de citit pe telefon, inclusiv fără o fotografie.
+[Brandbook-ul dinevo.ro](brand/BRANDBOOK.md) definește marca platformei. Vezi [ghidul vizual](brand/index.html) și [planșele PDF](brand/dinevo.ro.pdf). Ecranele de autentificare și mesajele de încărcare sau eroare folosesc [tokenii platformei](brand/tokens.css) în zona `.dv`. [Brand](src/shared/ui/Brand.tsx) afișează sigla dinevo.ro când nu primește numele unui local.
+
+Miez este tema cafenelei demonstrative. Pe meniul public, identitatea localului apare în antet, iar dinevo.ro semnează în subsol. Numele produsului, prețul și disponibilitatea trebuie să rămână ușor de citit pe telefon, inclusiv fără o fotografie.
 
 ## Tokeni
 

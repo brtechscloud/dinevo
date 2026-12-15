@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" role="img" aria-labelledby="titlu">
+  <title id="titlu">Pahar cu picior și o felie de portocală</title>
+  <g stroke="#2939CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(12 253 105)">
+      <circle cx="253" cy="105" r="67" fill="#F9F8F1"/>
+      <circle cx="253" cy="105" r="52" fill="#FF8963" stroke-width="5"/>
+      <path d="M253 52v106m-53-53h106m-90-37 74 74m0-74-74 74" stroke-width="4"/>
+    </g>
+    <path d="M164 213v92m-60 11q60-22 120 0Z" fill="#2939CB"/>
+    <path d="M47 105h234L176 229q-12 14-24 0Z" fill="#F9F8F1"/>
+    <path d="M75 138q43-13 89 0t89 0l-77 91q-12 14-24 0Z" fill="#2939CB"/>
+    <path d="m66 39 85 138" fill="none"/>
+    <path d="M68 105h120" stroke-width="6"/>
+    <path d="M119 143l24 30" stroke-width="6" stroke="#F9F8F1"/>
+    <circle cx="145" cy="167" r="21" fill="#E2F875" stroke="none"/>
+    <circle cx="138" cy="157" r="7" stroke="none" fill="#2939CB"/>
+  </g>
+  <path fill="#2939CB" d="M286 179q0 40 31 44-31 2-31 44 0-42-31-44 31-4 31-44ZM149 14q0 26 21 29-21 2-21 29 0-27-21-29 21-3 21-29Z"/>
+</svg>

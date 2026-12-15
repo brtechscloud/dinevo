@@ -1,8 +1,10 @@
-# Ghid de lucru pentru QR Menu
+# Ghid de lucru pentru dinevo.ro
 
-Dezvoltă aici aplicația completă QR Menu. Organizează funcțiile pe fluxuri HoReCa și folosește același model de identitate pentru toate rolurile. Verifică accesul în contextul localului selectat.
+Dezvoltă aici aplicația completă dinevo.ro. Organizează funcțiile pe fluxuri HoReCa și folosește același model de identitate pentru toate rolurile. Verifică accesul în contextul localului selectat.
 
 Citește [README](README.md), [arhitectura](ARCHITECTURE.md) și [ghidul vizual](DESIGN.md). Verifică `git status --short --branch` înainte să editezi. Păstrează modificările existente ale celorlalți contributori.
+
+Pentru o funcționalitate, pornește din [inventarul produsului](technical-debt.md). Modifică numai [fișa de utilizare](proof-of-usecase/README.md) și păstrează ID-ul stabil. După verificarea rezultatului observabil, actualizează starea și rulează `npm run cases:index`, apoi `npm run cases:check`.
 
 ## Organizarea codului
 

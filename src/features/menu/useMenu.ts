@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState } from 'react'
+import { PRODUCT_NAME } from '../../shared/product'
 import { fetchMenu } from './api'
 import type { Menu } from './model'
 
@@ -15,7 +16,7 @@ export function useMenu(slug: string, editing: boolean) {
     fetchMenu(slug, signal).then(menu => {
       if (controller.signal.aborted) return
       setResult({ menu, request, error: '' })
-      document.title = menu.name + (editing ? ' · Administrare' : ' · Meniu')
+      document.title = [menu.name, editing ? 'Administrare' : 'Meniu', PRODUCT_NAME].join(' · ')
     }).catch((reason: unknown) => {
       if (controller.signal.aborted) return
       setResult(previous => ({

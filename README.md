@@ -1,6 +1,10 @@
-# QR Menu
+# dinevo.ro
 
-Meniu digital și solicitări de servire pentru restaurante, baruri și room service. Clientul scanează codul și deschide meniul în browser, cu sau fără cont. Proprietarul poate schimba oferta și numele localului păstrând aceeași adresă și același cod QR.
+dinevo.ro reunește operațiunile unui restaurant într-o singură aplicație. [Inventarul de funcționalități](technical-debt.md) descrie ce funcționează local și ce urmează să validăm, de la rezervări și bucătărie la POS, gestiune și raportare. [Scenariile de utilizare](proof-of-usecase/README.md) includ parcursuri de test și sursele cercetării.
+
+## Ce funcționează local
+
+Clientul scanează codul și deschide meniul în browser, cu sau fără cont. Proprietarul poate schimba oferta și numele localului păstrând aceeași adresă și același cod QR.
 
 Administratorul gestionează oferta, punctele de servire și echipa. Ospătarul vede solicitările localului, le preia și le închide. Clientul urmărește starea cererii direct din meniu.
 
@@ -104,7 +108,7 @@ npx supabase db push --remote
 
 ## Contribuții
 
-Consultă [arhitectura](ARCHITECTURE.md), [ghidul vizual](DESIGN.md) și [instrucțiunile de lucru](AGENTS.md). În [datoria tehnică](technical-debt/README.md) găsești câte o fișă pentru fiecare sarcină amânată.
+Consultă [arhitectura](ARCHITECTURE.md), [brandbook-ul](brand/index.html), [ghidul vizual al interfeței](DESIGN.md) și [instrucțiunile de lucru](AGENTS.md). [Datoria tehnică](technical-debt/README.md) păstrează sarcinile de inginerie și automatizare.
 
 După o schimbare a schemei, pornește `npm run local` pentru aplicarea migrărilor și rulează `npm run db:types` într-un al doilea terminal. Include [contractul TypeScript](src/shared/api/database.types.ts) în aceeași schimbare cu migrarea. Verifică-l fără rescriere cu `npm run db:types:check`. Ambele comenzi citesc schema `public` din instanța locală. Buildul folosește contractul din depozit și nu necesită Docker.
 

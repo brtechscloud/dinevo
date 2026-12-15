@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" role="img" aria-labelledby="titlu">
+  <title id="titlu">O roșie cu frunze peste trei farfurii</title>
+  <g stroke="#2939CB" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M103 101C79 33 191 33 190 96c20-45 103-45 89 32-19 107-199 104-193 12q2-26 17-39Z" fill="#FF8963"/>
+    <path d="M142 109q-25 7-25 35" fill="none"/>
+    <path d="M182 92c-6-44 15-65 29-72m-85 58q40-4 56 14 12-29 64-24l-47 25q12 4 24 30l-42-20-32 19 13-27Z" fill="#2939CB"/>
+    <path d="M55 263h250q-11 38-79 45l-4 9h-84l-4-9q-68-7-79-45Z" fill="#F9F8F1"/>
+    <path d="M30 228h285q-12 40-76 45l-4 11H110l-4-11q-64-5-76-45Z" fill="#2939CB"/>
+    <path d="M51 191h279q-12 37-77 45l-4 10H132l-4-10q-65-8-77-45Z" fill="#F9F8F1"/>
+    <path d="M114 214h154M59 85l-20-8m18 41-15 5m38-63L66 42" fill="none" stroke-width="6"/>
+  </g>
+</svg>

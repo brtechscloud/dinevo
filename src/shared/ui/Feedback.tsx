@@ -1,14 +1,15 @@
 import { useEffect } from 'react'
 import { Check } from 'lucide-react'
+import appIcon from '../../../brand/assets/icoana.svg'
 import { Brand } from './Brand'
 
 export function Waiting() {
-  return <main className="message" role="status"><img src="/mark.svg" alt="" width="48" />Se încarcă…</main>
+  return <main className="message dv" role="status"><img src={appIcon} alt="" width="48" />Se încarcă…</main>
 }
 
 export function Problem({ message, retry }: { message: string, retry?: () => void }) {
-  return <main className="message">
-    <Brand name="QR Menu" />
+  return <main className="message dv">
+    <Brand />
     <p role="alert">{message}</p>
     <button className="primary" onClick={retry ?? (() => location.reload())}>Reîncearcă</button>
     <a href="/">Meniul demonstrativ</a>

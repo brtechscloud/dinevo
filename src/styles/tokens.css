@@ -1,3 +1,5 @@
+@import '../../brand/tokens.css';
+
 :root {
   /* Miez */
   --paper: #fcfaf4;
@@ -67,6 +69,25 @@
 
 @media (max-width: 1050px) {
   :root { --type-heading: 1.35rem }
+}
+
+/* Identitatea platformei se aplică numai în afara meniului localului. */
+.dv {
+  --ink: var(--dv-ink);
+  --subtle: var(--dv-muted);
+  --action: var(--dv-action);
+  --on-action: var(--dv-on-action);
+  --action-hover: var(--dv-action-hover);
+  --link-hover: var(--dv-action-hover);
+  --surface-field: var(--dv-surface);
+  --control-border: var(--dv-border);
+  --placeholder: var(--dv-muted);
+  --danger: var(--dv-danger);
+  --focus-ring: var(--dv-focus);
+  --radius-pill: var(--dv-radius);
+  color: var(--ink);
+  caret-color: var(--action);
+  font: var(--dv-body);
 }
 
 @media (max-width: 820px) {

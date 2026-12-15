@@ -73,12 +73,12 @@ export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: st
     }
   }
 
-  return <main className="account">
+  return <main className="account dv">
     <a className="back" href={clientPath?.startsWith('/m/') ? clientPath : '/'}>Înapoi la meniu</a>
     <div className="auth-layout">
       <div className="auth-image" aria-hidden="true"><div className="photo" /></div>
       <form className="auth-form" onSubmit={submit}>
-        <Brand name="QR Menu" />
+        <Brand />
         <h1>{setup ? 'Primul meniu' : signup ? 'Creează un cont' : 'Intră în cont'}</h1>
         <p>{clientPath
           ? 'Acces pentru clienți și personal.'

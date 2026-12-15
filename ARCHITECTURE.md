@@ -1,4 +1,4 @@
-# Arhitectura QR Menu
+# Arhitectura dinevo.ro
 
 Fluxurile sunt organizate pe funcționalități. Componentele se compun de la controale mici la ecrane. Un formular specific produselor rămâne lângă modelul și operațiile sale.
 
