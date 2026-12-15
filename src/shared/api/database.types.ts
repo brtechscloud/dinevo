@@ -200,6 +200,19 @@ export type Database = {
         }
         Returns: string
       }
+      configure_point_with_gallery: {
+        Args: {
+          gallery_change?: Json
+          point_id?: string
+          point_kind: string
+          point_label: string
+          seat_count: number
+          sort_index: number
+          venue_slug: string
+          zone_name: string
+        }
+        Returns: string
+      }
       count_stock: {
         Args: {
           counted_qty: number
@@ -267,6 +280,9 @@ export type Database = {
         Returns: string
       }
       kitchen_orders: { Args: { venue_slug: string }; Returns: Json }
+      media_for_edit: { Args: { target_id: string; target_kind: string }; Returns: Json }
+      media_image: { Args: { media_id: string }; Returns: string }
+      media_thumbnails: { Args: { target_kind: string; venue_slug: string }; Returns: Json }
       menu_availability: {
         Args: { venue_slug: string }
         Returns: {
@@ -289,6 +305,7 @@ export type Database = {
         Args: { expected_cart: Json; guest_key: string; request_id: string; shared: boolean }
         Returns: undefined
       }
+      point_gallery: { Args: { point_ref: string; venue_slug: string }; Returns: Json }
       preview_staff_invite: { Args: { invite_code: string }; Returns: Json }
       receive_invoice: {
         Args: {
@@ -383,6 +400,22 @@ export type Database = {
           description: string
           expected_revision: string
           image_url?: string
+          portion: string
+          price_bani: number
+          product_id?: string
+          product_name: string
+          remove_sample?: boolean
+        }
+        Returns: string
+      }
+      save_product_with_photo: {
+        Args: {
+          available: boolean
+          category_id: string
+          description: string
+          expected_revision: string
+          image_url?: string
+          media_change?: Json
           portion: string
           price_bani: number
           product_id?: string

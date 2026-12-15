@@ -5,6 +5,7 @@ import { Notice, Problem, Waiting } from '../shared/ui/Feedback'
 import { MenuHeader } from '../features/menu/MenuHeader'
 import { CategoryFilter, MenuSearch } from '../features/menu/Filters'
 import { ProductCard } from '../features/menu/ProductCard'
+import { MediaThumbnails } from '../features/media'
 import { filterProducts } from '../features/menu/model'
 import { useMenu } from '../features/menu/useMenu'
 import type { CatalogTarget } from '../features/catalog'
@@ -76,10 +77,12 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
         <button aria-disabled={locked} onClick={() => edit({kind: 'venue'})}><Store />Nume local</button>
       </div>}
       {categories.length > 0 && <CategoryFilter categories={categories} selected={current} select={select} />}
-      <section className="dishes" aria-label="Produse">
-        {matches.map(item => <ProductCard key={item.id} item={item}
-          locked={locked} onEdit={onLogout ? () => edit({kind: 'product', productId: item.id}) : undefined} />)}
-      </section>
+      <MediaThumbnails slug={slug} kind="product" revision={menu.revision}>
+        <section className="dishes" aria-label="Produse">
+          {matches.map(item => <ProductCard key={item.id} item={item}
+            locked={locked} onEdit={onLogout ? () => edit({kind: 'product', productId: item.id}) : undefined} />)}
+        </section>
+      </MediaThumbnails>
       {!matches.length && <div className="empty" role="status">
         <p>{!menu.products.length
           ? onLogout && !categories.length ? 'Creează prima categorie.' : 'Meniul nu are produse încă.'

@@ -4,6 +4,7 @@ import serviceArt from '../../../brand/assets/servire.svg'
 import { Dialog } from '../../shared/ui/Dialog'
 import type { WorkspaceProps } from '../../shared/workspace'
 import { QRDialog } from '../qr/QRDialog'
+import { MediaThumbnails } from '../media'
 import { PointCard, type Panel } from './PointCard'
 import { PointEditor } from './PointEditor'
 import { StartVisit, VisitDialog } from './VisitDialog'
@@ -16,6 +17,7 @@ function Floor(props: WorkspaceProps) {
   const { slug, board, refresh } = props
   const layout = usePlan(props)
   const [list, setList] = useState(false)
+  const [mediaRevision, setMediaRevision] = useState(0)
   const editing = !!layout.draft
   const configured = !!layout.saved?.plan.levels.length
   const drawing = layout.draft?.plan ?? layout.saved?.plan
@@ -46,7 +48,7 @@ function Floor(props: WorkspaceProps) {
     if (admin && (view.kind === 'new' || (view.kind === 'edit' && point))) {
       return <PointEditor {...{ slug, point, points, zone, zones, refresh, close }} editingPlan={editing}
         requested={!!point && requested.has(point.id)}
-        saved={area => { if (zone) setZone(area); setFilter(''); close() }} />
+        saved={area => { setMediaRevision(value => value + 1); if (zone) setZone(area); setFilter(''); close() }} />
     }
     if (point && view.kind === 'qr') return <QRDialog name={point.label} pointId={point.id} slug={slug} close={close} />
     if (point && working && view.kind === 'open' && !point.visit) {
@@ -166,7 +168,7 @@ function Floor(props: WorkspaceProps) {
       {drawing && showMap
         ? <MapView key={String(editing)} {...{ board, bookings, working, show }} plan={drawing} state={layout}
           active={activeLevel} setActive={setLevelId} list={() => setList(true)} />
-        : points.length ? cards : intro}
+        : points.length ? <MediaThumbnails slug={slug} kind="point" revision={mediaRevision}>{cards}</MediaThumbnails> : intro}
     </div>
     {panel && dialog(panel)}
   </>

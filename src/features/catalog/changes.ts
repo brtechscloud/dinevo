@@ -4,7 +4,8 @@ function productDetails(product: Product) {
   return {
     Nume: product.name,
     Preț: asLei(product.price_bani) + ' lei',
-    Disponibilitate: product.available ? 'Disponibil' : 'Epuizat',
+    'Disponibilitate manuală': product.manual_available ? 'Activată' : 'Dezactivată',
+    'Control prin stoc': product.auto_stock ? 'Activat' : 'Dezactivat',
     Categorie: product.category,
     Cantitate: product.portion || 'fără cantitate',
     Descriere: product.description || 'fără descriere',

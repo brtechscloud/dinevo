@@ -1,7 +1,9 @@
 import { db } from '../../shared/api/supabase'
+import type { Json } from '../../shared/api/database.types'
 import type { Point } from '../../shared/workspace'
 
 const closeErrors: Record<string, string> = {
+  orders_pending: 'Confirmă sau refuză comenzile în așteptare înainte de a închide vizita.',
   cart_not_empty: 'Au rămas produse netrimise. Oaspeții pot comanda sau poți goli coșul din Note de plată.',
   orders_unfinished: 'Marchează toate produsele ca servite înainte de a încheia vizita.',
   bill_unpaid: 'Înregistrează plata integrală a notei înainte de a încheia vizita.',
@@ -19,8 +21,8 @@ function failure(error: { code: string, message: string }) {
   }
 }
 
-export async function savePoint(slug: string, point: Omit<Point, 'visit' | 'id'>, id?: string) {
-  const { error } = await db.rpc('configure_point', {
+export async function savePoint(slug: string, point: Omit<Point, 'visit' | 'id'>, id?: string, gallery?: Json) {
+  const { error } = await db.rpc('configure_point_with_gallery', {
     venue_slug: slug,
     point_id: id,
     point_label: point.label,
@@ -28,7 +30,9 @@ export async function savePoint(slug: string, point: Omit<Point, 'visit' | 'id'>
     point_kind: point.kind,
     seat_count: point.seats,
     sort_index: point.position,
+    gallery_change: gallery,
   })
+  if (error?.message === 'gallery_changed') throw new Error('Galeria s-a schimbat între timp. Redeschide punctul pentru a vedea fotografiile actuale.')
   if (error) throw failure(error)
 }
 

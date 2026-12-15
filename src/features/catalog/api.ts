@@ -1,4 +1,5 @@
 import { db } from '../../shared/api/supabase'
+import type { Json } from '../../shared/api/database.types'
 import type { Menu, Product } from '../menu/model'
 
 const errors: Record<string, string> = {
@@ -30,17 +31,19 @@ async function execute(request: WriteRequest, duplicate?: string) {
   throw new RefreshRequired(unknown)
 }
 
-type ProductValues = Pick<Product, 'name' | 'category_id' | 'price_bani' | 'available' | 'description' | 'portion' | 'image_url'>
+type ProductValues = Pick<Product, 'name' | 'category_id' | 'price_bani' | 'manual_available' | 'description' | 'portion' | 'image_url'>
 
 // Bind every write to the snapshot the owner reviewed, including price-only edits.
 export function catalogFor(expected_revision: Menu['revision']) {
   return {
-    saveProduct(product: Product | undefined, values: ProductValues, removeSample: boolean) {
-      const { name, image_url, ...fields } = values
-      return execute(db.rpc('save_product', {
+    saveProduct(product: Product | undefined, values: ProductValues, removeSample: boolean, media_change?: Json) {
+      const { name, image_url, manual_available, ...fields } = values
+      return execute(db.rpc('save_product_with_photo', {
         expected_revision,
         product_id: product?.id,
         product_name: name,
+        available: manual_available,
+        media_change,
         ...fields,
         image_url: image_url ?? undefined,
         remove_sample: removeSample,

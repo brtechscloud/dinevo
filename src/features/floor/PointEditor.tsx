@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import type { Point } from '../../shared/workspace'
+import { PointMedia, usePointMedia } from '../media'
 import { ActionDialog, type DialogProps } from './ActionDialog'
 import { removePoint, savePoint } from './api'
 import { kinds } from './model'
@@ -19,6 +20,7 @@ type Props = DialogProps & {
 export function PointEditor({ slug, point, points, zone, zones, requested, saved, editingPlan, ...dialog }: Props) {
   const [removing, setRemoving] = useState(false)
   const [original] = useState(point)
+  const media = usePointMedia(point?.id)
   const [selectedZone, setZone] = useState(point?.zone ?? (zone || 'Sală'))
   const [kind, setKind] = useState(point?.kind ?? 'table')
   const occupied = !!point?.visit
@@ -48,12 +50,12 @@ export function PointEditor({ slug, point, points, zone, zones, requested, saved
       kind,
       seats: Number(form.get('seats')),
       position: Number(form.get('position')),
-    }, point?.id)
+    }, point?.id, media.change)
     saved(area)
   }
 
   return <ActionDialog {...dialog} title={point ? 'Editează punctul' : 'Adaugă punct de servire'}
-    submit={save} disabled={changed} action={point ? 'Salvează' : 'Adaugă punct'}
+    submit={save} disabled={changed || media.busy} action={point ? 'Salvează' : 'Adaugă punct'}
     secondary={!editingPlan && point && <button type="button" className="floor-remove" onClick={() => setRemoving(true)}
       disabled={changed || occupied || requested}><Trash2 aria-hidden="true" />Elimină</button>}>
     {editingPlan && <p className="floor-caption">Detaliile punctului se salvează separat de poziția din plan.</p>}
@@ -82,6 +84,7 @@ export function PointEditor({ slug, point, points, zone, zones, requested, saved
           defaultValue={point?.position ?? Math.min(999999, last + 1)} />
       </label>
     </div>
+    <PointMedia media={media} />
     {warning}
     {!changed && point && <p className="floor-caption">{occupied || requested
       ? 'Poți elimina punctul după ce închei vizita și cererile active.'

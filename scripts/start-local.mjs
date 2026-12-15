@@ -52,6 +52,7 @@ try {
       'guest_order_state', 'add_cart_item', 'set_cart_quantity', 'place_order',
       'reservation_options', 'request_reservation', 'reservation_status',
       'menu_availability',
+      'media_thumbnails', 'point_gallery', 'media_image',
     ].join('|') + ')$'
     const guestRpcPath = new RegExp(guestRpc)
     await build({ ...options, define: { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(origin) } })

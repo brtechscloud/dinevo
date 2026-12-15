@@ -48,6 +48,7 @@ dialog:has(.catalog-fields) {
 }
 
 .catalog-tools p { font-size: var(--type-small) }
+.catalog-form small { color: var(--subtle); font-size: var(--type-small); font-weight: 400 }
 .catalog-remove { min-height: var(--button-height); color: var(--danger); margin-left: auto }
 .catalog-remove:hover { text-decoration: underline; text-underline-offset: .2em }
 .catalog-confirm .primary { width: auto; background: var(--danger) }

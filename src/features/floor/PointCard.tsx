@@ -2,6 +2,7 @@ import { BedDouble, BellRing, CalendarDays, Pencil, QrCode, Utensils, Wine } fro
 import { IconButton } from '../../shared/ui/IconButton'
 import type { Point, Staff } from '../../shared/workspace'
 import { localTime } from '../booking/time'
+import { Cover } from '../media'
 import { capacity, kinds, occupancy, since, staffName, type Booking } from './model'
 
 export type Panel =
@@ -33,6 +34,7 @@ export function PointCard({ point, person, requested, admin, working, show, book
       <span className="floor-caption"><Icon aria-hidden="true" />{kinds[point.kind]} · {visit && visit.party_size + '/'}{capacity(seats)}</span>
       <span className={'floor-' + status.state}>{status.label}</span>
     </div>
+    <Cover id={id} name={label} className="media-point" />
     <h3>{label}</h3>
     {visit && <div className="floor-caption">
       <p>De la <time dateTime={visit.opened_at}>{since(visit.opened_at)}</time></p>

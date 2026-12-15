@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { asBani, asLei, type Menu, type Product } from '../menu/model'
+import { ProductMedia, useProductMedia } from '../media'
 import { OrderControls, Remove, Save, type EditorActions } from './controls'
 
 type Props = {
@@ -21,12 +22,13 @@ export function ProductForm({ menu, product, categoryId, actions }: Props) {
   const initial = {
     name: product?.name ?? '', category: product?.category_id ?? categoryId ?? menu.categories[0]?.id,
     price: product ? asLei(product.price_bani) : '', portion: product?.portion ?? '',
-    available: product?.available ?? true, description: product?.description ?? '', url: product?.image_url ?? '',
+    available: product?.manual_available ?? true, description: product?.description ?? '', url: product?.image_url ?? '',
   }
   const [draft, setDraft] = useState<Partial<typeof initial>>({})
   const { name, category, price, portion, available, description, url } = { ...initial, ...draft }
   const validCategory = menu.categories.some(item => item.id === category)
   const [removeSample, setRemoveSample] = useState(false)
+  const media = useProductMedia(product?.id)
 
   function change<K extends keyof typeof initial>(field: K, value: typeof initial[K]) {
     const next = { ...draft, [field]: value }
@@ -35,16 +37,16 @@ export function ProductForm({ menu, product, categoryId, actions }: Props) {
   }
 
   const values = {
-    name: name.trim(), category_id: category, price_bani: asBani(price), available,
+    name: name.trim(), category_id: category, price_bani: asBani(price), manual_available: available,
     description: description.trim(), portion: portion.trim(), image_url: url.trim() || null,
   }
   const fields = Object.keys(values) as Array<keyof typeof values>
-  const dirty = !product || removeSample || fields.some(key => product[key] !== values[key])
+  const dirty = !product || removeSample || media.change !== undefined || fields.some(key => product[key] !== values[key])
   const siblings = menu.products.filter(item => item.category_id === product?.category_id)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!dirty) return
+    if (!dirty || media.busy) return
     if (!values.name) return actions.setError('Introdu numele produsului.')
     if (!validCategory) return actions.setError('Alege o categorie disponibilă.')
     if (!values.price_bani) return actions.setError('Introdu un preț între 0,01 și 9999,99 lei, cu cel mult două zecimale.')
@@ -58,10 +60,10 @@ export function ProductForm({ menu, product, categoryId, actions }: Props) {
       if (values.portion === product.portion) delete edits.portion
       if (values.image_url === product.image_url) delete edits.url
       if (values.category_id === product.category_id) delete edits.category
-      if (values.available === product.available) delete edits.available
+      if (values.manual_available === product.manual_available) delete edits.available
       setDraft(edits)
     }
-    actions.run(() => actions.api.saveProduct(product, values, removeSample),
+    actions.run(() => actions.api.saveProduct(product, values, removeSample, media.change),
       product ? 'Produs actualizat.' : 'Produs adăugat.')
   }
 
@@ -87,22 +89,30 @@ export function ProductForm({ menu, product, categoryId, actions }: Props) {
         <input maxLength={40} placeholder="180 ml" value={portion} onChange={event => change('portion', event.target.value)} />
       </label>
     </div>
-    <label className="stock"><input type="checkbox" checked={available} onChange={event => change('available', event.target.checked)} />
-      Disponibil în meniu</label>
+    <div className="catalog-stock">
+      <label className="stock"><input type="checkbox" checked={available} onChange={event => change('available', event.target.checked)} />
+        Disponibil în meniu</label>
+      <small>{!available ? 'Oprit manual, indiferent de stoc.' :
+        !product?.auto_stock ? 'Control manual. Poți activa verificarea stocului la Rețete, în Gestiune.' :
+        product.manual_available && !product.available ? 'Epuizat. Stocul nu ajunge pentru o porție.' :
+        'Stocul limitează disponibilitatea când produsul are o rețetă.'}</small>
+    </div>
     <label>Descriere
       <textarea maxLength={500} rows={2} value={description} onChange={event => change('description', event.target.value)} />
     </label>
-    <label>URL fotografie
+    <ProductMedia media={media} />
+    <label>URL de rezervă (opțional)
       <input type="url" maxLength={2048} placeholder="https://" value={url} onChange={event => change('url', event.target.value)} />
+      <small>Adresa sau fotografia din exemplu se folosește când nu ai o fotografie încărcată.</small>
     </label>
     {product?.sample_image != null && !url.trim() && <label className="stock">
       <input type="checkbox" checked={!removeSample} onChange={event => setRemoveSample(!event.target.checked)} />
       Păstrează fotografia din exemplu
     </label>}
-    <Save actions={actions} disabled={!dirty} create={product ? undefined : 'Adaugă produsul'} />
+    <Save actions={actions} disabled={!dirty || media.busy} create={product ? undefined : 'Adaugă produsul'} />
     {product && <div className="catalog-tools">
       <OrderControls name={product.name} index={siblings.findIndex(item => item.id === product.id)}
-        length={siblings.length} disabled={dirty}
+        length={siblings.length} disabled={dirty || media.busy}
         move={direction => actions.run(() => actions.api.moveProduct(product.id, direction), 'Ordinea produselor a fost actualizată.')} />
       <Remove label="Șterge produsul" onClick={() => actions.confirmRemoval(product)} />
     </div>}
