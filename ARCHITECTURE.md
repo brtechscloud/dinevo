@@ -1,30 +1,33 @@
 # Arhitectura dinevo.ro
 
-Fluxurile sunt organizate pe funcționalități. Componentele se compun de la controale mici la ecrane. Un formular specific produselor rămâne lângă modelul și operațiile sale.
+Aplicația locală folosește React, TypeScript și Supabase. Interfața grupează componentele, modelele și apelurile API pe funcționalități. PostgreSQL verifică accesul și aplică regulile comune mai multor fluxuri.
 
 ```text
 src/
   main.tsx                montare React și ordinea stilurilor globale
   app/
-    App.tsx               rutele /, /m/<slug>, /admin și /servire
+    App.tsx               rutele publice și selecția locației
     ServicePage.tsx       cont, local activ, interfața echipei
     sections.tsx          navigare pe roluri și încărcare la cerere
     MenuPage.tsx          compune meniul, filtrarea și comenzile editorului
   features/
     auth/                 sesiune, acces, inițializarea meniului
+    locations/            organizație, locații și pagina de pornire a echipei
     menu/                 model, prețuri, filtrare, citire și afișare
     catalog/              formulare, validare și operații de scriere
+    media/                optimizare, miniaturi, galerii și vizualizare
     qr/                   URL canonic, copiere și export SVG
     team/                 invitații, ture și acces în echipă
     floor/                zone, puncte QR, vizite, PIN și repartizare
-      layout/             spații, niveluri, geometrie, editor și plan operațional
-    booking/              solicitări publice, urmărire și timp local
-    reservations/         agendă, disponibilitate, confirmare și sosire
+      layout/             spații, niveluri, geometrie, repere și editor
+    booking/              plan public, preferințe, răspuns la propuneri și urmărire
+    reservations/         agendă, disponibilitate, propuneri, confirmare și sosire
     guest/                solicitarea de servire și starea ei
     service/              coadă, notificări, sincronizarea localului
     ordering/             participare, coș și nota oaspetelui
-    orders/               produse, opțiuni, stații, pregătire și încasări
+    orders/               opțiuni, confirmări, stații, pregătire și încasări
     inventory/            ingrediente, rețete, consum, achiziții și recepție
+      invoices/           citire CSV și XML UBL, asociere și verificare linii
     insights/             clienți, fidelitate, istoric, marjă și timpi
     integrations/         import livrări, export POS și PMS
   shared/
@@ -38,38 +41,34 @@ supabase/migrations/      schema, RPC, granturi și politici RLS
 ## Convenții
 
 - `app` compune funcționalități și deține starea comună ecranului. Editorul, autentificarea și exportul QR se încarcă la cerere prin `React.lazy`.
-- `features/*/api.ts` conține operațiile Supabase. Hook-urile coordonează sesiunea și citirile anulabile. Funcțiile pure de filtrare și conversie lei–bani se află în [model](src/features/menu/model.ts).
+- Modulele `features/*/api.ts` folosesc [clientul Supabase](src/shared/api/supabase.ts) și [tipurile generate](src/shared/api/database.types.ts) din schema publică. Hook-urile coordonează sesiunea și citirile anulabile. Funcțiile pure de filtrare și conversie lei–bani se află în [model](src/features/menu/model.ts).
 - `catalog` consumă tipurile din `menu/model`. Meniul de citire primește opțional o comandă de editare și rămâne independent de formulare. `shared` nu importă din `features` sau `app`.
 - Un control ca `IconButton` este o primitivă. `Dialog` îl compune cu gestiunea focusului și închiderea nativă. `ProductCard`, `CategoryFilter` și `ProductForm` au sens în domeniul meniului. Extragem o primitivă când există utilizări comune concrete.
 - Stilurile de funcționalitate folosesc [tokenii semantici](src/styles/tokens.css). [Ghidul vizual](DESIGN.md) descrie ierarhia, stările și variațiile responsive.
 
-## Fluxul datelor
+## Organizație, locații și acces
 
-Un client anonim citește proiecția publică a meniului prin PostgREST într-o singură cerere cu `revision` și relațiile `categories` și `products`. Slugul rămâne stabil la redenumire. Poziția schimbă ordinea, iar fotografia demonstrativă urmărește `sample_image`. Fotografiile externe sunt URL-uri HTTPS.
+Un proprietar are o [organizație](supabase/migrations/20261215190000_locations.sql) cu una sau mai multe locații. Fiecare locație păstrează identificatorul din `public.menus`, un slug stabil și propriul catalog, plan, stoc și personal. La inițializare, `create_menu` copiază o singură dată catalogul Miez. `my_menu_slug` identifică prima locație. Locațiile adăugate prin `save_location` pornesc cu un catalog gol.
 
-La autentificare, `my_menu_slug` identifică meniul contului. La prima creare, `create_menu` copiază tranzacțional exemplul Miez o singură dată. Proprietarul este derivat din `auth.uid()`. Numele localului din metadatele de înregistrare este doar valoarea inițială.
+| Rută | Context |
+|---|---|
+| `/` și `/m/<slug>` | Miez, respectiv meniul public și rezervările locației. Parametrul `?point=<uuid>` deschide servirea și comenzile la punctul scanat. |
+| `/admin` și `/admin/<slug>` | Proprietarul gestionează locațiile și editează catalogul ales. |
+| `/servire` și `/servire/<slug>` | Utilizatorul alege o locație accesibilă. Secțiunea din fragmentul URL are prioritate față de pagina implicită `staff_home`. |
 
-## Locație, spații și rezervări
+Supabase Auth identifică utilizatorul prin `auth.uid()`. PostgreSQL verifică proprietarul prin `menus.owner_id`, apartenența la echipă prin `qr_service.staff` și tura activă pentru operațiunile care o cer. Același cont poate fi administrator într-o locație, ospătar în alta sau doar client. PostgREST expune schema `public`. Funcțiile RPC controlează accesul la datele interne din `qr_service` și `qr_menu_internal`.
 
-Locația rămâne limita de acces a echipei. [Planul](src/features/floor/layout/types.ts) este un document JSONB versionat per locație. Fiecare nivel aparține unui spațiu. Pozițiile folosesc centimetri întregi și identificatori stabili din `qr_service.points`. Un punct apare cel mult o dată pe plan și poate exista fără poziție. Identitatea, QR-ul, zona de servire, capacitatea și vizitele sunt independente de desen.
+[Invitația](src/features/team/InvitePage.tsx) folosește un cod sau linkul `/servire#invitatie=<cod>`. Pentru reluarea după autentificare, browserul reține temporar codul și expirarea. [Serverul](supabase/migrations/20261215191000_staff_links.sql) păstrează hashul codului. Previzualizarea publică întoarce numele locației și expirarea. Invitația expiră în 15 minute, poate fi revocată individual și se consumă la prima înscriere reușită prin `join_staff`.
 
-[Editorul](src/features/floor/layout/usePlan.ts) păstrează schița în filă și trimite versiunea citită la salvare. [Geometria](src/features/floor/layout/geometry.ts) verifică în client conturul, pereții, ușile și suprapunerile. [PostgreSQL](supabase/migrations/20261215180000_layout.sql) verifică accesul, versiunea, structura și apartenența punctelor. Panoul cere planul la schimbarea versiunii, separat de ocuparea curentă.
+## Catalog și fotografii
 
-[Cererea publică](supabase/migrations/20261215181000_reservations.sql) selectează un spațiu și un tip. Oaspetele primește starea printr-o cheie aleatoare păstrată în browser. Serverul stochează hashul acesteia și exclude datele de contact din răspunsul public. Confirmarea atribuie un singur punct. O constrângere de excludere GiST aplică intervale `[sosire, plecare)` pentru rezervările confirmate și în curs. Orele sunt interpretate în `Europe/Bucharest` și stocate ca `timestamptz`.
+[Citirea meniului](src/features/menu/api.ts) cere în paralel catalogul cu `revision`, categorii și produse, respectiv disponibilitatea efectivă prin `menu_availability`. Tipurile `Menu`, `Category` și `Product` derivă din această proiecție. Prețurile sunt în bani întregi. Meniul public recitește disponibilitatea la 15 secunde cât timp fila e vizibilă și la revenirea în filă. Modificările de preț și conținut apar la reîncărcare.
 
-[Deschiderea unei vizite](supabase/migrations/20261215182000_walk_ins.sql) fără rezervare verifică dacă punctul este rezervat acum. Înregistrarea sosirii și deschiderea vizitei sunt atomice. [Reorganizarea spațiilor](supabase/migrations/20261215183000_booking_layout.sql) păstrează punctele cu rezervări active sau viitoare în spațiul alocat. Personalul poate realoca o cerere dacă spațiul inițial nu mai are un punct de același tip cu capacitatea necesară.
+[Browserul](src/features/media/encode.ts) recodifică local fiecare fotografie în două JPEG-uri fără metadatele originale. [PostgreSQL](supabase/migrations/20261215193000_media.sql) validează dimensiunile și salvează imaginile în `qr_service.photos` în aceeași tranzacție cu produsul sau punctul. Un produs acceptă cel mult o fotografie, iar un punct cel mult opt. Prima imagine este coperta. Interfața cere miniaturile separat și imaginea mare la deschidere. Produsele fără fotografie încărcată pot folosi o adresă HTTPS sau imaginea demonstrativă `sample_image`.
 
-## Contractul pentru scrieri
+### Scrieri și recuperare în editor
 
-[Clientul](src/shared/api/supabase.ts) folosește tipurile extrase din schema publică. `Menu`, `Category` și `Product` se deduc din rezultatul [interogării de citire](src/features/menu/api.ts). Astfel, formularul vede doar coloanele selectate. Autorizațiile rămân în PostgreSQL.
-
-Toate cele șapte operații de catalog folosesc [RPC-uri cu versiune](supabase/migrations/20261215000300_catalog_revision.sql), inclusiv pentru preț sau disponibilitate. Fiecare formular păstrează meniul pe care l-a văzut proprietarul. [catalogFor](src/features/catalog/api.ts) trimite `expected_revision` din acel meniu. Adăugarea omite ID-ul obiectului nou. La salvarea unui produs, omiterea adresei fotografiei înseamnă eliminarea adresei externe.
-
-PostgreSQL blochează rândul meniului proprietarului și înlocuiește versiunea doar dacă ea corespunde. Modificarea și versiunea se confirmă împreună. Orice eroare anulează ambele schimbări. Nu există drept de PATCH direct pe produse. Cheile străine împiedică asocierile între localuri și ștergerea unei categorii cu produse.
-
-Versiunea este comună întregului catalog. Un proprietar care editează două produse diferite în paralel poate primi un conflict. Astfel sunt protejate și operațiile care schimbă mai multe rânduri, precum reordonarea. Versiunea este publică și nu acordă acces la scriere.
-
-## Recuperarea în editor
+[catalogFor](src/features/catalog/api.ts) trimite `expected_revision` din meniul deschis în formular. PostgreSQL verifică proprietarul și versiunea, apoi confirmă împreună modificarea și noua versiune. Versiunea comună protejează reordonarea și poate produce conflicte chiar la editarea unor produse diferite. Scrierea directă pe produse este blocată. Cheile străine împiedică asocierile între locații și ștergerea unei categorii cu produse.
 
 | Situație | Comportament |
 |---|---|
@@ -78,22 +77,37 @@ Versiunea este comună întregului catalog. Un proprietar care editează două p
 | [Element indisponibil, HTTP 404](supabase/migrations/20261215000400_missing_items.sql) | Un ID absent și unul din alt meniu au același răspuns. Un produs șters între timp nu este recreat din formularul vechi. |
 | Confirmare lipsă sau conexiune întreruptă | Editorul recitește meniul. Dacă citirea eșuează, formularul rămâne deschis. Reîncercarea repetă doar citirea. |
 
-Meniul public se actualizează la reîncărcare. Echipa folosește un singur abonament Realtime pentru localul activ. Publicația emite doar identificatorul localului și o versiune aleatorie. RLS limitează accesul la echipă. La schimbare, panoul și modulul activ recitesc datele prin RPC. La întrerupere, sincronizarea periodică preia actualizările.
+## Plan și rezervări
 
-## Identitate și servire
+[Planul](src/features/floor/layout/types.ts) este un document JSONB versionat pe locație. Un spațiu conține niveluri. Fiecare nivel descrie conturul, pereții, ușile și pozițiile în centimetri întregi. Un punct din `qr_service.points` apare cel mult o dată și poate rămâne în afara planului. QR-ul, zona de servire, capacitatea și vizitele sunt independente de desen. [Reperele](src/features/floor/layout/landmarks.ts) precum strada, grădina sau piscina pot extinde zona vizibilă fără să modifice suprafața utilă.
 
-Un cont Supabase Auth poate avea roluri diferite în localuri diferite. Un vizitator anonim nu are cont. Utilizatorul autentificat poate fi client fără să dețină un local. `menus.owner_id` stabilește administratorul, iar `qr_service.staff` leagă angajații de local. Operarea catalogului rămâne rezervată administratorului. Funcțiile SQL verifică permisiunile din sesiune, independent de opțiunile afișate în interfață.
+[Editorul](src/features/floor/layout/usePlan.ts) păstrează schița în filă și verifică geometria. La salvare, PostgreSQL verifică accesul, versiunea, structura și apartenența punctelor. [Reorganizarea](supabase/migrations/20261215183000_booking_layout.sql) păstrează punctele cu rezervări active sau viitoare în spațiul alocat.
 
-Linkul general este `/m/<slug>`. Un punct adaugă parametrul `?point=<uuid>`. API-ul de citire a catalogului nu enumeră punctele. Verificarea unui punct întoarce eticheta și starea ocupării. Oaspetele poate cere servire înainte de a primi PIN-ul.
+1. În [formularul public](src/features/booking/BookingForm.tsx), oaspetele alege spațiul, tipul de loc, numărul de persoane și intervalul. `reservation_plan` întoarce nivelurile relevante și locurile cu capacitate suficientă, inclusiv disponibilitatea lor. Planul, lista și galeria folosesc referințe publice distincte de UUID-urile din QR. Lista funcționează și fără plan.
+2. Oaspetele poate indica o preferință sau lăsa alegerea personalului. Fiecare cerere are o cheie aleatoare. [Browserul](src/features/booking/tokens.ts) păstrează în `localStorage` doar cheile de urmărire grupate pe locație. Serverul stochează hashurile și exclude datele de contact din starea publică.
+3. Personalul poate confirma locul preferat sau [propune altul](supabase/migrations/20261215200000_visual_reservations.sql). Doar confirmarea blochează punctul. Oaspetele răspunde prin `answer_reservation` cu versiunea propunerii. Acceptarea reverifică disponibilitatea și confirmă rezervarea. Refuzul păstrează cererea în așteptare.
+4. [Rezervările confirmate și în curs](supabase/migrations/20261215181000_reservations.sql) folosesc intervale `[sosire, plecare)` protejate de o constrângere de excludere GiST pe punct. Orele sunt interpretate în `Europe/Bucharest` și stocate ca `timestamptz`. Sosirea deschide vizita atomic. [Vizitele fără rezervare](supabase/migrations/20261215182000_walk_ins.sql) verifică rezervările curente.
 
-Tranzițiile permise sunt `pending → accepted → done`. PostgreSQL serializează cererile pentru același punct și validează preluarea concurentă. Retragerea accesului unui ospătar eliberează cererile preluate de el. Clientul păstrează în `sessionStorage` identificatorul cererii active.
+## Sincronizare și servire
 
-## De la vizită la închidere
+[Panoul echipei](src/features/service/useBoard.ts) folosește un abonament Realtime la `venue_pulses` pentru locația activă. RLS limitează accesul la echipă. Evenimentul transmite doar identificatorul locației și o versiune aleatorie. Panoul și modulul activ recitesc datele prin RPC. Fila vizibilă verifică periodic starea, mai des când conexiunea Realtime lipsește.
+
+Oaspetele poate chema personalul înainte de a primi PIN-ul. Cererea urmează `pending → accepted → done`. PostgreSQL serializează cererile pentru același punct. Retragerea accesului unui ospătar eliberează cererile preluate de el. Clientul păstrează în `sessionStorage` identificatorul cererii active.
+
+## Comandă, consum și închidere
 
 1. Un punct are cel mult o vizită deschisă. PIN-ul temporar permite asocierea la vizită a unei chei aleatorii create în browser. Serverul păstrează doar hashul cheii. Pentru oaspetele autentificat validează și contul.
-2. Fiecare oaspete editează propriile linii. La trimitere, PostgreSQL compară coșul afișat cu cel curent și verifică prețul și disponibilitatea. Comenzile, modificatorii și costul ingredientelor păstrează valorile de la plasare. Aceeași intenție de trimitere sau încasare folosește același identificator la reîncercare.
-3. Stația avansează produsul prin `queued → preparing → ready → served`. Nota însumează produsele comandate și deduce încasările fără bacșiș. Coșul netrimis, produsele neservite, cererile deschise și soldul pozitiv blochează închiderea.
-4. Rapoartele folosesc vizite închise și ziua locală Europe/Bucharest. Marja ține cont doar de produsele cu rețetă și cost cunoscut. Exportul POS folosește data închiderii, iar exportul PMS data înregistrării plății pe cameră. Importul de livrări reutilizează vizita, bucătăria și consumul.
+2. Fiecare oaspete editează propriile linii și poate trimite coșul propriu sau comun. `place_order` compară liniile și cantitățile cu `expected_cart`, verifică prețul și disponibilitatea, apoi mută selecția în `qr_service.submissions` cu starea `pending`. Prețul, opțiunile și stația rămân cele de la trimitere. Reîncercarea folosește același `request_id`.
+3. [Personalul decide](supabase/migrations/20261215194000_confirmation.sql) prin `decide_order`. Refuzul cere un motiv. Acceptarea verifică din nou produsele și creează comenzile pe oaspete, liniile pentru stații și consumul de ingrediente în aceeași tranzacție. Abia atunci apar sumele pe notă.
+4. Stația avansează produsul prin `queued → preparing → ready → served`. Încasările reduc soldul fără a include bacșișul. Coșul netrimis, comenzile în așteptare, produsele neservite, cererile deschise și soldul restant blochează închiderea.
+
+### Stoc și raportare
+
+Un produs dezactivat manual rămâne indisponibil indiferent de stoc. Pentru produsele cu rețetă și `auto_stock`, [verificarea stocului](supabase/migrations/20261215192000_availability.sql) limitează porțiile. La acceptare, PostgreSQL blochează ingredientele într-o ordine stabilă și însumează necesarul tuturor liniilor. Un deficit la un ingredient controlat anulează întreaga acceptare. Produsele gestionate exclusiv manual pot înregistra deficit.
+
+[Importul de facturi](src/features/inventory/invoices/parser.ts) citește CSV sau XML UBL în browser. Administratorul verifică ingredientele, unitățile, cantitățile și costurile înainte de `receive_invoice`. Recepția păstrează liniile validate. Unicitatea pe locație, furnizor și număr previne dublarea facturii.
+
+Rapoartele folosesc vizite închise și ziua locală. Marja include doar produsele cu rețetă și cost cunoscut la acceptare. Exportul POS folosește data închiderii, iar exportul PMS data plății pe cameră. Livrările importate intră direct în fluxul de pregătire și consum.
 
 ## Cum adaugi o funcționalitate
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fictional import example with only the fields used for stock intake.
+     This is not a fiscal document or a complete RO e-Factura payload. -->
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>FV-22</cbc:ID>
+  <cbc:IssueDate>2026-01-09</cbc:IssueDate>
+  <cbc:DocumentCurrencyCode>RON</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>Moara Demo</cbc:Name></cac:PartyName>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="MLT">2000</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="RON">17.00</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>Lapte</cbc:Name></cac:Item>
+  </cac:InvoiceLine>
+  <cac:InvoiceLine>
+    <cbc:ID>2</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="GRM">500</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="RON">42.50</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>Cafea boabe</cbc:Name></cac:Item>
+  </cac:InvoiceLine>
+</Invoice>
