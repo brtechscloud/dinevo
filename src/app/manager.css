@@ -1,3 +1,15 @@
+.menu-sync {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-3);
+  background: var(--surface-hover);
+  border-radius: var(--radius-small);
+}
+.menu button[aria-disabled=true] { opacity: .58; cursor: default }
+
 .manager-tools {
   display: flex;
   flex-wrap: wrap;

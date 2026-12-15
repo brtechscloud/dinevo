@@ -1,10 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
 
 export function Dialog({ children, close }: {children: ReactNode, close: () => void}) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Close while the element is still mounted so the browser restores focus.
+  useLayoutEffect(() => {
     const element = ref.current!
     element.showModal()
     return () => element.close()

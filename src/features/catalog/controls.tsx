@@ -1,7 +1,9 @@
 import { ChevronDown, ChevronUp, Check, Plus, Trash2 } from 'lucide-react'
 import { IconButton } from '../../shared/ui/IconButton'
+import type { catalogFor } from './api'
 
 export type EditorActions = {
+  api: ReturnType<typeof catalogFor>
   run: (operation: () => Promise<void>, message: string) => void
   confirmRemoval: (item: { id: string, name: string }) => void
   setError: (message: string) => void
