@@ -185,6 +185,22 @@ export type Database = {
       add_service_point: { Args: { point_label: string; venue_slug: string }; Returns: string }
       advance_item: { Args: { item_id: string; next_status: string }; Returns: undefined }
       advance_service: { Args: { next_status: string; request_id: string }; Returns: undefined }
+      allocate_company_bill: {
+        Args: {
+          allocations: Json
+          buyer_cif: string
+          invoice_number: string
+          issued_on: string
+          lines: Json
+          message_id: string
+          proof: string
+          request_id: string
+          supplier_cif: string
+          supplier_name: string
+          venue_slug: string
+        }
+        Returns: string
+      }
       answer_reservation: {
         Args: { accept: boolean; expected_revision: number; guest_key: string }
         Returns: undefined
@@ -192,6 +208,7 @@ export type Database = {
       assign_visit: { Args: { member_id?: string; visit_id: string }; Returns: undefined }
       clear_visit_cart: { Args: { visit_id: string }; Returns: undefined }
       close_visit: { Args: { visit_id: string }; Returns: undefined }
+      company_intake: { Args: { venue_slug: string }; Returns: Json }
       configure_point: {
         Args: {
           point_id?: string
@@ -215,6 +232,10 @@ export type Database = {
           venue_slug: string
           zone_name: string
         }
+        Returns: string
+      }
+      confirm_bill_delivery: {
+        Args: { delivery_id: string; lines: Json; request_id: string; venue_slug: string }
         Returns: string
       }
       count_stock: {
@@ -276,6 +297,7 @@ export type Database = {
         Args: { expected_revision: string; product_id: string }
         Returns: undefined
       }
+      fiscal_companies: { Args: Record<PropertyKey, never>; Returns: Json }
       guest_order_state: { Args: { guest_key: string }; Returns: Json }
       import_delivery: {
         Args: { delivery: Json; point_id: string; venue_slug: string }
@@ -407,6 +429,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_fiscal_company: {
+        Args: {
+          buyer_cif: string
+          company_name: string
+          expected_revision?: string
+          venue_slugs: string[]
+        }
+        Returns: undefined
+      }
       save_location: {
         Args: {
           address: string
@@ -497,6 +528,15 @@ export type Database = {
       set_visit_size: {
         Args: { expected_count: number; guests_count: number; visit_id: string }
         Returns: undefined
+      }
+      spv_context: { Args: { venue_slug: string }; Returns: Json }
+      spv_receipt_status: {
+        Args: { buyer_cif: string; environment: string; message_ids: string[]; venue_slug: string }
+        Returns: {
+          invoice_number: string
+          location_name: string
+          message_id: string
+        }[]
       }
       staff_invites: { Args: { venue_slug: string }; Returns: Json }
       stock_overview: { Args: { venue_slug: string }; Returns: Json }
