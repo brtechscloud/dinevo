@@ -4,12 +4,14 @@ import type { Board, Point } from '../../../shared/workspace'
 import { PointCard, type Panel } from '../PointCard'
 import { occupancy, type Booking } from '../model'
 import { Inspector } from './Inspector'
+import { LandmarkTray } from './LandmarkTray'
 import { PlanCanvas } from './PlanCanvas'
 import { PlanTools, PointTray } from './PlanTools'
 import { Levels } from './Levels'
-import { findSpace } from './geometry'
+import { bounds, findSpace } from './geometry'
+import { landmarkLimit, makeLandmark } from './landmarks'
 import { area, placement } from './model'
-import type { Level, Plan, Selection, Tool, XY } from './types'
+import type { Landmark, Level, Plan, Selection, Tool, XY } from './types'
 import type { PlanState } from './usePlan'
 import './map.css'
 
@@ -98,6 +100,14 @@ export function MapView({ plan, state, board, bookings, working, show, list, act
     select({ kind: 'item', id: point.id })
   }
 
+  function addLandmark(kind: Landmark['kind'], xy?: XY) {
+    const marks = level.landmarks ?? []
+    if (!editing || marks.length >= landmarkLimit) return
+    const mark = makeLandmark(kind, bounds(level.outline), marks, xy)
+    update({ ...level, landmarks: [...marks, mark] })
+    select({ kind: 'landmark', index: marks.length })
+  }
+
   return <div className="map-work" inert={state.saving} onKeyDown={e => {
     if (e.key === 'Escape' && !(e.target as HTMLElement).closest('dialog')) choose('select')
   }}>
@@ -106,11 +116,12 @@ export function MapView({ plan, state, board, bookings, working, show, list, act
     <div className="map-layout">
       <div className="map-board" ref={canvas}>
         {editing && <PlanTools {...{ state, level, tool, choose }} />}
-        <PlanCanvas key={level.id + String(editing)} {...{ board, bookings, level, editing, selection, tool, select, update, place }}
+        {editing && tool === 'landmark' && <LandmarkTray {...{ level, selection, select, addLandmark }} />}
+        <PlanCanvas key={level.id + String(editing)} {...{ board, bookings, level, editing, selection, tool, select, update, place, addLandmark }}
           finishTool={() => setTool('select')} />
         {error && <p className="error" role="alert">{error}</p>}
         {editing
-          ? <PointTray points={unplaced} place={place} add={() => show({ kind: 'new' })} />
+          ? tool !== 'landmark' && <PointTray points={unplaced} place={place} add={() => show({ kind: 'new' })} />
           : !!unplaced.length && <button className="back" onClick={list}>Puncte fără poziție în plan · {unplaced.length}</button>}
       </div>
       {editing ? <div className="map-properties">

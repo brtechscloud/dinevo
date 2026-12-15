@@ -1,11 +1,14 @@
 import type { Door, Level, Wall, XY } from './types'
-import { bounds, edges, length, pointAt } from './geometry'
+import { bounds, edges, extent, length, pointAt } from './geometry'
 
 export const metres = (cm: number) => (cm / 100).toLocaleString('ro-RO', { maximumFractionDigits: 2 }) + ' m'
 const pair = (p: XY) => p.x + ',' + p.y
 
-export function Shell({ level, grid, scale }: { level: Level, grid: string, scale: number }) {
+export function Shell({ level, grid, scale, children }: {
+  level: Level, grid: string, scale: number, children?: React.ReactNode
+}) {
   const box = bounds(level.outline)
+  const frame = extent(level)
   const inset = 24 / scale
   const gridUnit = scale >= .28 ? 50 : scale >= .1 ? 100 : 500
   const shape = level.outline.map(pair).join(' ')
@@ -16,14 +19,16 @@ export function Shell({ level, grid, scale }: { level: Level, grid: string, scal
       </pattern>
     </defs>
     <polygon points={shape} fill="var(--dv-surface)" />
-    <polygon points={shape} fill={'url(#' + grid + ')'} stroke="var(--dv-ink)" strokeWidth={5 / scale} strokeLinejoin="round" />
+    <polygon points={shape} fill={'url(#' + grid + ')'} />
+    {children}
+    <polygon points={shape} fill="none" stroke="var(--dv-ink)" strokeWidth={5 / scale} strokeLinejoin="round" />
     <g className="map-measures" fontSize={13 / scale}>
-      <text x={box.x + box.width / 2} y={box.y - inset}>{metres(box.width)}</text>
-      <text transform={'translate(' + (box.x - inset) + ' ' + (box.y + box.height / 2) + ') rotate(-90)'}>{metres(box.height)}</text>
-      <path d={'M' + (box.x - inset / 2) + ' ' + box.y + 'h' + -inset +
-        'M' + (box.x - inset / 2) + ' ' + (box.y + box.height) + 'h' + -inset +
-        'M' + box.x + ' ' + (box.y - inset / 2) + 'v' + -inset +
-        'M' + (box.x + box.width) + ' ' + (box.y - inset / 2) + 'v' + -inset}
+      <text x={box.x + box.width / 2} y={frame.y - inset}>{metres(box.width)}</text>
+      <text transform={'translate(' + (frame.x - inset) + ' ' + (box.y + box.height / 2) + ') rotate(-90)'}>{metres(box.height)}</text>
+      <path d={'M' + (frame.x - inset / 2) + ' ' + box.y + 'h' + -inset +
+        'M' + (frame.x - inset / 2) + ' ' + (box.y + box.height) + 'h' + -inset +
+        'M' + box.x + ' ' + (frame.y - inset / 2) + 'v' + -inset +
+        'M' + (box.x + box.width) + ' ' + (frame.y - inset / 2) + 'v' + -inset}
         stroke="var(--dv-border)" strokeWidth={1 / scale} />
     </g>
   </>

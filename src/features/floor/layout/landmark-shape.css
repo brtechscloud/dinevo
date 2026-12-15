@@ -1,0 +1,27 @@
+.landmark-shape {
+  --landmark-fill: color-mix(in srgb, var(--dv-blue) 11%, var(--dv-white));
+  color: var(--dv-blue-hover);
+}
+.landmark-shape[data-kind=pool] {
+  --landmark-fill: color-mix(in srgb, var(--dv-blue) 22%, var(--dv-white));
+}
+.landmark-shape[data-kind=street] { --landmark-fill: var(--dv-border); color: var(--dv-text) }
+.landmark-shape[data-kind=terrace], .landmark-shape[data-kind=beach] {
+  --landmark-fill: color-mix(in srgb, var(--dv-apricot) 23%, var(--dv-paper));
+  color: color-mix(in srgb, var(--dv-apricot) 28%, var(--dv-ink));
+}
+.landmark-shape[data-kind=terrace] {
+  --landmark-fill: color-mix(in srgb, var(--dv-apricot) 11%, var(--dv-paper));
+}
+.landmark-shape[data-kind=garden] {
+  --landmark-fill: color-mix(in srgb, var(--dv-lime) 36%, var(--dv-paper));
+  color: var(--dv-success);
+}
+.landmark-icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.landmark-shape text {
+  font-family: var(--dv-font);
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--dv-text);
+}

@@ -1,4 +1,4 @@
-import { DoorOpen, GripVertical, MousePointer2, Plus, Redo2, Spline, SquareDashed, Undo2 } from 'lucide-react'
+import { DoorOpen, GripVertical, MapPinned, MousePointer2, Plus, Redo2, Spline, SquareDashed, Undo2 } from 'lucide-react'
 import type { Point } from '../../../shared/workspace'
 import { IconButton } from '../../../shared/ui/IconButton'
 import { kinds } from '../model'
@@ -10,6 +10,7 @@ const modes = [
   { id: 'outline', label: 'Contur', icon: SquareDashed },
   { id: 'wall', label: 'Perete', icon: Spline },
   { id: 'door', label: 'Ușă', icon: DoorOpen },
+  { id: 'landmark', label: 'Repere', icon: MapPinned },
 ] as const
 
 export function PlanTools({ state, level, tool, choose }: {

@@ -1,4 +1,5 @@
 import { db } from '../../../shared/api/supabase'
+import { validLandmarks } from './landmarks'
 import type { Door, Level, Placement, Plan, Snapshot, XY } from './types'
 
 const integer = Number.isSafeInteger
@@ -16,12 +17,14 @@ function item(i: Placement) {
     && typeof i.round === 'boolean'
 }
 
-function validLevel(level: Level) {
+export function isLevel(value: unknown): value is Level {
+  const level = value as Level
   return level && typeof level.id === 'string' && typeof level.name === 'string' && typeof level.spaceId === 'string'
     && Array.isArray(level.outline) && level.outline.length >= 3 && level.outline.every(position)
     && Array.isArray(level.walls) && level.walls.every(w => w && position(w.a) && position(w.b))
     && Array.isArray(level.doors) && level.doors.every(door)
     && Array.isArray(level.items) && level.items.every(item)
+    && validLandmarks(level.landmarks)
 }
 
 export function isSnapshot(value: unknown): value is Snapshot {
@@ -29,7 +32,7 @@ export function isSnapshot(value: unknown): value is Snapshot {
   return integer(snapshot?.revision) && Array.isArray(snapshot?.plan?.spaces)
     && snapshot.plan.spaces.every(s => s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.kind === 'string')
     && Array.isArray(snapshot.plan.levels)
-    && snapshot.plan.levels.every(validLevel)
+    && snapshot.plan.levels.every(isLevel)
 }
 
 export async function readLayout(slug: string, signal: AbortSignal) {
@@ -45,7 +48,7 @@ export async function saveLayout(slug: string, revision: number, plan: Plan) {
   if (error?.code === '40001') throw new Error('Planul a fost salvat între timp. Reîncarcă versiunea echipei înainte de a continua.')
   if (error?.code === '42501') throw new Error('Doar administratorul poate salva planul localului.')
   if (error?.code === '23503') throw new Error('Un punct cu rezervare trebuie păstrat în același spațiu. Verifică alocarea în Rezervări.')
-  if (error?.code === '22023') throw new Error('Verifică dimensiunile, etajele și punctele de servire.')
+  if (error?.code === '22023') throw new Error('Verifică dimensiunile, nivelurile, reperele și punctele de servire.')
   if (error || !integer(data)) throw new Error('Salvarea nu a fost confirmată. Verifică planul echipei.')
   return data
 }

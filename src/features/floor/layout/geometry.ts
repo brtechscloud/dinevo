@@ -1,4 +1,5 @@
 import type { Door, Level, Placement, Wall, XY } from './types'
+import { validLandmarks } from './landmarks'
 
 export function bounds(points: XY[]) {
   if (!points.length) return { x: 0, y: 0, width: 0, height: 0 }
@@ -12,6 +13,13 @@ export function bounds(points: XY[]) {
     bottom = Math.max(bottom, point.y)
   }
   return { x, y, width: right - x, height: bottom - y }
+}
+
+// Include exterior context in the viewport, never in the usable floor area.
+export function extent({ outline, landmarks = [] }: Pick<Level, 'outline' | 'landmarks'>) {
+  return bounds(outline.concat(landmarks.flatMap(({ x, y, width, height }) => [
+    { x: x - width / 2, y: y - height / 2 }, { x: x + width / 2, y: y + height / 2 },
+  ])))
 }
 
 function perimeter(points: XY[]): Wall[] {
@@ -210,6 +218,9 @@ function positionError(item: Placement, outline: Wall[], walls: Wall[]) {
 
 export function validateLevel(level: Level) {
   const invalidItems = new Set<string>()
+  if (!validLandmarks(level.landmarks)) {
+    return { message: 'Verifică poziția și dimensiunile reperelor de pe nivel.', invalidItems }
+  }
   const outline = perimeter(level.outline)
   const segments = outline.concat(level.walls)
   const { width, height } = bounds(level.outline)

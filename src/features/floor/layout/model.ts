@@ -1,6 +1,7 @@
 import { newId } from '../../../shared/id'
 import type { Point } from '../../../shared/workspace'
 import { bounds, edges, findSpace, length, validateLevel } from './geometry'
+import { positionLandmark } from './landmarks'
 import type { Level, Placement, Plan, Selection, Space, XY } from './types'
 
 export const spaceKinds = {
@@ -55,8 +56,14 @@ export function resizeLevel(level: Level, width: number, height: number): Level 
     x: Math.round((p.x - box.x) * width / box.width),
     y: Math.round((p.y - box.y) * height / box.height),
   })
+  // An exterior landmark keeps its distance from the nearest outer edge.
+  const follow = (offset: number, before: number, after: number) =>
+    offset < 0 ? offset : offset > before ? after + offset - before : Math.round(offset * after / before)
   const scaled = {
     ...level, outline: level.outline.map(transform),
+    landmarks: level.landmarks?.map(mark => positionLandmark(mark, {
+      x: follow(mark.x - box.x, box.width, width), y: follow(mark.y - box.y, box.height, height),
+    })),
     walls: level.walls.map(wall => ({ a: transform(wall.a), b: transform(wall.b) })),
     items: level.items.map(item => ({ ...item, ...transform(item) })),
   }
@@ -103,6 +110,7 @@ export function splitEdge(level: Level, index: number): Level {
 export function removeSelected(level: Level, selection: Selection): Level {
   if (selection.kind === 'item') return { ...level, items: level.items.filter(i => i.pointId !== selection.id) }
   const { index, kind } = selection
+  if (kind === 'landmark') return { ...level, landmarks: level.landmarks?.filter((_, i) => i !== index) }
   if (kind === 'door') return { ...level, doors: level.doors.filter((_, n) => n !== index) }
   if (kind === 'vertex' && level.outline.length <= 3) return level
   const cut = kind === 'vertex' ? index : index + level.outline.length

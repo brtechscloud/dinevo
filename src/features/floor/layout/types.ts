@@ -9,6 +9,11 @@ export type Placement = XY & {
   height: number
   round: boolean
 }
+export type Landmark = XY & {
+  kind: 'beach' | 'water' | 'pool' | 'terrace' | 'street' | 'garden'
+  width: number
+  height: number
+}
 export type Level = {
   id: string
   spaceId: string
@@ -17,6 +22,7 @@ export type Level = {
   walls: Wall[]
   doors: Door[]
   items: Placement[]
+  landmarks?: Landmark[]
 }
 export type Space = {
   id: string
@@ -28,5 +34,5 @@ export type Snapshot = { revision: number, plan: Plan }
 
 export type Selection =
   | { kind: 'item', id: string }
-  | { kind: 'vertex' | 'wall' | 'door', index: number }
-export type Tool = 'select' | 'outline' | 'wall' | 'door'
+  | { kind: 'vertex' | 'wall' | 'door' | 'landmark', index: number }
+export type Tool = 'select' | 'outline' | 'wall' | 'door' | 'landmark'

@@ -5,10 +5,12 @@ import type { Board, Point } from '../../../shared/workspace'
 import { occupancy, type Booking } from '../model'
 import { DoorSymbol, OutlineHandles, Shell } from './Drawing'
 import { Furniture } from './Furniture'
-import { bounds, closestEdge, edges, length, validateLevel } from './geometry'
+import { LandmarkShape } from './LandmarkShape'
+import { landmarkKinds, landmarkNames } from './landmarks'
+import { closestEdge, edges, extent, length, validateLevel } from './geometry'
 import { move, toGrid, type Grab } from './movement'
-import { splitEdge } from './model'
-import type { Level, Selection, Tool, XY } from './types'
+import { removeSelected, splitEdge } from './model'
+import type { Landmark, Level, Selection, Tool, XY } from './types'
 
 type Props = {
   board: Board
@@ -20,10 +22,11 @@ type Props = {
   select: (part?: Selection) => void
   update: (next: Level) => void
   place: (point: Point, xy?: XY) => void
+  addLandmark: (kind: Landmark['kind'], xy?: XY) => void
   finishTool: () => void
 }
 
-export function PlanCanvas({ board, bookings, level, editing, selection, tool, select, update, place, finishTool }: Props) {
+export function PlanCanvas({ board, bookings, level, editing, selection, tool, select, update, place, addLandmark, finishTool }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
   const grid = useId()
@@ -33,7 +36,7 @@ export function PlanCanvas({ board, bookings, level, editing, selection, tool, s
   const [cursor, setCursor] = useState<XY>()
   const [preview, setPreview] = useState<Level>()
   const grab = useRef<Grab & { pointer: number } | null>(null)
-  const frame = bounds(level.outline)
+  const frame = extent(level)
   const scale = Math.max(.001, Math.min(1.7, (available - 88) / Math.max(1, frame.width),
     510 / Math.max(1, frame.height))) * zoom
   const w = Math.max(available, Math.ceil(frame.width * scale + 88))
@@ -46,6 +49,9 @@ export function PlanCanvas({ board, bookings, level, editing, selection, tool, s
   const requested = new Set(board.requests.map(r => r.point_id))
   const issues = editing ? validateLevel(scene) : undefined
   const drawing = editing && (tool === 'wall' || tool === 'door')
+  const editMarks = editing && (tool === 'landmark' || tool === 'select')
+  const activeMark = editMarks && selection?.kind === 'landmark' ? scene.landmarks?.[selection.index] : undefined
+  const handleOffset = activeMark ? Math.max(0, 17 / scale - Math.min(activeMark.width, activeMark.height) / 2) : 0
 
   useEffect(() => {
     const observer = new ResizeObserver(entries => setAvailable(Math.max(180, Math.floor(entries[0].contentRect.width))))
@@ -61,7 +67,7 @@ export function PlanCanvas({ board, bookings, level, editing, selection, tool, s
     return { x: p.x, y: p.y }
   }
 
-  function start(e: PointerEvent<SVGElement>, part: Selection, endpoint?: 'a' | 'b') {
+  function start(e: PointerEvent<SVGElement>, part: Selection, endpoint?: Grab['endpoint']) {
     if (!editing || e.button !== 0 || !e.isPrimary || drawing || grab.current) return
     e.stopPropagation()
     svg.current!.setPointerCapture(e.pointerId)
@@ -78,6 +84,12 @@ export function PlanCanvas({ board, bookings, level, editing, selection, tool, s
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       select(part)
+      return
+    }
+    if (editMarks && part.kind === 'landmark' && e.key === 'Delete') {
+      e.preventDefault()
+      update(removeSelected(level, part))
+      select()
       return
     }
     if (!editing || !e.key.startsWith('Arrow') || part.kind === 'door') return
@@ -138,10 +150,37 @@ export function PlanCanvas({ board, bookings, level, editing, selection, tool, s
         onDragOver={e => { if (editing) e.preventDefault() }}
         onDrop={e => {
           e.preventDefault()
+          const kind = landmarkKinds.find(value => value === e.dataTransfer.getData('application/x-dinevo-landmark'))
+          if (kind && editMarks) return addLandmark(kind, toGrid(position(e)))
           const point = byId.get(e.dataTransfer.getData('application/x-dinevo-point'))
           if (point && editing) place(point, toGrid(position(e)))
         }}>
-        <Shell level={scene} grid={grid} scale={scale} />
+        <Shell level={scene} grid={grid} scale={scale}>
+          {scene.landmarks?.map((mark, index) => {
+            const part: Selection = { kind: 'landmark', index }
+            return <g key={index} className={editMarks ? 'map-grab' : undefined}
+              role={editMarks ? 'button' : 'img'} aria-label={landmarkNames[mark.kind] + ' · ' + (index + 1)}
+              aria-pressed={editMarks ? activeMark === mark : undefined} tabIndex={editMarks ? 0 : undefined}
+              pointerEvents={editMarks ? 'auto' : 'none'}
+              onPointerDown={event => { if (editMarks) start(event, part) }}
+              onKeyDown={e => { if (editMarks) keyboard(e, part) }}>
+              <LandmarkShape landmark={mark} scale={scale} />
+            </g>
+          })}
+          {activeMark && selection && <g className="map-grab"
+            transform={`translate(${activeMark.x} ${activeMark.y})`} onPointerDown={e => start(e, selection)}>
+            <rect x={-activeMark.width / 2} y={-activeMark.height / 2}
+              width={activeMark.width} height={activeMark.height} fill="transparent"
+              stroke="var(--dv-action)" strokeWidth={2 / scale} strokeDasharray={6 / scale} />
+            <g transform={`translate(${activeMark.width / 2 + handleOffset} ${activeMark.height / 2 + handleOffset}) scale(${1 / scale})`}
+              onPointerDown={e => start(e, selection, 'resize')} className="landmark-resize">
+              <title>Redimensionează reperul</title>
+              <circle r="19" fill="transparent" />
+              <circle r="10" fill="var(--dv-action)" stroke="var(--dv-white)" strokeWidth="2" />
+              <path d="M-5 0v-5h5m5 5v5H0M-5-5 5 5" fill="none" stroke="var(--dv-white)" strokeWidth="1.5" />
+            </g>
+          </g>}
+        </Shell>
         {scene.walls.map(({a,b}, i) => {
           const chosen = selection?.kind === 'wall' && selection.index === i
           const part: Selection = { kind: 'wall', index: i }
@@ -202,7 +241,9 @@ export function PlanCanvas({ board, bookings, level, editing, selection, tool, s
       <span>{drawing
         ? tool === 'door' ? 'Atinge peretele unde vrei ușa.' : first ? 'Alege capătul peretelui.' : 'Alege primul capăt al peretelui.'
         : tool === 'outline' ? 'Trage colțurile sau adaugă unul cu +.'
-          : editing ? 'Grilă de poziționare · 10 cm' : 'Alege un punct pentru detalii.'}</span>
+          : activeMark ? 'Trage reperul pentru a-l muta sau colțul albastru pentru a-l redimensiona.'
+            : tool === 'landmark' ? 'Alege sau trage un reper pe plan. Îl poți așeza și în exterior.'
+              : editing ? 'Grilă de poziționare · 10 cm' : 'Alege un punct pentru detalii.'}</span>
       <div>
         <IconButton label="Micșorează" disabled={zoom <= 1} onClick={() => setZoom(zoom - .5)}><Minus /></IconButton>
         <button className="map-fit" onClick={() => setZoom(1)} title="Încadrează planul"><Maximize />{zoom * 100}%</button>

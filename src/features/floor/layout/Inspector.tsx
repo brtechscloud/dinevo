@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { ArrowLeft, ChevronDown, FlipVertical2, Pencil, RotateCw, Trash2 } from 'lucide-react'
 import type { Point } from '../../../shared/workspace'
 import { bounds, edges, length } from './geometry'
+import { alignLandmark, landmarkNames, landmarkSize, sides, type Side } from './landmarks'
 import { applyShape, removeSelected, resizeLevel, spaceKinds } from './model'
-import type { Level, Placement, Selection, Space, XY } from './types'
+import type { Landmark, Level, Placement, Selection, Space, XY } from './types'
 import './inspector.css'
 
 type Props = {
@@ -70,10 +71,10 @@ function Position({ name, point, origin, change }: {
   </fieldset>
 }
 
-function Dimensions({ size, change, building = false }: {
-  size: Pick<Placement, 'width' | 'height'>, change: (width: number, height: number) => void, building?: boolean
+function Dimensions({ size, change, limits = { min: 40, max: 5000 } }: {
+  size: Pick<Placement, 'width' | 'height'>, change: (width: number, height: number) => void,
+  limits?: { min: number, max: number }
 }) {
-  const limits = building ? { min: 200, max: 100000 } : { min: 40, max: 5000 }
   return <div className="plan-pair">
     <Measure label="Lățime" value={size.width} {...limits} change={width => change(width, size.height)} />
     <Measure label="Lungime" value={size.height} {...limits} change={height => change(size.width, height)} />
@@ -123,7 +124,7 @@ function LevelFields({ level, space, update, updateSpace }: Props) {
     </div>
     <div className="plan-fields">
       <Field label="Numele nivelului" value={level.name} commit={name => update({ ...level, name })} />
-      <Dimensions building size={bounds(level.outline)} change={(w, h) => update(resizeLevel(level, w, h))} />
+      <Dimensions limits={{ min: 200, max: 100000 }} size={bounds(level.outline)} change={(w, h) => update(resizeLevel(level, w, h))} />
       <ShapeOptions level={level} update={update} />
     </div>
   </>
@@ -158,6 +159,34 @@ function GeometryFields({ level, update, selection }: Pick<Props, 'level' | 'upd
 }) {
   const { kind, index } = selection
   const origin = bounds(level.outline)
+  if (kind === 'landmark') {
+    const mark = level.landmarks?.[index]
+    if (!mark) return null
+    const patch = (change: Partial<Landmark>) => update({
+      ...level, landmarks: level.landmarks?.map((row, i) => i === index ? { ...row, ...change } : row),
+    })
+    return <>
+      <h3>{landmarkNames[mark.kind]} · {index + 1}</h3>
+      <div className="plan-fields">
+        <label>Tip de reper
+          <select value={mark.kind} onChange={event => patch({ kind: event.target.value as Landmark['kind'] })}>
+            {Object.entries(landmarkNames).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+        <Dimensions size={mark} limits={landmarkSize} change={(width, height) => patch({ width, height })} />
+        <fieldset>
+          <legend>Așezare față de clădire</legend>
+          <div className="landmark-align">
+            {Object.entries(sides).map(([side, label]) => <button key={side} type="button" className="dv-secondary"
+              data-side={side} onClick={() => patch(alignLandmark(mark, origin, side as Side))}>{label}</button>)}
+          </div>
+        </fieldset>
+        <Position name="Centrul reperului" point={mark} origin={origin} change={patch} />
+        <button type="button" className="dv-secondary" disabled={mark.width === mark.height}
+          onClick={() => patch({ width: mark.height, height: mark.width })}><RotateCw />Rotește 90°</button>
+      </div>
+    </>
+  }
   if (kind === 'door') {
     const door = level.doors[index]
     if (!door) return null
@@ -200,6 +229,7 @@ function GeometryFields({ level, update, selection }: Pick<Props, 'level' | 'upd
 
 const removal = {
   item: 'Scoate din plan', vertex: 'Elimină colțul', wall: 'Elimină peretele', door: 'Elimină ușa',
+  landmark: 'Elimină reperul',
 }
 
 export function Inspector(props: Props) {
