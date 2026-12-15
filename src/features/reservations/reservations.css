@@ -1,0 +1,52 @@
+.res-calendar { container-type: inline-size; --dialog-width: 34rem }
+.res-toolbar .res-add { margin-left: auto }
+.res-count, .res-status {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 1.65rem;
+  padding: .2rem .5rem;
+  background: var(--dv-lime);
+  color: var(--dv-ink);
+  font: var(--dv-caption);
+  border-radius: var(--dv-radius);
+}
+.res-status { margin-top: .5rem; background: var(--dv-paper) }
+.res-status[data-status=pending] { background: var(--dv-apricot) }
+.res-status[data-status=confirmed] { background: var(--dv-lime) }
+.res-status[data-status=arrived] { color: var(--dv-on-action); background: var(--dv-action) }
+.res-day { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; max-width: 100%; margin-right: auto }
+.res-day input[type=date] { flex: 1; width: auto; min-width: min(9.5rem, 100%) }
+.res-day .text-button { padding-inline: .5rem }
+.dv .res-filters select { width: auto; max-width: min(100%, 16rem) }
+.res-list { margin: 0; padding: 0; list-style: none }
+.res-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(12rem, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--dv-divider);
+  overflow-wrap: anywhere;
+}
+.res-row:last-child { padding-bottom: 0 }
+.res-actions { justify-content: flex-end }
+.res-meta, .res-hint, .res-dates small { font: var(--dv-caption); color: var(--dv-muted) }
+.res-notes { margin-top: .5rem; font-size: .9375rem; white-space: pre-wrap }
+.res-message { color: var(--dv-success); font: var(--dv-control) }
+.res-dates, .res-pair { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr)) }
+.res-pair { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.res-dates small { grid-column: 1 / -1 }
+.res-hint { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap }
+.res-calendar input[type=datetime-local] { padding-inline: .5rem }
+@container (max-width: 50rem) {
+  .res-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start }
+  .res-actions { grid-column: 1 / -1; justify-content: flex-start }
+}
+@container (max-width: 38rem) {
+  .res-toolbar { align-items: stretch }
+  .res-toolbar button { flex: 1 1 auto; padding-inline: .625rem; gap: .375rem }
+  .dv .res-filters select { flex: 1 1 9rem; max-width: 100% }
+  .res-toolbar .res-add, .res-day { flex-basis: 100% }
+  .res-row { grid-template-columns: minmax(0, 1fr); gap: .75rem }
+  .res-actions { gap: .5rem 1rem }
+}

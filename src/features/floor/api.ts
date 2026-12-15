@@ -9,13 +9,13 @@ const closeErrors: Record<string, string> = {
 
 function failure(error: { code: string, message: string }) {
   switch (error.code) {
-    case '23503': return new Error(closeErrors[error.message] ?? 'Încheie mai întâi cererea de servire și vizita activă.')
+    case '23503': return new Error(closeErrors[error.message] ?? 'Verifică vizitele, cererile active și rezervările confirmate pentru acest punct.')
     case '23505': return new Error('Există deja un punct de servire cu acest nume.')
     case '22023': return new Error('Verifică datele și numărul de locuri disponibile.')
     case '42501': return new Error('Verifică rolul și tura activă în Echipă.')
     case 'P0002':
-    case 'PT409': return new Error('Datele s-au schimbat. Verifică din nou punctul și echipa în tură.')
-    default: return new Error('Nu am putut confirma modificarea. Verifică situația din sală înainte să reîncerci.')
+    case 'PT409': return new Error('Verifică vizita, capacitatea rezervată și echipa în tură înainte de a salva.')
+    default: return new Error('Nu am putut confirma modificarea. Verifică starea punctului înainte să reîncerci.')
   }
 }
 
@@ -40,8 +40,17 @@ export async function removePoint(id: string) {
 export async function openVisit(id: string, guests: number) {
   const { data, error } = await db.rpc('open_visit', { point_id: id, guests_count: guests })
   if (error?.code === '23505') throw new Error('Un coleg a deschis deja vizita.')
+  if (error?.code === 'PT409') throw new Error('Există o rezervare activă. Înregistrează sosirea din Rezervări.')
   if (error) throw failure(error)
   return data
+}
+
+export async function setVisitSize(id: string, guests: number, expected: number) {
+  const { error } = await db.rpc('set_visit_size', {
+    visit_id: id, guests_count: guests, expected_count: expected,
+  })
+  if (error?.code === '40001') throw new Error('Vizita s-a schimbat. Verifică numărul actual de oaspeți.')
+  if (error) throw failure(error)
 }
 
 export async function assignVisit(id: string, member: string) {

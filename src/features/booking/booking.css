@@ -1,0 +1,52 @@
+.guest-booking {
+  margin-bottom: var(--space-5);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.guest-booking .booking-open {
+  min-height: var(--button-height);
+  padding-inline: var(--space-5);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  color: var(--action);
+}
+.guest-booking .booking-open:hover {
+  background: var(--surface-hover);
+  border-color: var(--control-border-hover);
+}
+.guest-booking .dialog-content, .booking-form { gap: var(--space-4) }
+.guest-booking .text-button { min-height: var(--button-height) }
+.booking-entry, .booking-pages {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.booking-entry .booking-status, .booking-entry p, .booking-entry details[open] { width: 100% }
+.booking-entry p, .guest-booking details { font-size: var(--type-small) }
+.guest-booking details { color: var(--subtle) }
+.guest-booking summary { cursor: pointer; padding-block: var(--space-2) }
+.guest-booking small { color: var(--subtle); font-size: var(--type-small) }
+.booking-form fieldset, .booking-interval, .booking-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-3);
+}
+.booking-form fieldset { margin: 0; border: 0; padding: 0 }
+.booking-form select { text-overflow: ellipsis }
+.booking-party { grid-template-columns: 1fr 5.5rem; align-items: center }
+.booking-interval small { margin-top: calc(-1 * var(--space-1)) }
+.booking-status {
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--surface-hover);
+}
+.booking-status strong { color: var(--action); margin-bottom: var(--space-1) }
+@media (max-width: 360px) {
+  .guest-booking .dialog-content { padding: var(--space-4) }
+  .guest-booking .dialog-content .close { top: var(--space-3); right: var(--space-3) }
+  .guest-booking input[type="datetime-local"] { padding-inline: var(--space-2) }
+}

@@ -281,7 +281,33 @@ export type Database = {
       remove_service_point: { Args: { point_id: string }; Returns: undefined }
       remove_staff: { Args: { member_id: string }; Returns: undefined }
       rename_menu: { Args: { expected_revision: string; venue_name: string }; Returns: undefined }
+      request_reservation: {
+        Args: {
+          contact: string
+          customer_name: string
+          ends_at: string
+          guest_key: string
+          guests_count: number
+          notes: string
+          point_kind: string
+          space_id?: string
+          starts_at: string
+          venue_slug: string
+        }
+        Returns: string
+      }
       request_service: { Args: { point_id: string; venue_slug: string }; Returns: string }
+      reservation_action: {
+        Args: { action_name: string; expected_revision: number; reservation_id: string }
+        Returns: undefined
+      }
+      reservation_conflicts: {
+        Args: { ends_at: string; starts_at: string; venue_slug: string }
+        Returns: Json
+      }
+      reservation_options: { Args: { venue_slug: string }; Returns: Json }
+      reservation_status: { Args: { guest_key: string }; Returns: Json }
+      reservations: { Args: { business_day: string; venue_slug: string }; Returns: Json }
       resolve_purchase: {
         Args: { purchase_id: string; receive: boolean; venue_slug: string }
         Returns: undefined
@@ -316,6 +342,25 @@ export type Database = {
         }
         Returns: string
       }
+      save_reservation: {
+        Args: {
+          contact: string
+          customer_name: string
+          ends_at: string
+          expected_revision?: number
+          guests_count: number
+          notes: string
+          point_id: string
+          reservation_id?: string
+          starts_at: string
+          venue_slug: string
+        }
+        Returns: string
+      }
+      save_venue_layout: {
+        Args: { expected_revision: number; floor_plan: Json; venue_slug: string }
+        Returns: number
+      }
       service_board: { Args: { venue_slug: string }; Returns: Json }
       service_point: { Args: { point_id: string; venue_slug: string }; Returns: Json }
       service_status: { Args: { point_id: string; request_id: string }; Returns: string }
@@ -333,8 +378,13 @@ export type Database = {
         Returns: undefined
       }
       set_shift: { Args: { member_id: string; working: boolean }; Returns: undefined }
+      set_visit_size: {
+        Args: { expected_count: number; guests_count: number; visit_id: string }
+        Returns: undefined
+      }
       stock_overview: { Args: { venue_slug: string }; Returns: Json }
       venue_insights: { Args: { span_days: number; venue_slug: string }; Returns: Json }
+      venue_layout: { Args: { venue_slug: string }; Returns: Json }
       visit_bill: { Args: { visit_id: string }; Returns: Json }
     }
     Enums: {

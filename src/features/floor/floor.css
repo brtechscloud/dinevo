@@ -92,14 +92,14 @@
   font: var(--dv-caption);
   font-variant-numeric: tabular-nums;
 }
-.floor-head .floor-caption, .floor-free, .floor-busy, .floor-request {
+.floor-head .floor-caption, .floor-free, .floor-busy, .floor-reserved, .floor-request {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
 }
 .floor-free { color: var(--dv-success) }
 .floor-busy { color: var(--dv-action) }
-.floor-free::before, .floor-busy::before {
+.floor-free::before, .floor-busy::before, .floor-reserved::before {
   content: '';
   width: var(--space-2);
   height: var(--space-2);
@@ -107,6 +107,7 @@
   border: 2px solid currentColor;
 }
 .floor-busy::before { background: currentColor }
+.floor-reserved::before { background: var(--dv-apricot); border-color: var(--dv-apricot) }
 .floor-request { color: var(--dv-text) }
 .floor-request .lucide { color: var(--dv-action) }
 .floor-controls {

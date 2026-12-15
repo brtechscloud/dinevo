@@ -1,0 +1,41 @@
+.plan-inspector, .plan-fields, .plan-pair, .plan-presets, .plan-warning {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.plan-inspector { overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.plan-inspector .plan-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+}
+.plan-fields + .plan-fields { border-top: 1px solid var(--dv-divider); padding-top: 1rem }
+.plan-inspector :is(p, .error) { font: var(--dv-caption) }
+.plan-inspector p { color: var(--dv-muted) }
+.plan-inspector :is(label, legend) { font: var(--dv-caption); font-weight: 650 }
+.plan-inspector fieldset { margin: 0; padding: 0; border: 0 }
+.plan-inspector legend { padding: 0 0 .4rem }
+.plan-inspector .plan-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem }
+.plan-inspector :is(input:not([type=checkbox]), select) { padding-inline-start: .75rem }
+.plan-inspector .plan-field { position: relative; display: flex; align-items: center; min-width: 0 }
+.plan-inspector .plan-field:has(span) input { padding-inline: .5rem 1.65rem }
+.plan-field > span { position: absolute; right: .5rem; pointer-events: none; color: var(--dv-muted) }
+.plan-inspector .plan-round { display: flex; align-items: center; gap: .5rem; min-height: var(--dv-target); cursor: pointer }
+.plan-round input { flex: none; margin: 0 }
+.plan-presets > div:first-of-type { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem }
+.plan-inspector .plan-presets .dv-secondary { padding: .375rem; color: var(--dv-ink) }
+.plan-presets svg { max-width: 100%; fill: var(--dv-divider); stroke: currentColor; stroke-width: 1.7 }
+.plan-inspector .plan-presets .dv-secondary:is(:hover, [aria-pressed=true]) {
+  border-color: var(--dv-action);
+  color: var(--dv-action);
+}
+.plan-inspector .dv-secondary { padding-inline: .625rem }
+.plan-inspector .back, .plan-inspector .plan-remove {
+  justify-self: start;
+  min-height: var(--dv-target);
+  color: var(--dv-action);
+}
+.plan-inspector .plan-remove { color: var(--dv-danger) }
+.plan-inspector .plan-remove:hover, .plan-inspector .back:hover { text-decoration: underline; text-underline-offset: .2em }
+.plan-inspector .plan-warning .back { justify-self: center }

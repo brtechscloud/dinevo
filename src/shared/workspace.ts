@@ -35,6 +35,9 @@ export type Board = {
   staff: Staff[]
   requests: ServiceRequest[]
   tickets: { id: string, label: string, status: 'queued' | 'ready' }[]
+  bookings: { id: string, point_id: string, starts_at: string, ends_at: string }[]
+  pending_reservations: number
+  layout_revision: number
 }
 
 export type WorkspaceProps = {

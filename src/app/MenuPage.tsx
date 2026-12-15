@@ -15,6 +15,7 @@ const CatalogDialog = lazy(() => import('../features/catalog').then(module => ({
 const QRDialog = lazy(() => import('../features/qr/QRDialog').then(module => ({ default: module.QRDialog })))
 const GuestService = lazy(() => import('../features/guest').then(module => ({ default: module.GuestService })))
 const GuestOrder = lazy(() => import('../features/ordering').then(module => ({ default: module.GuestOrder })))
+const GuestBooking = lazy(() => import('../features/booking').then(module => ({ default: module.GuestBooking })))
 
 type Props = { slug: string, onLogout?: () => void, pointId?: string }
 
@@ -55,6 +56,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
   return <>
     <MenuHeader menu={menu} onQR={() => setTarget({kind: 'qr'})} onLogout={onLogout} />
     <main className="wrap menu">
+      {!onLogout && !pointId && <Suspense fallback={null}><GuestBooking slug={slug} /></Suspense>}
       {pointId && <Suspense fallback={null}><GuestService slug={slug} pointId={pointId} /></Suspense>}
       {pointId && <Suspense fallback={null}><GuestOrder slug={slug} pointId={pointId} menu={menu} /></Suspense>}
       <div className={onLogout ? 'title-row managing' : 'title-row'}>

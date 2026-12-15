@@ -1,0 +1,152 @@
+.floor-location, .map-work, .map-board, .map-details, .map-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+}
+.floor-location { container-type: inline-size }
+.floor-mode, .map-levels, .map-tools, .map-footer, .map-tray-title, .map-draft {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.floor-mode > :first-child { margin-right: auto }
+.floor-mode .back, .map-details .back, .map-tray-title .back, .map-board > .back { color: var(--dv-action) }
+.floor-confirmed { color: var(--dv-success); font: var(--dv-caption) }
+.floor-calendar {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: .5rem;
+  color: var(--dv-action);
+  min-height: var(--dv-target);
+  font: var(--dv-caption);
+  text-decoration: none;
+}
+.floor-calendar:hover { text-decoration: underline }
+.map-levels > div {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 17rem;
+}
+.map-levels > div > svg { color: var(--dv-muted) }
+.map-levels .icon { color: var(--dv-action); border: 1px solid var(--dv-divider); background: white }
+.map-levels > .icon { margin-left: auto; color: var(--dv-danger) }
+.map-levels select { font-weight: 600 }
+.map-layout { align-items: start; grid-template-columns: minmax(0, 1fr) clamp(17rem, 32%, 18.75rem) }
+.map-board, .map-details { scroll-margin-block: 6rem 1rem }
+.map-toggle, .map-tools, .map-tray, .map-properties, .map-overview, .map-canvas, .map-draft {
+  background: var(--dv-surface);
+  border-radius: var(--dv-radius);
+  border: 1px solid var(--dv-divider);
+  min-width: 0;
+}
+.map-properties, .map-overview, .map-draft { padding: var(--space-4) }
+.map-draft p { margin-right: auto }
+.map-draft .back { color: var(--dv-blue) }
+.map-toggle { display: inline-flex; gap: .25rem; padding: 3px }
+.map-toggle button, .map-tools button, .map-fit {
+  min-height: var(--dv-target);
+  border-radius: .5rem;
+  padding-inline: .75rem;
+  font: var(--dv-control);
+  font-size: .9375rem;
+}
+.map-toggle button:hover, .map-tools button:hover, .map-fit:hover { background: var(--surface-hover) }
+.map-toggle button[aria-pressed=true], .map-tools button[aria-pressed=true] {
+  background: var(--dv-action);
+  color: var(--dv-white);
+}
+.map-tools { padding: 4px; gap: 4px }
+.map-tools > div { margin-left: auto; display: flex }
+.map-tools .icon { padding: 0 }
+.map-measures {
+  fill: var(--dv-muted);
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.map-viewport {
+  overflow: auto;
+  max-height: min(66dvh, 42rem);
+  border-radius: var(--dv-radius) var(--dv-radius) 0 0;
+  background: #f0f1f6;
+  overscroll-behavior: contain;
+}
+.map-svg { display: block; user-select: none; -webkit-user-select: none; font-family: var(--dv-font) }
+.map-unit, .map-hit, .map-add-corner { cursor: pointer }
+.map-svg[data-editing=true] :is(.map-unit, .map-grab) { cursor: grab; touch-action: none }
+.map-svg[data-editing=true] :is(.map-unit, .map-grab):active { cursor: grabbing }
+.map-svg[data-drawing=true] { cursor: crosshair }
+.map-svg[data-drawing=true] :is(.map-grab, .map-unit) { pointer-events: none }
+.map-svg [role="button"]:focus-visible { outline: var(--dv-focus) }
+.map-footer { padding: 4px 12px; border-top: 1px solid var(--dv-divider); gap: .25rem }
+.map-footer > span { flex: 1 1 12rem; font: var(--dv-caption); color: var(--dv-muted) }
+.map-footer > div { margin-left: auto; display: flex; align-items: center }
+.map-fit { font-size: .875rem; padding-inline: .5rem }
+.map-issue { border-top: 1px solid var(--dv-divider); padding: 1rem; font: var(--dv-caption) }
+.map-tray { padding: .5rem 1rem }
+.map-tray-title { justify-content: space-between; gap: .25rem }
+.map-tray-title h2 { font-size: 1rem }
+.map-palette { display: flex; flex-wrap: wrap; gap: .5rem; padding-block: .5rem; max-height: 12rem; overflow: auto }
+.map-palette button {
+  gap: .375rem;
+  min-height: 48px;
+  min-width: 0;
+  border-radius: var(--dv-radius);
+  border: 1px dashed var(--dv-border);
+  padding: .5rem .875rem .5rem .5rem;
+  font: var(--dv-caption);
+  cursor: grab;
+}
+.map-palette button:is(:hover, :focus-visible) { color: var(--dv-blue); background: var(--surface-hover) }
+.map-overview > p { color: var(--dv-muted); font: var(--dv-caption); margin-top: .5rem }
+.map-occupancy { padding-block: 1.25rem 1rem }
+.map-occupancy strong { display: flex; gap: .5rem; align-items: center }
+.map-occupancy meter { width: 100%; height: 1rem; accent-color: var(--dv-blue) }
+.map-occupancy meter::-webkit-meter-bar { background: var(--dv-divider); border: none }
+.map-occupancy meter::-webkit-meter-optimum-value { background: var(--dv-blue) }
+.map-stats { display: grid; gap: .5rem; margin: 0 }
+.map-stats div, .map-stats dt { display: flex; align-items: center; gap: .625rem }
+.map-stats dt { font: var(--dv-caption) }
+.map-stats dd { margin-left: auto; font-weight: 700 }
+.map-stats dt::before { content: ''; width: .75rem; height: .75rem; border-radius: 3px; border: 1px solid var(--dv-border) }
+.map-stats div:nth-child(2) dt::before { background: var(--dv-blue); border-color: var(--dv-blue) }
+.map-stats div:nth-child(3) dt::before { background: var(--dv-apricot); border-color: var(--dv-apricot) }
+.map-directory { margin-top: 1rem; max-height: 19rem; overflow: auto }
+.map-directory button {
+  display: flex;
+  width: 100%;
+  min-height: var(--dv-target);
+  gap: .5rem;
+  text-align: left;
+  border-top: 1px solid var(--dv-divider);
+  font: var(--dv-caption);
+}
+.map-directory button span:first-child { margin-right: auto; display: inline-flex; align-items: center; gap: .5rem }
+.map-directory button span::before { flex: none }
+.map-directory button:hover { color: var(--dv-action); background: var(--surface-hover) }
+@container (max-width: 46rem) {
+  .map-layout { grid-template-columns: minmax(0, 1fr) }
+  .map-levels > div { flex: 1 1 13rem }
+  .map-tray-title .back { font-size: .9375rem }
+}
+@container (max-width: 37rem) {
+  .map-tools > button { flex: 1 1 19%; flex-direction: column; font-size: .8125rem; gap: .25rem; padding: .375rem .125rem }
+  .map-tools > div { width: 100%; justify-content: center; border-top: 1px solid var(--dv-divider) }
+  .map-tools > div button { height: 40px; min-height: 40px; width: 50% }
+  .floor-mode, .map-levels { gap: .5rem }
+  .floor-mode > strong { flex-basis: 100% }
+  .floor-mode .primary { padding-inline: .875rem }
+  .map-levels > div { flex-basis: 100% }
+  .map-levels > .icon { height: 40px; align-self: end }
+  .map-footer { padding: .5rem }
+  .map-footer > span { flex-basis: 100% }
+  .map-footer > div { margin: auto }
+  .map-tray-title { gap: 0 }
+}

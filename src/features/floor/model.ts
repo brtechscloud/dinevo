@@ -1,6 +1,6 @@
-import type { Point, Staff } from '../../shared/workspace'
+import type { Board, Point, Staff } from '../../shared/workspace'
 
-export const kinds = { table: 'Masă', bar: 'Bar', room: 'Cameră' }
+export const kinds = { table: 'Masă', bar: 'Loc la bar', room: 'Cameră' }
 
 function quantity(count: number, singular: string, plural: string) {
   const withDe = count >= 20 && (count % 100 === 0 || count % 100 >= 20)
@@ -18,12 +18,30 @@ export function since(date: string) {
   return new Date(date).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })
 }
 
-export function groupedPoints(points: Point[], zone: string, filter: string, mine?: string) {
+export type Booking = Board['bookings'][number] & { active: boolean }
+
+export function nextBookings(bookings: Board['bookings'], now = Date.now()) {
+  const result = new Map<string, Booking>()
+  for (const booking of bookings) {
+    if (Date.parse(booking.ends_at) <= now) continue
+    const first = result.get(booking.point_id)
+    if (first && Date.parse(first.starts_at) <= Date.parse(booking.starts_at)) continue
+    result.set(booking.point_id, { ...booking, active: Date.parse(booking.starts_at) <= now })
+  }
+  return result
+}
+
+export function occupancy(point: Point, booking?: Booking) {
+  const state = point.visit ? 'busy' : booking?.active ? 'reserved' : 'free'
+  const name = { busy: 'Ocupat', reserved: 'Rezervat', free: 'Liber' }[state]
+  return { state, label: point.kind === 'bar' ? name : name + 'ă' }
+}
+
+export function groupedPoints(points: Point[], bookings: Map<string, Booking>, zone: string, filter: string, mine?: string) {
   const groups = new Map<string, Point[]>()
   for (const point of points) {
     if (zone && point.zone !== zone) continue
-    if (filter === 'free' && point.visit) continue
-    if (filter === 'busy' && !point.visit) continue
+    if (filter && filter !== 'mine' && filter !== occupancy(point, bookings.get(point.id)).state) continue
     if (filter === 'mine' && (!mine || point.visit?.assignee !== mine)) continue
     const list = groups.get(point.zone) ?? []
     list.push(point)

@@ -1,0 +1,40 @@
+.furniture {
+  --top: var(--dv-surface);
+  --outline: var(--dv-muted);
+  --detail: var(--dv-muted);
+  color: var(--dv-text);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.furniture[data-occupied=true] {
+  --top: var(--dv-action);
+  --outline: var(--dv-action-hover);
+  --detail: var(--dv-on-action);
+  color: var(--dv-on-action);
+}
+.furn-bounds { fill: transparent }
+.furniture[data-editing=true] .furn-bounds { stroke: var(--dv-border); stroke-dasharray: 2 5; stroke-width: 1 }
+.furniture[data-selected=true] .furn-bounds { stroke: var(--dv-action); stroke-width: 2; stroke-dasharray: none }
+.furniture[data-invalid=true] .furn-bounds {
+  fill: var(--dv-danger);
+  fill-opacity: .12;
+  stroke: var(--dv-danger);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 3;
+}
+.furn-top { stroke: var(--outline); fill: var(--top); stroke-width: 1.35 }
+.furn-seat { fill: var(--dv-paper); stroke: var(--dv-muted); stroke-width: 1.1 }
+.furn-sat { fill: var(--dv-lime); stroke: var(--dv-action-hover); stroke-width: 1.1 }
+.furn-seam { fill: none; opacity: .58 }
+.furn-trim { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .42 }
+.furn-inscription {
+  font-family: var(--dv-font);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: currentColor;
+}
+.furn-count { fill: var(--detail); font-weight: 600 }
+.furn-call { fill: var(--dv-apricot); stroke: var(--dv-text); color: var(--dv-text); stroke-width: 1.25 }
+.furn-glyph { fill: none; stroke: currentColor; stroke-width: 2 }

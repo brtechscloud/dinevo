@@ -27,7 +27,7 @@ export function Queue({ board, refresh }: { board: Board, refresh: () => void })
       <BellRing />
       <h2>Nicio cerere în așteptare</h2>
       <p>{board.role === 'admin' && !board.points.length
-          ? 'Adaugă o masă, un loc la bar sau o cameră în „Planul sălii”.'
+          ? 'Adaugă o masă, un loc la bar sau o cameră în „Planul locației”.'
         : 'Solicitările noi apar aici automat.'}</p>
     </div>}
     <ul aria-live="polite">

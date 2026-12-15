@@ -12,10 +12,11 @@ type Props = DialogProps & {
   zone: string
   zones: string[]
   requested: boolean
+  editingPlan?: boolean
   saved: (zone: string) => void
 }
 
-export function PointEditor({ slug, point, points, zone, zones, requested, saved, ...dialog }: Props) {
+export function PointEditor({ slug, point, points, zone, zones, requested, saved, editingPlan, ...dialog }: Props) {
   const [removing, setRemoving] = useState(false)
   const [original] = useState(point)
   const [selectedZone, setZone] = useState(point?.zone ?? (zone || 'Sală'))
@@ -53,8 +54,9 @@ export function PointEditor({ slug, point, points, zone, zones, requested, saved
 
   return <ActionDialog {...dialog} title={point ? 'Editează punctul' : 'Adaugă punct de servire'}
     submit={save} disabled={changed} action={point ? 'Salvează' : 'Adaugă punct'}
-    secondary={point && <button type="button" className="floor-remove" onClick={() => setRemoving(true)}
+    secondary={!editingPlan && point && <button type="button" className="floor-remove" onClick={() => setRemoving(true)}
       disabled={changed || occupied || requested}><Trash2 aria-hidden="true" />Elimină</button>}>
+    {editingPlan && <p className="floor-caption">Detaliile punctului se salvează separat de poziția din plan.</p>}
     <label>Denumire
       <input name="label" required readOnly={occupied} maxLength={60} pattern=".*\S.*" defaultValue={point?.label}
         placeholder="Masa 4, bar sau camera 12" />

@@ -1,6 +1,6 @@
 # dinevo.ro
 
-dinevo.ro reunește operațiunile unui restaurant într-o singură aplicație. [Inventarul de funcționalități](technical-debt.md) descrie ce funcționează local și ce urmează să validăm, de la rezervări și bucătărie la POS, gestiune și raportare. [Scenariile de utilizare](proof-of-usecase/README.md) includ parcursuri de test și sursele cercetării.
+dinevo.ro reunește operațiunile unei locații HoReCa, de la restaurant și bar până la cazare. [Inventarul de funcționalități](technical-debt.md) și [scenariile de utilizare](proof-of-usecase/README.md) includ parcursuri de test și sursele cercetării.
 
 ## Ce funcționează local
 
@@ -52,18 +52,28 @@ Oprește serverul Vite cu Ctrl+C. În comanda de mai jos, înlocuiește `<IP_PRI
 npm run local -- <IP_PRIVAT>
 ```
 
-Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin`. Telefonul primește o versiune statică pe portul `5179`. Proxy-ul deservește citirea meniului și operațiile anonime de servire, participare prin PIN, opțiuni, coș și comenzi. Repornește comanda după modificări în codul interfeței. Pentru modificări în catalog, reîncarcă pagina de pe telefon.
+Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin`. Telefonul primește o versiune statică pe portul `5179`. Proxy-ul deservește citirea meniului și operațiile anonime de rezervare, servire, participare prin PIN, opțiuni, coș și comenzi. Repornește comanda după modificări în codul interfeței. Pentru modificări în catalog, reîncarcă pagina de pe telefon.
 
 ## Cereri de servire
 
-1. Ca administrator, deschide „Planul sălii” în `/servire`. Adaugă „Masa 4”, „Bar” sau „Camera 12”. Fiecare punct are un QR propriu. Cel general rămâne pentru consultarea meniului.
+1. Ca administrator, deschide „Planul locației” în `/servire`. Creează planul și adaugă „Masa 4”, „Bar” sau „Camera 12”. Fiecare punct are un QR propriu. QR-ul general deschide meniul și cererile de rezervare.
 2. În „Echipă” generează un cod de invitație. Într-un profil separat, creează un cont în `/servire`, alege „Alătură-te echipei” și introdu codul plus un nume distinct în local. Codul este valabil 15 minute și se consumă la prima înscriere reușită.
 3. Ca vizitator, deschide linkul punctului și alege „Cheamă personalul”. Opțional, autentifică-te înainte. Cererea activă se păstrează la reîncărcarea filei.
 4. Ca ospătar, alege „Preia”, apoi „Încheie”. Clientul vede starea actualizată la următoarea citire, aproximativ la patru secunde. Un punct poate avea o singură cerere activă.
 
+## Planul locației și rezervări
+
+Aceste funcții sunt disponibile local. O locație poate avea mai multe spații, fiecare cu propriile niveluri. De exemplu, „Restaurant → Parter → Masa 4” și „Pensiune → Parter → Camera 12” pot coexista. Zona grupează punctele în lista de lucru, independent de poziția din plan.
+
+1. În [Planul locației](http://127.0.0.1:5178/servire#sala), administratorul alege **Creează planul** sau **Editează planul**. Definește dimensiunile în metri, modifică forma prin colțuri, desenează pereții între două puncte și adaugă uși pe laturi. O ușă are lățime, poziție și sens de deschidere.
+2. În **De așezat**, trage punctul pe plan sau apasă pe el pentru o poziție liberă. Apoi trage-l în poziția dorită. Săgețile mută punctul cu 10 cm, iar Shift cu săgeți îl mută cu 50 cm. Pentru transfer între niveluri folosește **Scoate din plan**, schimbă nivelul și reașază punctul. **Salvează planul** aplică modificările tuturor nivelurilor. Detaliile și QR-ul punctului se păstrează separat.
+3. În meniul general al locației, oaspetele alege **Solicită o rezervare**. Cererea indică spațiul, tipul, numărul de persoane și perioada. Intervalul inițial este de două ore pentru masă sau bar. La cazare, sosirea este la 15:00 și plecarea la 11:00, ora României. Personalul poate ajusta orele.
+4. În [Rezervări](http://127.0.0.1:5178/servire#rezervari), **De confirmat** reunește toate datele. Administratorul sau angajatul aflat în tură alege o masă, un loc la bar sau o cameră cu capacitate suficientă și disponibilitate pentru întregul interval. Cererea blochează punctul doar după confirmare. Oaspetele vede decizia în același browser. Nu se trimit e-mailuri sau SMS-uri.
+5. **Sosire** deschide vizita în perioada rezervată. Planul distinge între liber, rezervat acum și ocupat. O linie portocalie punctată indică o rezervare viitoare în următoarele 24 de ore. Ocuparea numără persoanele din vizite active. La închiderea vizitei se încheie și rezervarea.
+
 ## O tură în aplicație
 
-1. În **Echipă**, ospătarul începe tura. În **Planul sălii**, personalul deschide o vizită și comunică oaspeților PIN-ul. QR-ul rămâne același la fiecare vizită. Scanarea singură permite citirea meniului și solicitarea personalului.
+1. În **Echipă**, ospătarul începe tura. În **Planul locației**, personalul deschide o vizită pentru oaspeții fără rezervare, ajustează numărul de persoane și comunică PIN-ul. QR-ul rămâne același la fiecare vizită. Scanarea singură permite citirea meniului și solicitarea personalului.
 2. În **Stații și opțiuni**, administratorul alege barul sau bucătăria și opțiunile tarifate pentru fiecare produs. În **Gestiune** definește ingredientele, introduce recepțiile și leagă rețetele de produse. Consumurile fără stoc suficient devin vizibile ca deficit.
 3. Din QR, oaspetele alege **Comandă**, introduce PIN-ul și poate trimite produsele proprii sau întregul coș comun. **Bucătărie și bar** afișează produsele pe stații și urmărește pregătirea și servirea.
 4. În **Note de plată**, personalul înregistrează sume parțiale, împarte nota și separă bacșișul. După servire, încasare și rezolvarea cererilor închide vizita din plan. Înregistrarea manuală a plății nu procesează carduri.
@@ -74,10 +84,10 @@ Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin`. Telefonul
 
 | Rol | Acces |
 | --- | --- |
-| Anonim | Citește meniul, caută inclusiv fără diacritice și filtrează după categorie. Poate cere servire prin QR și comanda cu PIN. |
+| Anonim | Citește meniul, caută inclusiv fără diacritice și filtrează după categorie. Poate solicita o rezervare, cere servire prin QR și comanda cu PIN. |
 | Client autentificat | Poate asocia contului vizita, comenzile proprii și punctele de fidelitate. |
-| Angajat · ospătar | Gestionează solicitări. În tură operează vizite, repartizări, produse la stații și încasări. |
-| Administrator · proprietar | Are acces la operațiunile echipei, catalog, personal, configurarea sălii și stațiilor, gestiune, clienți, rapoarte și integrări. |
+| Angajat · ospătar | Gestionează solicitări. În tură operează rezervări, vizite, repartizări, produse la stații și încasări. |
+| Administrator · proprietar | Are acces la operațiunile echipei, catalog, personal, configurarea planului și stațiilor, gestiune, clienți, rapoarte și integrări. |
 
 Același cont poate administra un local și lucra în echipa altuia. Revocarea accesului unui ospătar mută solicitările sale active înapoi în coadă.
 

@@ -50,6 +50,7 @@ try {
     const guestRpc = '^/rest/v1/rpc/(' + [
       'service_point', 'request_service', 'service_status', 'join_visit', 'order_options',
       'guest_order_state', 'add_cart_item', 'set_cart_quantity', 'place_order',
+      'reservation_options', 'request_reservation', 'reservation_status',
     ].join('|') + ')$'
     const guestRpcPath = new RegExp(guestRpc)
     await build({ ...options, define: { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(origin) } })

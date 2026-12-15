@@ -17,6 +17,9 @@ src/
     qr/                   URL canonic, copiere și export SVG
     team/                 invitații, ture și acces în echipă
     floor/                zone, puncte QR, vizite, PIN și repartizare
+      layout/             spații, niveluri, geometrie, editor și plan operațional
+    booking/              solicitări publice, urmărire și timp local
+    reservations/         agendă, disponibilitate, confirmare și sosire
     guest/                solicitarea de servire și starea ei
     service/              coadă, notificări, sincronizarea localului
     ordering/             participare, coș și nota oaspetelui
@@ -45,6 +48,16 @@ supabase/migrations/      schema, RPC, granturi și politici RLS
 Un client anonim citește proiecția publică a meniului prin PostgREST într-o singură cerere cu `revision` și relațiile `categories` și `products`. Slugul rămâne stabil la redenumire. Poziția schimbă ordinea, iar fotografia demonstrativă urmărește `sample_image`. Fotografiile externe sunt URL-uri HTTPS.
 
 La autentificare, `my_menu_slug` identifică meniul contului. La prima creare, `create_menu` copiază tranzacțional exemplul Miez o singură dată. Proprietarul este derivat din `auth.uid()`. Numele localului din metadatele de înregistrare este doar valoarea inițială.
+
+## Locație, spații și rezervări
+
+Locația rămâne limita de acces a echipei. [Planul](src/features/floor/layout/types.ts) este un document JSONB versionat per locație. Fiecare nivel aparține unui spațiu. Pozițiile folosesc centimetri întregi și identificatori stabili din `qr_service.points`. Un punct apare cel mult o dată pe plan și poate exista fără poziție. Identitatea, QR-ul, zona de servire, capacitatea și vizitele sunt independente de desen.
+
+[Editorul](src/features/floor/layout/usePlan.ts) păstrează schița în filă și trimite versiunea citită la salvare. [Geometria](src/features/floor/layout/geometry.ts) verifică în client conturul, pereții, ușile și suprapunerile. [PostgreSQL](supabase/migrations/20261215180000_layout.sql) verifică accesul, versiunea, structura și apartenența punctelor. Panoul cere planul la schimbarea versiunii, separat de ocuparea curentă.
+
+[Cererea publică](supabase/migrations/20261215181000_reservations.sql) selectează un spațiu și un tip. Oaspetele primește starea printr-o cheie aleatoare păstrată în browser. Serverul stochează hashul acesteia și exclude datele de contact din răspunsul public. Confirmarea atribuie un singur punct. O constrângere de excludere GiST aplică intervale `[sosire, plecare)` pentru rezervările confirmate și în curs. Orele sunt interpretate în `Europe/Bucharest` și stocate ca `timestamptz`.
+
+[Deschiderea unei vizite](supabase/migrations/20261215182000_walk_ins.sql) fără rezervare verifică dacă punctul este rezervat acum. Înregistrarea sosirii și deschiderea vizitei sunt atomice. [Reorganizarea spațiilor](supabase/migrations/20261215183000_booking_layout.sql) păstrează punctele cu rezervări active sau viitoare în spațiul alocat. Personalul poate realoca o cerere dacă spațiul inițial nu mai are un punct de același tip cu capacitatea necesară.
 
 ## Contractul pentru scrieri
 

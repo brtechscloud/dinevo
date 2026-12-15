@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react'
 import {
-  BellRing, BookOpen, ChartColumn, ChefHat, CircleUserRound, LayoutGrid, Package,
+  BellRing, BookOpen, CalendarDays, ChartColumn, ChefHat, CircleUserRound, LayoutGrid, Package,
   Plug, ReceiptText, SlidersHorizontal, UsersRound, type LucideIcon,
 } from 'lucide-react'
 import type { Board, WorkspaceProps } from '../shared/workspace'
@@ -8,6 +8,7 @@ import { Queue } from '../features/service/Queue'
 import { Team } from '../features/team'
 
 const FloorPlan = lazy(() => import('../features/floor').then(m => ({ default: m.FloorPlan })))
+const Reservations = lazy(() => import('../features/reservations').then(m => ({ default: m.Reservations })))
 const Kitchen = lazy(() => import('../features/orders').then(m => ({ default: m.Kitchen })))
 const Billing = lazy(() => import('../features/orders').then(m => ({ default: m.Billing })))
 const Routing = lazy(() => import('../features/orders').then(m => ({ default: m.Routing })))
@@ -25,7 +26,9 @@ type Section = {
 }
 
 const operations: Section[] = [
-  { href: '#sala', label: 'Planul sălii', icon: LayoutGrid, screen: FloorPlan },
+  { href: '#sala', label: 'Planul locației', icon: LayoutGrid, screen: FloorPlan },
+  { href: '#rezervari', label: 'Rezervări', icon: CalendarDays, screen: Reservations,
+    count: b => b.pending_reservations },
   { href: '#cereri', label: 'Cereri', icon: BellRing, screen: Queue,
     count: b => b.requests.filter(r => r.status === 'pending').length },
   { href: '#bucatarie', label: 'Bucătărie și bar', icon: ChefHat, screen: Kitchen,
@@ -44,7 +47,7 @@ const management: Section[] = [
 
 export function currentSection(role: Board['role'], hash: string): Section {
   const allowed = role === 'admin' ? [...operations, ...management] : operations
-  return allowed.find(item => item.href === hash) ?? operations[0]
+  return allowed.find(item => item.href === hash.split('?')[0]) ?? operations[0]
 }
 
 export function Sections({ board, active, close }: { board: Board, active: string, close: () => void }) {
