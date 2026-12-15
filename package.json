@@ -17,7 +17,8 @@
     "chat:stop": "node tools/dinevo-mcp/local.mjs --stop",
     "chat": "node --import tsx tools/dinevo-mcp/main.ts",
     "chat:check": "tsc --noEmit -p tools/dinevo-mcp",
-    "chat:build": "npm run chat:check && node tools/dinevo-mcp/build.mjs"
+    "chat:build": "npm run chat:check && node tools/dinevo-mcp/build.mjs",
+    "chat:preview": "node tools/dinevo-mcp/preview.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.5",

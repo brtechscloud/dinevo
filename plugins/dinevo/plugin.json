@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dinevo",
+  "version": "0.1.0",
+  "description": "Lucrează cu meniul, echipa, rezervările, comenzile și stocul locației în dinevo.ro. Versiune locală pentru date fictive.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "dinevo.ro",
+        "shortDescription": "Verifică facturi, stocuri și servirea în locația ta.",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "defaultPrompt": [
+          "Verifică această factură și pregătește recepția la locația mea.",
+          "Arată-mi mesele libere și comenzile care așteaptă.",
+          "Ce ingrediente sunt sub pragul minim?"
+        ],
+        "brandColor": "#2939CB"
+      }
+    }
+  }
+}
