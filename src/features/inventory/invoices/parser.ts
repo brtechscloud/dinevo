@@ -1,4 +1,4 @@
-import { asLei } from '../../menu/model'
+import { asLei } from '../../menu'
 import { decimal, type Ingredient, type IngredientIndex, type Invoice, type InvoiceLine } from '../model'
 import { parseCsv } from './csv'
 import { parseUbl } from './ubl'
@@ -13,7 +13,7 @@ type SourceLine = {
   baseUnit?: string
 }
 
-type Header = Omit<Invoice, 'lines'>
+type Header = Omit<Invoice, 'lines'> & { buyerCif?: string, supplierCif?: string }
 const bucharestDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest' })
 export type SourceInvoice = Header & { lines: SourceLine[] }
 export type DraftLine = {
@@ -56,9 +56,14 @@ function prepareLine(source: SourceLine, index: number, ingredients: Ingredient[
   return { index, source, ingredientId: match?.id ?? '', unit, quantity, price }
 }
 
-export async function readInvoice(file: File, ingredients: IngredientIndex): Promise<Draft> {
+async function readSource(file: File, expectedCif?: string): Promise<SourceInvoice> {
+  if (/\.zip$/i.test(file.name)) {
+    const { archiveInvoice } = await import('./archive')
+    return parseUbl(await archiveInvoice(file), expectedCif)
+  }
+  if (!/\.(csv|xml)$/i.test(file.name)) throw new Error('Alege un fișier CSV, XML UBL sau o arhivă ZIP e-Factura.')
+  if (expectedCif !== undefined && /\.csv$/i.test(file.name)) throw new Error('Pentru SPV este necesară factura XML sau arhiva ZIP.')
   if (!file.size || file.size > 2 * 1024 * 1024) throw new Error('Alege un fișier de cel mult 2 MB, cu linii de factură.')
-  if (!/\.(csv|xml)$/i.test(file.name)) throw new Error('Alege un fișier CSV sau XML UBL.')
   let text: string
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
@@ -66,23 +71,35 @@ export async function readInvoice(file: File, ingredients: IngredientIndex): Pro
     throw new Error('Nu am putut citi fișierul. Verifică dacă este salvat în UTF-8.')
   }
   if (text.includes('\0')) throw new Error('Încarcă un fișier text în format UTF-8.')
-  const invoice = /\.xml$/i.test(file.name) ? parseUbl(text) : parseCsv(text)
+  return /\.xml$/i.test(file.name) ? parseUbl(text, expectedCif) : parseCsv(text)
+}
+
+function validDate(value: string) {
+  const day = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value
+}
+
+export async function readInvoice(file: File, ingredients: IngredientIndex, expectedCif?: string): Promise<Draft> {
+  const invoice = await readSource(file, expectedCif)
+  if (expectedCif !== undefined && !validDate(invoice.issued_on)) throw new Error('Data emiterii din factura SPV este nevalidă.')
   const items = [...ingredients.values()]
   return { ...invoice, lines: invoice.lines.map((line, i) => prepareLine(line, i, items)) }
 }
 
-export function reviewInvoice(draft: Draft, ingredients: IngredientIndex): Invoice {
+export function reviewHeader(draft: Draft) {
   const supplier = draft.supplier.trim()
   const number = draft.number.trim()
   const issued_on = draft.issued_on
   if (!supplier || supplier.length > 100) throw new Error('Introdu furnizorul în cel mult 100 de caractere.')
   if (!number || number.length > 60) throw new Error('Introdu numărul facturii în cel mult 60 de caractere.')
-  const day = new Date(issued_on + 'T00:00:00Z')
-  if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== issued_on) {
-    throw new Error('Verifică data facturii.')
-  }
+  if (!validDate(issued_on)) throw new Error('Verifică data facturii.')
   const today = bucharestDate.format(new Date())
   if (issued_on > today) throw new Error('Data emiterii nu poate fi în viitor.')
+  return { supplier, number, issued_on }
+}
+
+export function reviewInvoice(draft: Draft, ingredients: IngredientIndex): Invoice {
+  const { supplier, number, issued_on } = reviewHeader(draft)
   if (!draft.lines.length) throw new Error('Păstrează cel puțin o linie pentru recepție.')
   const seen = new Set<string>()
   const lines = draft.lines.map((line): InvoiceLine => {

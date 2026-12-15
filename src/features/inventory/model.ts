@@ -1,4 +1,4 @@
-import { asLei } from '../menu/model'
+import { asLei } from '../menu'
 
 export type Ingredient = {
   id: string
