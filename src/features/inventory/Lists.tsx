@@ -111,7 +111,7 @@ function Movements({ data, ingredients }: Props) {
 
 export function List({ section, ...props }: Props & {section: Section}) {
   if (section === 'Facturi') return <Invoices receipts={props.data.invoices} ingredients={props.ingredients}
-    upload={() => props.edit({ kind: 'invoice' })} addIngredient={() => props.edit({ kind: 'new' })} />
+    upload={() => props.edit({ kind: 'invoice' })} />
   if (!props.ingredients.size || section === 'Ingrediente') return <Stock {...props} />
   if (section === 'Rețete') return <Recipes {...props} />
   if (section === 'Aprovizionare') return <Purchases {...props} />

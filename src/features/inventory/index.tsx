@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { WorkspaceProps } from '../../shared/workspace'
-import { overview } from './api'
+import { addIngredient, overview } from './api'
 import { InventoryDialog } from './Forms'
 import { InvoiceDialog } from './invoices/InvoiceDialog'
 import { List, sections, type Section } from './Lists'
-import type { Editor, Overview } from './model'
+import type { Editor, Ingredient, Overview } from './model'
 import './inventory.css'
 
 export function Inventory(props: WorkspaceProps) {
@@ -34,6 +34,22 @@ function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
     setMessage(text)
     refresh()
   }
+
+  async function createIngredient(name: string, unit: Ingredient['unit']) {
+    await addIngredient(slug, name, unit, 0, 0)
+    // The creation RPC returns void. Match the assigned ID from stock data,
+    // never from the invoice. Preserve the invoice draft if reading fails.
+    const latest = await overview(slug, AbortSignal.timeout(15000)).catch(() => undefined)
+    const item = latest?.ingredients.find(i => i.name === name && i.unit === unit)
+    if (!latest || !item) {
+      refresh()
+      throw new Error('Ingredientul a fost creat. Alege-l din listă după actualizare.')
+    }
+    // A concurrent board refresh may already have delivered newer balances.
+    setData(current => !current || current.ingredients.some(i => i.id === item.id)
+      ? current : { ...current, ingredients: [...current.ingredients, item] })
+    return item
+  }
   const ingredients = new Map(data?.ingredients.map(item => [item.id, item]))
   return <div className="dv-section inv-panel">
     <div className="dv-tools" role="group" aria-label="Secțiuni gestiune">
@@ -51,7 +67,8 @@ function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
       <List section={section} data={data} ingredients={ingredients}
         edit={choice => { setMessage(''); edit(choice) }} />
       {editor?.kind === 'invoice'
-        ? <InvoiceDialog slug={slug} ingredients={ingredients} close={() => edit(undefined)} saved={saved} />
+        ? <InvoiceDialog slug={slug} ingredients={ingredients} createIngredient={createIngredient}
+          close={() => edit(undefined)} saved={saved} />
         : editor && <InventoryDialog editor={editor} slug={slug} ingredients={ingredients}
           close={() => edit(undefined)} saved={saved} />}
     </div>}

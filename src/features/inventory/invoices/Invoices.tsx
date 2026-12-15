@@ -1,18 +1,13 @@
-import { FileUp, Plus } from 'lucide-react'
+import { FileUp } from 'lucide-react'
 import { date, money, qty, totalCost, type IngredientIndex, type Receipt } from '../model'
 
 type Props = {
   receipts: Receipt[]
   ingredients: IngredientIndex
   upload: () => void
-  addIngredient: () => void
 }
 
-export function Invoices({ receipts, ingredients, upload, addIngredient }: Props) {
-  if (!ingredients.size) return <div className="inv-row">
-    <p>Adaugă ingredientele din factură înainte de prima recepție.</p>
-    <button className="primary" onClick={addIngredient}><Plus /> Ingredient nou</button>
-  </div>
+export function Invoices({ receipts, ingredients, upload }: Props) {
   return <>
     <div className="inv-row">
       <p>Recepție din CSV sau XML e-Factura. Verifică liniile înainte de a actualiza stocul.</p>

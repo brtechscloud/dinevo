@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { receiveInvoice } from '../api'
-import { money, totalCost, type IngredientIndex } from '../model'
+import { money, totalCost, type Ingredient, type IngredientIndex } from '../model'
 import { useRequestId } from '../useRequestId'
 import { csvHeader } from './csv'
 import { LineEditor } from './LineEditor'
@@ -11,6 +11,7 @@ import './invoices.css'
 type Props = {
   slug: string
   ingredients: IngredientIndex
+  createIngredient: (name: string, unit: Ingredient['unit']) => Promise<Ingredient>
   close: () => void
   saved: (message: string) => void
 }
@@ -25,7 +26,7 @@ function review(draft: Draft, ingredients: IngredientIndex) {
   }
 }
 
-export function InvoiceDialog({ slug, ingredients, close, saved }: Props) {
+export function InvoiceDialog({ slug, ingredients, close, saved, createIngredient }: Props) {
   const [draft, setDraft] = useState<Draft>()
   const [confirmed, setConfirmed] = useState(false)
   const [error, setError] = useState('')
@@ -33,6 +34,15 @@ export function InvoiceDialog({ slug, ingredients, close, saved }: Props) {
   const requestId = useRequestId()
   const result = draft && review(draft, ingredients)
   const invoice = result?.invoice
+
+  async function create(name: string, unit: Ingredient['unit']) {
+    setBusy(true)
+    try {
+      return await createIngredient(name, unit)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   function edit(value?: Draft) {
     setError('')
@@ -96,7 +106,7 @@ export function InvoiceDialog({ slug, ingredients, close, saved }: Props) {
           <button type="button" className="text-button" onClick={() => edit()}>Alt fișier</button>
         </div>
         <small>Verifică asocierile și elimină liniile care nu intră în stoc. Transformăm g în kg și ml în l. Prețurile nete se rotunjesc la bani.</small>
-        {draft.lines.map(line => <LineEditor key={line.index} line={line} ingredients={ingredients}
+        {draft.lines.map(line => <LineEditor key={line.index} line={line} ingredients={ingredients} create={create}
           change={value => edit({ ...draft, lines: draft.lines.map(row => row === line ? value : row) })}
           remove={() => edit({ ...draft, lines: draft.lines.filter(row => row !== line) })} />)}
         {invoice ? <>

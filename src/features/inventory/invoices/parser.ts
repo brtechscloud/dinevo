@@ -14,6 +14,7 @@ type SourceLine = {
 }
 
 type Header = Omit<Invoice, 'lines'>
+const bucharestDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest' })
 export type SourceInvoice = Header & { lines: SourceLine[] }
 export type DraftLine = {
   index: number
@@ -80,7 +81,7 @@ export function reviewInvoice(draft: Draft, ingredients: IngredientIndex): Invoi
   if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== issued_on) {
     throw new Error('Verifică data facturii.')
   }
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest' }).format(new Date())
+  const today = bucharestDate.format(new Date())
   if (issued_on > today) throw new Error('Data emiterii nu poate fi în viitor.')
   if (!draft.lines.length) throw new Error('Păstrează cel puțin o linie pentru recepție.')
   const seen = new Set<string>()

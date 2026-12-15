@@ -64,7 +64,7 @@ export type Editor =
 
 export function stockReason(product: Dish, ingredients: IngredientIndex) {
   if (!product.available) return 'Oprit manual în meniu'
-  if (!product.auto_stock || !product.recipe.length) return 'Disponibil manual'
+  if (!product.auto_stock || !product.recipe.length) return 'Disponibil'
   if (product.effective_available) return 'Stoc suficient'
   const missing = product.recipe.find(line => (ingredients.get(line.ingredient_id)?.stock ?? 0) < line.quantity)
   const name = missing && ingredients.get(missing.ingredient_id)?.name
@@ -92,7 +92,8 @@ export function totalCost(lines: Part[], ingredients: IngredientIndex): number |
 export function decimal(text: string, price = false) {
   const pattern = price ? /^\d{1,6}([.,]\d{1,2})?$/ : /^\d{1,6}([.,]\d{1,3})?$/
   if (!pattern.test(text.trim())) {
-    throw new Error(price ? 'Prețul acceptă până la două zecimale.' : 'Cantitatea acceptă până la trei zecimale.')
+    throw new Error(price ? 'Introdu cel mult 999999,99 lei, cu maximum două zecimale.'
+      : 'Introdu o cantitate de cel mult 999999,999, cu maximum trei zecimale.')
   }
   const value = Number(text.trim().replace(',', '.'))
   return price ? Math.round(value * 100) : value
