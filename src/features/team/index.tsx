@@ -1,36 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Clock3, Trash2 } from 'lucide-react'
 import type { Staff, WorkspaceProps } from '../../shared/workspace'
 import { Dialog } from '../../shared/ui/Dialog'
 import { IconButton } from '../../shared/ui/IconButton'
-import { createInvite, removeStaff, setShift } from './api'
-import { Invite } from './Invite'
+import { removeStaff, setShift } from './api'
+import { StaffInvites } from './StaffInvites'
 import { useAction } from './useAction'
 import './team.css'
 
 export { JoinTeam } from './JoinTeam'
-
-function InviteTool({ slug }: { slug: string }) {
-  const { busy, error, run } = useAction()
-  const [code, setCode] = useState('')
-  useEffect(() => {
-    if (!code) return
-    const timer = window.setTimeout(() => setCode(''), 15 * 60_000)
-    return () => window.clearTimeout(timer)
-  }, [code])
-
-  return <section className="dv-surface dv-tools team-add">
-    <div><h2>Invită un ospătar</h2><p>Trimite-i codul pentru a intra în echipa localului.</p></div>
-    <fieldset className="team-fields" disabled={busy}>
-      <Invite key={code} code={code} generate={() => run(() => createInvite(slug), setCode)} />
-      {error && <p className="error" role="alert">{error}</p>}
-    </fieldset>
-  </section>
-}
+export { InvitePage, pendingInvite } from './InvitePage'
 
 const clock = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
 
-export function Team({ slug, board, refresh }: WorkspaceProps) {
+export function Team({ slug, board, refresh, revision }: WorkspaceProps) {
   const { busy, error, run, clear } = useAction()
   const [removing, setRemoving] = useState<Staff>()
   const admin = board.role === 'admin'
@@ -42,7 +25,7 @@ export function Team({ slug, board, refresh }: WorkspaceProps) {
   }
 
   return <div className="dv-section">
-    {admin && <InviteTool slug={slug} />}
+    {admin && <StaffInvites key={slug} slug={slug} refresh={refresh} revision={revision} />}
     <section className="dv-surface team-roster">
       <h2>În tură · {active} din {board.staff.length}</h2>
       {error && !removing && <p className="error" role="alert">{error}</p>}

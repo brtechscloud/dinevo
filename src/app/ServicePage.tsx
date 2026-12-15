@@ -4,7 +4,7 @@ import { SessionGate } from '../features/auth'
 import { listVenues, type Venue } from '../features/service/api'
 import { Alerts } from '../features/service/Alerts'
 import { useBoard } from '../features/service/useBoard'
-import { JoinTeam } from '../features/team'
+import { InvitePage, JoinTeam, pendingInvite } from '../features/team'
 import { PRODUCT_NAME } from '../shared/product'
 import { Brand } from '../shared/ui/Brand'
 import { IconButton } from '../shared/ui/IconButton'
@@ -144,5 +144,16 @@ function Workspace({ logout, slug }: { logout: () => void, slug?: string }) {
 }
 
 export default function ServicePage({ slug, returnTo }: { slug?: string, returnTo?: string }) {
+  const [hash, setHash] = useState(location.hash)
+  useEffect(() => {
+    const change = () => setHash(location.hash)
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  if (!slug && !returnTo) {
+    const explicit = /^#invitatie=([a-f0-9]{32})$/i.exec(hash)?.[1]
+    const code = explicit ?? ((!hash || hash.startsWith('#access_token=')) ? pendingInvite() : null)
+    if (code) return <InvitePage key={code} code={code} />
+  }
   return <SessionGate returnTo={returnTo}>{logout => <Workspace logout={logout} slug={slug} />}</SessionGate>
 }

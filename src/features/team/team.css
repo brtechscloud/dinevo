@@ -5,14 +5,38 @@
   color: var(--action);
 }
 .team-trigger:hover { background: var(--surface-hover) }
-.team-add { justify-content: space-between }
+.team-add > .dv-tools { justify-content: space-between }
+.team-add > .dv-tools > div { min-width: 0; overflow-wrap: anywhere }
 .team-add p, .team-roster p { color: var(--subtle); font-size: var(--type-small); margin-top: .25rem }
-.team-fields, .team-invite {
+.team-add .error { color: var(--dv-danger) }
+.team-link {
+  border-top: 1px solid var(--dv-divider);
+  margin-top: 1rem;
+  padding-top: .75rem;
+}
+.team-link > .dv-tools > span { font: var(--dv-caption); color: var(--dv-muted) }
+.team-link > .dv-tools > button:last-child { color: var(--dv-danger); margin-left: auto }
+.team-invite {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  margin-top: .5rem;
 }
-.team-fields { min-width: 0; max-width: 100%; margin: 0; padding: 0; border: 0 }
+.invite-field { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center }
+.invite-field input { flex: 1 1 16rem; user-select: all }
+.invite-channels a, .team-invite summary {
+  color: var(--dv-action);
+  min-height: var(--dv-target);
+  font: var(--dv-control);
+}
+.invite-channels a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding-inline: .5rem;
+  text-underline-offset: .25em;
+}
+.team-invite summary { padding-block: .8rem; cursor: pointer }
 .team-roster ul { margin: 1rem 0 0; padding: 0; list-style: none }
 .team-roster li, .team-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) }
 .team-roster li { border-top: 1px solid var(--line); padding-block: var(--space-3) }
@@ -21,18 +45,7 @@
 .team-confirm { justify-content: space-between }
 .team-confirm .primary { width: auto; background: var(--danger) }
 .team-confirm .primary:not(:disabled):hover { background: var(--sold-out-ink) }
-.team-invite code {
-  display: block;
-  padding: var(--space-3);
-  text-align: center;
-  font-size: var(--type-control);
-  overflow-wrap: anywhere;
-  color: var(--action);
-  background: var(--surface-hover);
-  border-radius: var(--control-radius);
-  user-select: all;
-}
 @media (max-width: 450px) {
   .member-info { flex-basis: 100% }
-  .team-invite code { max-width: calc(16ch + 2 * var(--space-3)); justify-self: center }
+  .invite-field .dv-secondary { width: 100% }
 }

@@ -214,6 +214,7 @@ export type Database = {
         Returns: undefined
       }
       create_staff_invite: { Args: { venue_slug: string }; Returns: string }
+      create_staff_link: { Args: { venue_slug: string }; Returns: Json }
       customer_history: {
         Args: { customer_ref: string; page_index: number; venue_slug: string }
         Returns: {
@@ -277,6 +278,7 @@ export type Database = {
         Args: { expected_cart: Json; guest_key: string; request_id: string; shared: boolean }
         Returns: undefined
       }
+      preview_staff_invite: { Args: { invite_code: string }; Returns: Json }
       record_payment: {
         Args: {
           amount_bani: number
@@ -325,6 +327,7 @@ export type Database = {
         Args: { purchase_id: string; receive: boolean; venue_slug: string }
         Returns: undefined
       }
+      revoke_staff_invite: { Args: { invite_id: string; venue_slug: string }; Returns: undefined }
       save_category: {
         Args: { category_id?: string; category_name: string; expected_revision: string }
         Returns: string
@@ -406,6 +409,7 @@ export type Database = {
         Args: { expected_count: number; guests_count: number; visit_id: string }
         Returns: undefined
       }
+      staff_invites: { Args: { venue_slug: string }; Returns: Json }
       stock_overview: { Args: { venue_slug: string }; Returns: Json }
       venue_insights: { Args: { span_days: number; venue_slug: string }; Returns: Json }
       venue_layout: { Args: { venue_slug: string }; Returns: Json }
