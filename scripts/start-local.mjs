@@ -4,7 +4,7 @@ import { build, createServer, preview } from 'vite'
 
 const cwd = new URL('../', import.meta.url)
 const network = 'qr-menu-loopback'
-const exclude = 'realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'
+const exclude = 'storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'
 
 // Keep CLI output private. Both start and status may print database credentials.
 function run(bin, ...args) {
@@ -47,7 +47,10 @@ try {
     process.env.VITE_MENU_ORIGIN = origin
     // Serve only the built guest UI over LAN. No Vite source tree or Auth proxy.
     const options = { mode: 'phone', build: { outDir: 'node_modules/.cache/qr-phone' } }
-    const guestRpc = '^/rest/v1/rpc/(service_point|request_service|service_status)$'
+    const guestRpc = '^/rest/v1/rpc/(' + [
+      'service_point', 'request_service', 'service_status', 'join_visit', 'order_options',
+      'guest_order_state', 'add_cart_item', 'set_cart_quantity', 'place_order',
+    ].join('|') + ')$'
     const guestRpcPath = new RegExp(guestRpc)
     await build({ ...options, define: { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(origin) } })
     const guest = await preview({

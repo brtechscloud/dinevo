@@ -1,0 +1,108 @@
+import { Plus } from 'lucide-react'
+import { date, money, qty, totalCost, type Editor, type IngredientIndex, type Overview } from './model'
+
+export const sections = ['Ingrediente', 'Rețete', 'Aprovizionare', 'Mișcări'] as const
+export type Section = typeof sections[number]
+type Props = { data: Overview, ingredients: IngredientIndex, edit: (editor: Editor) => void }
+
+function Stock({ data, edit }: Props) {
+  const low = data.ingredients.filter(item => item.stock <= item.minimum)
+  return <>
+    <div className="inv-row">
+      <p>{!data.ingredients.length ? 'Adaugă primul ingredient pentru rețete și aprovizionare.' :
+        low.length ? <strong className="inv-low">La prag sau sub minim · {low.length}</strong> : 'Toate stocurile sunt peste prag.'}</p>
+      <button className="primary" onClick={() => edit({ kind: 'new' })}><Plus /> Ingredient nou</button>
+    </div>
+    {!!data.ingredients.length && <div className="dv-scroll">
+      <table className="dv-table"><thead><tr>
+        <th>Ingredient</th><th>Stoc actual</th><th>Minim</th><th>Ultimul cost</th><th>Inventar</th>
+      </tr></thead><tbody>
+        {data.ingredients.map(item => <tr key={item.id}>
+          <td>{item.name}</td>
+          <td>{qty(item.stock)} {item.unit}
+            {item.stock <= item.minimum && <small className="inv-low">{item.stock < 0 ? 'Deficit' : 'Stoc scăzut'}</small>}
+          </td>
+          <td>{qty(item.minimum)} {item.unit}</td>
+          <td>{money(item.unit_bani)}{item.unit_bani !== null && '/' + item.unit}</td>
+          <td><button className="text-button" onClick={() => edit({ kind: 'count', ingredient: item })}>Actualizează</button></td>
+        </tr>)}
+      </tbody></table>
+    </div>}
+  </>
+}
+
+function Recipes({ data, ingredients, edit }: Props) {
+  if (!data.products.length) return <p>Adaugă un produs în meniu pentru a-i defini rețeta.</p>
+  return <>
+    <p>Stocul scade când clientul trimite comanda. Costul pe porție folosește ultimul preț de achiziție.</p>
+    <div className="dv-scroll"><table className="dv-table"><thead><tr>
+      <th>Produs</th><th>Ingrediente pe porție</th><th>Cost</th><th>Preț meniu</th><th>Rețetă</th>
+    </tr></thead><tbody>
+      {data.products.map(item => <tr key={item.id}>
+        <td>{item.name}<small>{item.category}</small></td>
+        <td>{!item.recipe.length ? 'Fără rețetă' : item.recipe.map(line => {
+          const ingredient = ingredients.get(line.ingredient_id)!
+          return <div key={ingredient.id}>{ingredient.name} · {qty(line.quantity)} {ingredient.unit}</div>
+        })}</td>
+        <td>{money(totalCost(item.recipe, ingredients))}</td>
+        <td>{money(item.price_bani)}</td>
+        <td><button className="text-button" onClick={() => edit({ kind: 'recipe', product: item })}>
+          {item.recipe.length ? 'Editează' : 'Adaugă'}
+        </button></td>
+      </tr>)}
+    </tbody></table></div>
+  </>
+}
+
+function Purchases({ data, ingredients, edit }: Props) {
+  return <>
+    <div className="inv-row">
+      <p>Comenzi deschise și ultimele 50 de comenzi încheiate.</p>
+      <button className="primary" onClick={() => edit({ kind: 'purchase' })}><Plus /> Comandă nouă</button>
+    </div>
+    {!data.purchases.length ? <p>Nu ai înregistrat comenzi de aprovizionare.</p> :
+      <div className="dv-scroll"><table className="dv-table"><thead><tr>
+        <th>Furnizor</th><th>Ingrediente</th><th>Total</th><th>Recepție</th>
+      </tr></thead><tbody>
+        {data.purchases.map(order => <tr key={order.id}>
+          <td>{order.supplier}<small>{date(order.created_at)}</small></td>
+          <td>{order.lines.map(line => {
+            const item = ingredients.get(line.ingredient_id)!
+            return <div key={item.id}>{item.name} · {qty(line.quantity)} {item.unit} × {money(line.unit_bani)}/{item.unit}</div>
+          })}</td>
+          <td>{money(totalCost(order.lines, ingredients))}</td>
+          <td>{order.status === 'open' ? <div className="dv-tools">
+            <button className="dv-secondary" onClick={() => edit({ kind: 'resolve', order, receive: true })}>Recepționează</button>
+            <button className="text-button" onClick={() => edit({ kind: 'resolve', order, receive: false })}>Anulează</button>
+          </div> : <>{order.status === 'received' ? 'Recepționată' : 'Anulată'}
+            {order.resolved_at && <small>{date(order.resolved_at)}</small>}</>}</td>
+        </tr>)}
+      </tbody></table></div>}
+  </>
+}
+
+function Movements({ data, ingredients }: Props) {
+  if (!data.moves.length) return <p>Încă nu există mișcări de stoc.</p>
+  return <>
+    <p>Ultimele 100 de mișcări, de la cea mai recentă.</p>
+    <div className="dv-scroll"><table className="dv-table"><thead><tr>
+      <th>Dată</th><th>Ingredient</th><th>Motiv</th><th>Mișcare</th><th>Sold</th><th>Cost unitar</th>
+    </tr></thead><tbody>
+      {data.moves.map(move => {
+        const item = ingredients.get(move.ingredient_id)!
+        return <tr key={move.id}>
+          <td>{date(move.recorded_at)}</td><td>{item.name}</td><td>{move.reason}</td>
+          <td>{move.delta > 0 ? '+' : ''}{qty(move.delta)} {item.unit}</td>
+          <td>{qty(move.balance)} {item.unit}</td><td>{money(move.unit_bani)}</td>
+        </tr>
+      })}
+    </tbody></table></div>
+  </>
+}
+
+export function List({ section, ...props }: Props & {section: Section}) {
+  if (!props.ingredients.size || section === 'Ingrediente') return <Stock {...props} />
+  if (section === 'Rețete') return <Recipes {...props} />
+  if (section === 'Aprovizionare') return <Purchases {...props} />
+  return <Movements {...props} />
+}

@@ -6,7 +6,7 @@ dinevo.ro reunește operațiunile unui restaurant într-o singură aplicație. [
 
 Clientul scanează codul și deschide meniul în browser, cu sau fără cont. Proprietarul poate schimba oferta și numele localului păstrând aceeași adresă și același cod QR.
 
-Administratorul gestionează oferta, punctele de servire și echipa. Ospătarul vede solicitările localului, le preia și le închide. Clientul urmărește starea cererii direct din meniu.
+[Obiectivul P0–P3](ROADMAP.md) acoperă sala, echipa, comenzile, bucătăria, notele de plată, gestiunea, clienții, rapoartele și schimbul de date cu alte sisteme. [Spațiul echipei](https://qr-menu-community.able-coot-3003.chatgpt.site/servire) și [meniul Miez](https://qr-menu-community.able-coot-3003.chatgpt.site/m/miez) sunt disponibile și pe OpenAI Sites.
 
 Interfața folosește React, TypeScript și Vite. Supabase asigură autentificarea, API-ul PostgREST și baza de date PostgreSQL.
 
@@ -52,25 +52,32 @@ Oprește serverul Vite cu Ctrl+C. În comanda de mai jos, înlocuiește `<IP_PRI
 npm run local -- <IP_PRIVAT>
 ```
 
-Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin`. Telefonul primește o versiune statică pe portul `5179`. Proxy-ul deservește citirea meniului și cele trei RPC-uri de client anonim pentru punctul de servire, solicitare și stare. Repornește comanda după modificări în codul interfeței. Pentru modificări în catalog, reîncarcă pagina de pe telefon.
+Deschide administrarea pe calculator la `http://127.0.0.1:5178/admin`. Telefonul primește o versiune statică pe portul `5179`. Proxy-ul deservește citirea meniului și operațiile anonime de servire, participare prin PIN, opțiuni, coș și comenzi. Repornește comanda după modificări în codul interfeței. Pentru modificări în catalog, reîncarcă pagina de pe telefon.
 
 ## Cereri de servire
 
-1. Ca administrator, din „Servire” deschide „Puncte de servire”. Adaugă „Masa 4”, „Bar” sau „Camera 12”. Fiecare punct are un QR propriu. Cel general rămâne pentru consultarea meniului.
+1. Ca administrator, deschide „Planul sălii” în `/servire`. Adaugă „Masa 4”, „Bar” sau „Camera 12”. Fiecare punct are un QR propriu. Cel general rămâne pentru consultarea meniului.
 2. În „Echipă” generează un cod de invitație. Într-un profil separat, creează un cont în `/servire`, alege „Alătură-te echipei” și introdu codul plus un nume distinct în local. Codul este valabil 15 minute și se consumă la prima înscriere reușită.
 3. Ca vizitator, deschide linkul punctului și alege „Cheamă personalul”. Opțional, autentifică-te înainte. Cererea activă se păstrează la reîncărcarea filei.
 4. Ca ospătar, alege „Preia”, apoi „Încheie”. Clientul vede starea actualizată la următoarea citire, aproximativ la patru secunde. Un punct poate avea o singură cerere activă.
 
-Codul QR identifică punctul. Oricine are linkul poate solicita servirea. Confirmarea ocupării și verificarea prezenței fizice rămân de implementat.
+## O tură în aplicație
+
+1. În **Echipă**, ospătarul începe tura. În **Planul sălii**, personalul deschide o vizită și comunică oaspeților PIN-ul. QR-ul rămâne același la fiecare vizită. Scanarea singură permite citirea meniului și solicitarea personalului.
+2. În **Stații și opțiuni**, administratorul alege barul sau bucătăria și opțiunile tarifate pentru fiecare produs. În **Gestiune** definește ingredientele, introduce recepțiile și leagă rețetele de produse. Consumurile fără stoc suficient devin vizibile ca deficit.
+3. Din QR, oaspetele alege **Comandă**, introduce PIN-ul și poate trimite produsele proprii sau întregul coș comun. **Bucătărie și bar** afișează produsele pe stații și urmărește pregătirea și servirea.
+4. În **Note de plată**, personalul înregistrează sume parțiale, împarte nota și separă bacșișul. După servire, încasare și rezolvarea cererilor închide vizita din plan. Înregistrarea manuală a plății nu procesează carduri.
+5. În **Clienți**, istoricul conturilor și preferințele sunt separate pe local. Se acordă un punct la 10 lei cumulați din comenzi proprii în vizite închise. Folosirea punctelor se înregistrează manual. **Rapoarte** calculează încasări, timpi, marjă după ingrediente și rezultate pe ospătar.
+6. În **Integrări**, administratorul importă livrări din JSON sau le introduce manual la un punct liber. Poate exporta zilnic notele închise pentru POS și sumele pe cameră pentru PMS. [TD-10](technical-debt/10-integrari-live.md) descrie conexiunile care cer furnizori externi.
 
 ## Ce poate face fiecare
 
 | Rol | Acces |
 | --- | --- |
-| Anonim | Citește meniul, caută inclusiv fără diacritice și filtrează după categorie. Poate cere servire prin QR-ul punctului. |
-| Client autentificat | Are același acces la meniu și poate iniția o cerere asociată contului. |
-| Angajat · ospătar | Vede coada localului, preia o cerere și o închide dacă îi este atribuită. |
-| Administrator · proprietar | Administrează localul, produsele, categoriile, disponibilitatea, punctele de servire și echipa. Poate prelua și închide solicitări. |
+| Anonim | Citește meniul, caută inclusiv fără diacritice și filtrează după categorie. Poate cere servire prin QR și comanda cu PIN. |
+| Client autentificat | Poate asocia contului vizita, comenzile proprii și punctele de fidelitate. |
+| Angajat · ospătar | Gestionează solicitări. În tură operează vizite, repartizări, produse la stații și încasări. |
+| Administrator · proprietar | Are acces la operațiunile echipei, catalog, personal, configurarea sălii și stațiilor, gestiune, clienți, rapoarte și integrări. |
 
 Același cont poate administra un local și lucra în echipa altuia. Revocarea accesului unui ospătar mută solicitările sale active înapoi în coadă.
 
@@ -99,7 +106,7 @@ Verifică proiectul țintă și lista [migrărilor](supabase/migrations/). După
 npx supabase db push --remote
 ```
 
-În CLI 3.6, `db push` fără `--remote` vizează baza locală. Instanța completă include [servirea](supabase/migrations/20261215144200_service.sql) și [unicitatea numelor](supabase/migrations/20261215144800_staff_names.sql). Expune prin API doar schema `public`.
+În CLI 3.6, `db push` fără `--remote` vizează baza locală. Aplică toate migrările în ordine, inclusiv [notificările](supabase/migrations/20261215162000_alerts.sql). Expune prin API doar schema `public`. Pentru proiectul existent migrat în SQL Editor, reconciliază istoricul CLI înainte de primul push.
 
 1. Copiază [.env.example](.env.example) în `.env.local` și completează `VITE_SUPABASE_URL` și `VITE_SUPABASE_PUBLISHABLE_KEY` cu valorile din proiect. Folosește [cheia publicabilă](https://supabase.com/docs/guides/api/api-keys) cu prefixul `sb_publishable_`. Orice valoare `VITE_*` folosită de interfață poate fi citită în browser.
 2. Configurează în Supabase Auth [adresa aplicației și redirecționările permise](https://supabase.com/docs/guides/auth/redirect-urls). Dacă proiectul cere confirmare, deschide linkul primit prin e-mail înainte de autentificare.

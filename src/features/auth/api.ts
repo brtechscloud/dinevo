@@ -13,6 +13,17 @@ export function observeSession(onChange: (account: AccountSession | null) => voi
 
 type Registration = { redirectTo: string, initialName?: string }
 
+export class ConfirmationRequired extends Error {}
+
+export async function resendConfirmation(email: string, redirectTo: string) {
+  const { error } = await db.auth.resend({
+    type: 'signup', email,
+    options: { emailRedirectTo: new URL(redirectTo, location.origin).href },
+  })
+  if (error?.status === 429) throw new Error('Așteaptă un minut înainte de a cere un nou link.')
+  if (error) throw new Error('Nu am putut retrimite confirmarea. Verifică adresa și încearcă din nou.')
+}
+
 export async function authenticate(email: string, password: string, registration?: Registration) {
   const { data, error } = registration
     ? await db.auth.signUp({
@@ -28,7 +39,7 @@ export async function authenticate(email: string, password: string, registration
   if (error) {
     if (error.code === 'invalid_credentials') throw new Error('Adresa de e-mail sau parola este incorectă.')
     if (error.code === 'user_already_exists') throw new Error('Există deja un cont cu această adresă. Intră în cont.')
-    if (error.code === 'email_not_confirmed') throw new Error('Confirmă adresa de e-mail înainte de autentificare.')
+    if (error.code === 'email_not_confirmed') throw new ConfirmationRequired('Confirmă adresa de e-mail înainte de autentificare.')
     if (error.code === 'weak_password') throw new Error('Alege o parolă mai puternică, de cel puțin 10 caractere.')
     if (error.status === 429) throw new Error('Prea multe încercări. Așteaptă puțin și încearcă din nou.')
     throw new Error('Nu am putut verifica datele contului. Încearcă din nou.')

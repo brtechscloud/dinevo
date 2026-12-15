@@ -1,0 +1,66 @@
+import { lazy, type ComponentType } from 'react'
+import {
+  BellRing, BookOpen, ChartColumn, ChefHat, CircleUserRound, LayoutGrid, Package,
+  Plug, ReceiptText, SlidersHorizontal, UsersRound, type LucideIcon,
+} from 'lucide-react'
+import type { Board, WorkspaceProps } from '../shared/workspace'
+import { Queue } from '../features/service/Queue'
+import { Team } from '../features/team'
+
+const FloorPlan = lazy(() => import('../features/floor').then(m => ({ default: m.FloorPlan })))
+const Kitchen = lazy(() => import('../features/orders').then(m => ({ default: m.Kitchen })))
+const Billing = lazy(() => import('../features/orders').then(m => ({ default: m.Billing })))
+const Routing = lazy(() => import('../features/orders').then(m => ({ default: m.Routing })))
+const Inventory = lazy(() => import('../features/inventory').then(m => ({ default: m.Inventory })))
+const Customers = lazy(() => import('../features/insights').then(m => ({ default: m.Customers })))
+const Reports = lazy(() => import('../features/insights').then(m => ({ default: m.Reports })))
+const Integrations = lazy(() => import('../features/integrations').then(m => ({ default: m.Integrations })))
+
+type Section = {
+  href: string
+  label: string
+  icon: LucideIcon
+  screen: ComponentType<WorkspaceProps>
+  count?: (board: Board) => number
+}
+
+const operations: Section[] = [
+  { href: '#sala', label: 'Planul sălii', icon: LayoutGrid, screen: FloorPlan },
+  { href: '#cereri', label: 'Cereri', icon: BellRing, screen: Queue,
+    count: b => b.requests.filter(r => r.status === 'pending').length },
+  { href: '#bucatarie', label: 'Bucătărie și bar', icon: ChefHat, screen: Kitchen,
+    count: b => b.tickets.length },
+  { href: '#note', label: 'Note de plată', icon: ReceiptText, screen: Billing },
+  { href: '#echipa', label: 'Echipă', icon: UsersRound, screen: Team },
+]
+
+const management: Section[] = [
+  { href: '#preparare', label: 'Stații și opțiuni', icon: SlidersHorizontal, screen: Routing },
+  { href: '#stoc', label: 'Gestiune', icon: Package, screen: Inventory },
+  { href: '#clienti', label: 'Clienți', icon: CircleUserRound, screen: Customers },
+  { href: '#rapoarte', label: 'Rapoarte', icon: ChartColumn, screen: Reports },
+  { href: '#integrari', label: 'Integrări', icon: Plug, screen: Integrations },
+]
+
+export function currentSection(role: Board['role'], hash: string): Section {
+  const allowed = role === 'admin' ? [...operations, ...management] : operations
+  return allowed.find(item => item.href === hash) ?? operations[0]
+}
+
+export function Sections({ board, active, close }: { board: Board, active: string, close: () => void }) {
+  function item({ href, label, icon: Icon, count }: Section) {
+    const total = count?.(board)
+    return <a key={href} href={href} onClick={close} aria-current={active === href ? 'page' : undefined}>
+      <Icon aria-hidden />{label}{!!total && <span className="section-count">{total}</span>}
+    </a>
+  }
+
+  return <nav className="sections" aria-label="Operațiuni">
+    {operations.map(item)}
+    {board.role === 'admin' && <>
+      <h2>Administrare</h2>
+      <a href="/admin"><BookOpen aria-hidden />Meniu</a>
+      {management.map(item)}
+    </>}
+  </nav>
+}

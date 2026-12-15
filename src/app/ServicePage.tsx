@@ -1,26 +1,88 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ChevronDown, LogOut } from 'lucide-react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
+import { ArrowUpRight, ChevronDown, LogOut, Menu, Store, X } from 'lucide-react'
 import { SessionGate } from '../features/auth'
 import { listVenues, type Venue } from '../features/service/api'
+import { Alerts } from '../features/service/Alerts'
 import { useBoard } from '../features/service/useBoard'
-import { Queue } from '../features/service/Queue'
-import { JoinTeam, TeamTools } from '../features/team'
+import { JoinTeam } from '../features/team'
 import { PRODUCT_NAME } from '../shared/product'
 import { Brand } from '../shared/ui/Brand'
 import { IconButton } from '../shared/ui/IconButton'
 import { Problem, Waiting } from '../shared/ui/Feedback'
+import { currentSection, Sections } from './sections'
 import './service.css'
 
-function VenueBoard({ slug, reload }: { slug: string, reload: () => void }) {
-  const { board, error, refresh } = useBoard(slug, reload)
-  if (!board) return <p role="status">{error || 'Se încarcă cererile…'}</p>
-  return <>
-    {board.role === 'admin' && <div className="service-tools">
-      <TeamTools slug={slug} points={board.points} staff={board.staff} refresh={refresh} />
-    </div>}
-    {error && <p role="alert" className="error">{error}</p>}
-    <Queue board={board} refresh={refresh} />
-  </>
+type Props = {
+  venues: Venue[]
+  current: Venue
+  select: (slug: string) => void
+  reload: (slug?: string) => void
+  logout: () => void
+}
+
+function VenueBoard({ venues, current, select, reload, logout }: Props) {
+  const { slug } = current
+  const { board, error, refresh, revision, live } = useBoard(slug, reload)
+  const [hash, setHash] = useState(location.hash)
+  const [expanded, setExpanded] = useState(false)
+  const page = currentSection(board?.role ?? current.role, hash)
+  const Screen = page.screen
+
+  useEffect(() => {
+    const navigate = () => {
+      setHash(location.hash)
+      setExpanded(false)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  useEffect(() => {
+    document.title = [PRODUCT_NAME, page.label, current.name].join(' · ')
+  }, [page, current.name])
+
+  if (!board) return error ? <Problem message={error} retry={refresh} /> : <Waiting />
+  const me = board.staff.find(member => member.mine)
+  const role = board.role === 'admin' ? 'Administrator' : 'Ospătar'
+  return <div className="dv workspace" onKeyDown={e => { if (e.key === 'Escape') setExpanded(false) }}>
+    <header className="workspace-header">
+      <IconButton className="nav-toggle" aria-expanded={expanded} aria-controls="workspace-nav"
+        label={expanded ? 'Închide navigarea' : 'Deschide navigarea'} onClick={() => setExpanded(!expanded)}>
+        {expanded ? <X /> : <Menu />}
+      </IconButton>
+      <Brand />
+      <div className="venue-picker">
+        {venues.length === 1 ? <strong>{current.name}</strong> : <span className="select-field">
+          <select aria-label="Local activ" value={slug} onChange={event => select(event.target.value)}>
+            {venues.map(v => <option key={v.slug} value={v.slug}>{v.name}</option>)}
+          </select>
+          <ChevronDown aria-hidden />
+        </span>}
+        <span>{me ? me.name + ' · ' : ''}{role}</span>
+      </div>
+      <a className="back" href={'/m/' + slug} target="_blank" rel="noopener">Vezi meniul <ArrowUpRight /></a>
+      <IconButton label="Ieși din cont" onClick={logout}><LogOut /></IconButton>
+    </header>
+    <aside id="workspace-nav" className={expanded ? 'sidebar expanded' : 'sidebar'}>
+      <Sections board={board} active={page.href} close={() => setExpanded(false)} />
+      <JoinTeam joined={reload} />
+    </aside>
+    <main className="workspace-body" key={page.href}>
+      <div className="workspace-title">
+        <h1>{page.label}</h1>
+        {me && <a className="shift-link" href="#echipa">{me.shift_since ? 'În tură' : 'Începe tura'}</a>}
+        <span className="sync-status" data-live={live && !error}>
+          {error ? 'Fără conexiune' : live ? 'În timp real' : 'Sincronizare periodică'}
+        </span>
+      </div>
+      {error && <p role="alert" className="error">{error}</p>}
+      <Suspense fallback={<p role="status">Se încarcă…</p>}>
+        <Screen slug={slug} board={board} refresh={refresh} revision={revision} />
+      </Suspense>
+    </main>
+    <Alerts board={board} />
+  </div>
 }
 
 function Workspace({ logout }: { logout: () => void }) {
@@ -33,7 +95,6 @@ function Workspace({ logout }: { logout: () => void }) {
   }, [])
 
   useEffect(() => {
-    document.title = 'Servire · ' + PRODUCT_NAME
     if (venues) return
     const controller = new AbortController()
     const { signal } = controller
@@ -48,42 +109,18 @@ function Workspace({ logout }: { logout: () => void }) {
   if (error) return <Problem message={error} />
   if (!venues) return <Waiting />
   const current = venues.find(v => v.slug === selected) ?? venues.find(v => v.role === 'admin') ?? venues[0]
-  return <>
-    <header>
-      <div className="wrap header-inner">
-        <Brand name={current?.name} />
-        <nav className="actions" aria-label="Cont">
-          {current && <a className="back" href={'/m/' + current.slug}>Meniu</a>}
-          {current?.role === 'admin' && <a href="/admin" className="admin-link">Administrare</a>}
-          <IconButton label="Ieși din cont" onClick={logout}><LogOut /></IconButton>
-        </nav>
-      </div>
-    </header>
-    <main className="wrap service-page">
-      <div className="title-row">
-        <div>
-          <p className="service-role">{!current ? 'Client' : current.role === 'admin' ? 'Administrator' : 'Ospătar'}</p>
-          <h1>{current ? 'Cereri de servire' : 'Contul meu'}</h1>
-        </div>
-        {venues.length > 1 && <span className="select-field">
-          <select aria-label="Local" value={current.slug} onChange={event => setSelected(event.target.value)}>
-            {venues.map(v => <option key={v.slug} value={v.slug}>
-              {v.name} · {v.role === 'admin' ? 'Administrator' : 'Ospătar'}
-            </option>)}
-          </select>
-          <ChevronDown aria-hidden="true"/>
-        </span>}
-      </div>
-      {current
-        ? <VenueBoard key={current.slug} slug={current.slug} reload={reload} />
-        : <p>Scanează codul QR de la masă, de la bar sau din cameră pentru a solicita servirea.</p>}
-      <div className="service-links">
-        <JoinTeam joined={reload} />
-        {!current && <a className="back" href="/admin">Creează un local</a>}
-        {!current && <a className="back" href="/m/miez">Meniu demonstrativ</a>}
-      </div>
-    </main>
-  </>
+  if (!current) return <main className="dv message start-work">
+    <Brand />
+    <h1>Contul meu</h1>
+    <p>Ai un local sau lucrezi într-o echipă?</p>
+    <a className="primary" href="/admin"><Store />Creează un local</a>
+    <JoinTeam joined={reload} />
+    <a className="back" href="/m/miez">Vezi meniul demonstrativ</a>
+    <button className="back" onClick={logout}><LogOut />Ieși din cont</button>
+  </main>
+
+  return <VenueBoard key={current.slug} venues={venues} current={current}
+    select={setSelected} reload={reload} logout={logout} />
 }
 
 export default function ServicePage({ returnTo }: { returnTo?: string }) {

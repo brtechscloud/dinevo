@@ -1,8 +1,8 @@
 import { db } from '../../shared/api/supabase'
 
 const errors: Record<string, string> = {
-  '23505': 'Există deja un punct cu această denumire.',
-  '23503': 'Închide cererile active înainte de a elimina punctul.',
+  '23505': 'Actualizează lista echipei și verifică tura.',
+  '23503': 'Repartizează mesele active înainte de a încheia tura.',
   '42501': 'Nu ai acces la această operațiune.',
   '22023': 'Verifică denumirea introdusă.',
   P0002: 'Elementul nu mai există. Reîncarcă pagina.',
@@ -12,13 +12,8 @@ function failure(code: string) {
   return new Error(errors[code] ?? 'Modificarea nu a fost confirmată. Reîncarcă pagina.')
 }
 
-export async function addPoint(slug: string, label: string) {
-  const { data, error } = await db.rpc('add_service_point', { venue_slug: slug, point_label: label })
-  if (error || !data) throw failure(error?.code ?? '')
-}
-
-export async function removePoint(id: string) {
-  const { error } = await db.rpc('remove_service_point', { point_id: id })
+export async function setShift(id: string, working: boolean) {
+  const { error } = await db.rpc('set_shift', { member_id: id, working })
   if (error) throw failure(error.code)
 }
 

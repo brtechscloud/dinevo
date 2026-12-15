@@ -1,0 +1,43 @@
+.dv-insights { min-width: 0; font-variant-numeric: tabular-nums }
+.dv-insights .dv-customer-search { align-items: end }
+.dv-customer-search label { flex: 1 1 16rem; max-width: 26rem }
+.dv-insights .dv-table small, .dv-insights dialog small, .dv-insight-note {
+  display: block;
+  color: var(--dv-muted);
+  font: var(--dv-caption);
+  overflow-wrap: anywhere;
+}
+.dv-insight-note { max-width: 75ch }
+.dv-insights .dv-table .text-button { min-height: var(--dv-target); color: var(--dv-action); text-align: left }
+.dv-insights .dv-table :is(td, th):nth-child(n+3),
+.dv-insights .dv-insight-figures :is(td, th):nth-child(2) { text-align: right; white-space: nowrap }
+.dv-insights .dv-table th:first-child { text-align: left; min-width: 9rem; overflow-wrap: anywhere }
+.dv-insights .dv-table :is(th, td):first-child { max-width: 20rem; white-space: normal }
+.dv-insights .dv-section, .dv-insights .dv-scroll { min-width: 0 }
+.dv-insight-totals {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  column-gap: 1.5rem;
+  border-block: 1px solid var(--dv-divider);
+}
+.dv-insight-totals div { padding: 1rem 0 }
+.dv-insight-totals dt { color: var(--dv-muted); font: var(--dv-caption) }
+.dv-insight-totals dd {
+  margin: .25rem 0 0;
+  font: 700 1.5rem/1.2 var(--dv-font);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.dv-sales-track, .dv-sales-track span {
+  display: block;
+  border-radius: var(--dv-radius);
+  height: var(--dv-step);
+}
+.dv-sales-track { width: min(100%, 11rem); margin-block-start: .5rem; background: var(--dv-divider) }
+.dv-sales-track span { background: var(--dv-action) }
+.dv-insights .dv-balance { padding-block: .75rem; border-block: 1px solid var(--dv-divider) }
+.dv-history h3 { margin: 0 }
+.dv-history article { padding-top: .75rem; border-top: 1px solid var(--dv-divider) }
+.dv-history article div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem }
+.dv-history article strong { overflow-wrap: anywhere }

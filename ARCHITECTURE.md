@@ -7,19 +7,27 @@ src/
   main.tsx                montare React și ordinea stilurilor globale
   app/
     App.tsx               rutele /, /m/<slug>, /admin și /servire
-    ServicePage.tsx       cont, local activ și coada de servire
+    ServicePage.tsx       cont, local activ, interfața echipei
+    sections.tsx          navigare pe roluri și încărcare la cerere
     MenuPage.tsx          compune meniul, filtrarea și comenzile editorului
   features/
     auth/                 sesiune, acces, inițializarea meniului
     menu/                 model, prețuri, filtrare, citire și afișare
     catalog/              formulare, validare și operații de scriere
     qr/                   URL canonic, copiere și export SVG
-    team/                 puncte QR, invitații și acces în echipă
+    team/                 invitații, ture și acces în echipă
+    floor/                zone, puncte QR, vizite, PIN și repartizare
     guest/                solicitarea de servire și starea ei
-    service/              coada, preluarea și închiderea cererilor
+    service/              coadă, notificări, sincronizarea localului
+    ordering/             participare, coș și nota oaspetelui
+    orders/               produse, opțiuni, stații, pregătire și încasări
+    inventory/            ingrediente, rețete, consum, achiziții și recepție
+    insights/             clienți, fidelitate, istoric, marjă și timpi
+    integrations/         import livrări, export POS și PMS
   shared/
     api/                  clientul Supabase și tipurile schemei publice
     ui/                   controale, identitate, dialoguri și feedback
+    workspace.ts          datele localului și contractul ecranelor interne
   styles/                 tokeni, bază și reguli UI comune
 supabase/migrations/      schema, RPC, granturi și politici RLS
 ```
@@ -57,15 +65,22 @@ Versiunea este comună întregului catalog. Un proprietar care editează două p
 | [Element indisponibil, HTTP 404](supabase/migrations/20261215000400_missing_items.sql) | Un ID absent și unul din alt meniu au același răspuns. Un produs șters între timp nu este recreat din formularul vechi. |
 | Confirmare lipsă sau conexiune întreruptă | Editorul recitește meniul. Dacă citirea eșuează, formularul rămâne deschis. Reîncercarea repetă doar citirea. |
 
-O pagină publică deja deschisă vede datele noi la reîncărcare. Nu există abonament Realtime.
+Meniul public se actualizează la reîncărcare. Echipa folosește un singur abonament Realtime pentru localul activ. Publicația emite doar identificatorul localului și o versiune aleatorie. RLS limitează accesul la echipă. La schimbare, panoul și modulul activ recitesc datele prin RPC. La întrerupere, sincronizarea periodică preia actualizările.
 
 ## Identitate și servire
 
 Un cont Supabase Auth poate avea roluri diferite în localuri diferite. Un vizitator anonim nu are cont. Utilizatorul autentificat poate fi client fără să dețină un local. `menus.owner_id` stabilește administratorul, iar `qr_service.staff` leagă angajații de local. Operarea catalogului rămâne rezervată administratorului. Funcțiile SQL verifică permisiunile din sesiune, independent de opțiunile afișate în interfață.
 
-Linkul general este `/m/<slug>`. Un punct adaugă parametrul `?point=<uuid>`. RPC-urile publice verifică asocierea cu localul și întorc doar eticheta, identificatorul sau starea solicitării. Schema `qr_service` păstrează intern invitațiile, echipa, punctele și solicitările. API-ul de citire a catalogului nu enumeră punctele.
+Linkul general este `/m/<slug>`. Un punct adaugă parametrul `?point=<uuid>`. API-ul de citire a catalogului nu enumeră punctele. Verificarea unui punct întoarce eticheta și starea ocupării. Oaspetele poate cere servire înainte de a primi PIN-ul.
 
-Tranzițiile permise sunt `pending → accepted → done`. PostgreSQL serializează cererile pentru același punct și validează preluarea concurentă. Retragerea accesului unui ospătar eliberează cererile preluate de el. Clientul păstrează în `sessionStorage` identificatorul cererii active. Coada și cererea se actualizează la intervale de patru secunde.
+Tranzițiile permise sunt `pending → accepted → done`. PostgreSQL serializează cererile pentru același punct și validează preluarea concurentă. Retragerea accesului unui ospătar eliberează cererile preluate de el. Clientul păstrează în `sessionStorage` identificatorul cererii active.
+
+## De la vizită la închidere
+
+1. Un punct are cel mult o vizită deschisă. PIN-ul temporar permite asocierea la vizită a unei chei aleatorii create în browser. Serverul păstrează doar hashul cheii. Pentru oaspetele autentificat validează și contul.
+2. Fiecare oaspete editează propriile linii. La trimitere, PostgreSQL compară coșul afișat cu cel curent și verifică prețul și disponibilitatea. Comenzile, modificatorii și costul ingredientelor păstrează valorile de la plasare. Aceeași intenție de trimitere sau încasare folosește același identificator la reîncercare.
+3. Stația avansează produsul prin `queued → preparing → ready → served`. Nota însumează produsele comandate și deduce încasările fără bacșiș. Coșul netrimis, produsele neservite, cererile deschise și soldul pozitiv blochează închiderea.
+4. Rapoartele folosesc vizite închise și ziua locală Europe/Bucharest. Marja ține cont doar de produsele cu rețetă și cost cunoscut. Exportul POS folosește data închiderii, iar exportul PMS data înregistrării plății pe cameră. Importul de livrări reutilizează vizita, bucătăria și consumul.
 
 ## Cum adaugi o funcționalitate
 

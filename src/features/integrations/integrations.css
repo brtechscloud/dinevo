@@ -1,0 +1,57 @@
+.dv-transfers {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.dv-transfers .dv-transfers-header {
+  justify-content: space-between;
+  align-items: end;
+}
+.dv-transfers-confirmed { color: var(--dv-success) }
+.dv-dispatch, .dv-export {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--dv-divider);
+}
+.dv-dispatch p, .dv-export p, .dv-transfer-note {
+  color: var(--dv-muted);
+  font: var(--dv-caption);
+}
+.dv-dispatch > strong, .dv-export > strong { text-align: right }
+.dv-export { grid-template-columns: auto minmax(0, 1fr) auto auto }
+.dv-export > svg { color: var(--dv-action); width: 1.5rem; height: 1.5rem }
+.dv-delivery-form fieldset {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  gap: 1rem;
+}
+.dv-delivery-form fieldset > button { justify-self: start }
+.dv-delivery-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 1rem;
+}
+.dv-delivery-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem auto;
+  align-items: end;
+  gap: .5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--dv-divider);
+}
+.dv-delivery-line > input { grid-column: 1 / -1 }
+@media (max-width: 760px) {
+  .dv-dispatch, .dv-export { grid-template-columns: minmax(0, 1fr) auto }
+  .dv-dispatch > div, .dv-export > div { grid-column: 1 / -1 }
+  .dv-export > svg { display: none }
+  .dv-export > strong { text-align: left }
+}
+@media (max-width: 450px) {
+  .dv-delivery-line { grid-template-columns: minmax(0, 1fr) auto }
+  .dv-delivery-line > label:first-child { grid-column: 1 / -1 }
+}

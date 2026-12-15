@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { createPortal } from 'react-dom'
 import { UserPlus } from 'lucide-react'
 import { Dialog } from '../../shared/ui/Dialog'
 import { joinStaff } from './api'
@@ -41,9 +40,9 @@ export function JoinTeam({ joined }: Props) {
     <button type="button" className="team-trigger" onClick={() => setOpen(true)}>
       <UserPlus/>Alătură-te echipei
     </button>
-    {open && createPortal(<JoinDialog close={() => setOpen(false)} joined={slug => {
+    {open && <JoinDialog close={() => setOpen(false)} joined={slug => {
       setOpen(false)
       joined(slug)
-    }} />, document.body)}
+    }} />}
   </>
 }

@@ -1,0 +1,155 @@
+.floor-intro { container-type: inline-size }
+.floor-scene {
+  --inset: clamp(1.25rem, 5cqi, 3.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(34%, 19rem);
+  grid-template-areas: 'copy art' 'action art';
+  align-content: center;
+  gap: var(--space-6) var(--space-4);
+  color: var(--dv-on-action);
+  background: var(--dv-action);
+  border-radius: var(--dv-radius);
+  overflow: hidden;
+}
+.floor-scene > div {
+  grid-area: copy;
+  align-self: end;
+  padding: var(--inset) 0 0 var(--inset);
+}
+.dv .floor-scene h2 {
+  color: inherit;
+  font: var(--dv-display);
+  font-size: clamp(1.875rem, 5.75cqi, 3.75rem);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.dv .floor-scene p {
+  max-width: 41ch;
+  margin-top: var(--space-4);
+  color: inherit;
+  font: var(--dv-body);
+  font-size: clamp(1rem, 1.9cqi, 1.125rem);
+  text-wrap: pretty;
+}
+.dv .floor-scene .primary {
+  grid-area: action;
+  place-self: start;
+  margin: 0 0 var(--inset) var(--inset);
+  max-width: calc(100% - var(--inset));
+  color: var(--dv-action);
+  background: var(--dv-surface);
+}
+.dv .floor-scene .primary:not(:disabled):hover { background: var(--dv-lime) }
+.dv .floor-scene .primary:focus-visible { outline: var(--dv-focus-inverse) }
+.floor-scene img { grid-area: art; place-self: end; width: 100%; height: auto; margin-top: var(--space-6) }
+@container (max-width: 36rem) {
+  .floor-scene {
+    grid-template-columns: minmax(0, 1fr) min(36%, 10rem);
+    grid-template-areas: 'copy copy' 'action art';
+    column-gap: var(--space-2);
+  }
+  .floor-scene > div { padding-right: var(--inset) }
+  .floor-scene img { margin-top: 0 }
+  .dv .floor-scene .primary { padding-inline: var(--space-3) }
+}
+@container (max-width: 20rem) {
+  .floor-scene .primary .lucide { display: none }
+}
+.dv .floor-filters select {
+  width: auto;
+  min-width: min(100%, 10rem);
+  max-width: min(100%, 18rem);
+}
+.floor-filters .primary { margin-left: auto }
+.floor-zone, .floor-grid { display: grid; min-width: 0; gap: var(--space-4) }
+.floor-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)) }
+.floor-heading, .floor-head, .floor-controls, .floor-pin {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.floor-heading { align-items: baseline; gap: var(--space-1) var(--space-3) }
+.floor-head, .floor-pin, .floor-actions { justify-content: space-between }
+.floor-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--dv-divider);
+  border-radius: var(--dv-radius);
+  background: var(--dv-surface);
+  overflow-wrap: anywhere;
+}
+.floor-card h3 {
+  margin: 0;
+  font: 700 1.375rem/1.2 var(--dv-font);
+  letter-spacing: -.025em;
+}
+.floor-caption, .floor-head, .floor-request {
+  color: var(--dv-muted);
+  font: var(--dv-caption);
+  font-variant-numeric: tabular-nums;
+}
+.floor-head .floor-caption, .floor-free, .floor-busy, .floor-request {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.floor-free { color: var(--dv-success) }
+.floor-busy { color: var(--dv-action) }
+.floor-free::before, .floor-busy::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.floor-busy::before { background: currentColor }
+.floor-request { color: var(--dv-text) }
+.floor-request .lucide { color: var(--dv-action) }
+.floor-controls {
+  margin-top: auto;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+}
+.dv .floor-controls .dv-secondary { flex: 1 1 8rem; padding-inline: var(--space-2) }
+.floor-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.floor-pair {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.floor-counter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.floor-counter input { text-align: center; font-variant-numeric: tabular-nums }
+.floor-pin {
+  padding: var(--space-3) var(--space-4);
+  color: var(--dv-on-action);
+  background: var(--dv-action);
+  border-radius: var(--dv-radius);
+  font: var(--dv-caption);
+}
+.floor-pin strong { font: 700 1.5rem/1.25 var(--dv-font); letter-spacing: .1em; font-variant-numeric: tabular-nums }
+.dv .floor-remove { color: var(--dv-danger); min-height: var(--dv-target) }
+.dv .floor-danger.primary, .dv .floor-danger.primary:not(:disabled):hover { background: var(--dv-danger) }
+@media (max-width: 600px) {
+  .dv .floor-filters select { flex: 1 1 9rem; min-width: 0; max-width: 100% }
+  .dv .floor-filters .primary { width: 100% }
+  .floor-actions button { flex: 1 1 auto }
+}

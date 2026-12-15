@@ -8,7 +8,7 @@ type Props = {menu: Menu, onQR: () => void, onLogout?: () => void}
 export function MenuHeader({ menu, onQR, onLogout }: Props) {
   return <header>
     <div className="wrap header-inner">
-      <Brand name={menu.name} />
+      <Brand name={menu.name} miez={menu.slug === 'miez'} />
       <nav className="actions" aria-label="Acțiuni meniu">
         {(onLogout || menu.slug === 'miez') && import.meta.env.MODE !== 'phone' &&
           <a className="back" href="/servire">Servire</a>}

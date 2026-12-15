@@ -1,18 +1,128 @@
-.service-page { padding-block: clamp(1.5rem, 5vw, 4rem) }
-.service-role {
-  font-size: var(--type-small);
-  font-weight: var(--weight-control);
-  color: var(--link-hover);
-  margin-bottom: var(--space-2);
+@import '../styles/workspace.css';
+
+.workspace {
+  --rail: 15.5rem;
+  --bar: 5rem;
+  display: grid;
+  grid-template: var(--bar) 1fr / var(--rail) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--dv-paper);
 }
-.service-page .select-field { max-width: min(100%, 22rem) }
-.service-tools, .service-links {
+.workspace-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-6);
+  gap: var(--space-5);
+  background: var(--dv-surface);
+  border-bottom: 1px solid var(--dv-divider);
+}
+.workspace-header .platform-brand { margin-right: calc(var(--rail) - 172px - var(--space-5)) }
+.workspace-header .nav-toggle { display: none }
+.workspace-header .back { color: var(--action); white-space: nowrap }
+.venue-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-right: auto;
+  min-width: 0;
+}
+.venue-picker strong, .venue-picker .select-field { max-width: min(27vw, 23rem) }
+.venue-picker strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.125rem }
+.venue-picker > span:last-child { color: var(--subtle); font: var(--dv-caption); overflow-wrap: anywhere }
+.sidebar {
+  position: sticky;
+  top: var(--bar);
+  height: calc(100dvh - var(--bar));
+  padding: var(--space-5) var(--space-4);
+  overflow-y: auto;
+  background: var(--dv-surface);
+  border-right: 1px solid var(--dv-divider);
+}
+.sections { display: grid; gap: var(--space-1) }
+.sections h2 {
+  margin: var(--space-5) var(--space-3) var(--space-1);
+  color: var(--dv-muted);
+  font: var(--dv-caption);
+  letter-spacing: 0;
+}
+.sections a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: .5rem .75rem;
+  min-height: var(--dv-target);
+  font: var(--dv-control);
+  font-weight: 550;
+  border-radius: var(--dv-radius);
+  text-decoration: none;
+  transition: background var(--dv-motion);
+}
+.sections a:hover { background: var(--surface-hover) }
+.sections a[aria-current] { color: white; background: var(--dv-action); font-weight: 650 }
+.sections a[aria-current]:focus-visible { outline-offset: -5px; outline: var(--dv-focus-inverse) }
+.section-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  color: var(--dv-ink);
+  background: var(--dv-lime);
+  border-radius: var(--dv-radius);
+  font: var(--dv-caption);
+}
+.sidebar .team-trigger { margin-top: var(--space-5); font-size: .875rem }
+.workspace-body {
+  width: min(100%, 96rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 3rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-title {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
   align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
 }
-.service-links { margin-block: var(--space-6); color: var(--subtle) }
+.workspace-title h1 { margin-right: auto }
+.shift-link { font: var(--dv-control); color: var(--action) }
+.sync-status { display: flex; align-items: center; gap: .5rem; color: var(--subtle); font: var(--dv-caption) }
+.sync-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--dv-apricot) }
+.sync-status[data-live=true]::before { background: var(--dv-success) }
+.workspace .notice { z-index: 6; text-decoration: none }
+@media (max-width: 1020px) {
+  .workspace { --bar: auto; display: block }
+  .workspace-header { flex-wrap: wrap; gap: 0 var(--space-2); padding: .5rem 1rem }
+  .workspace-header .nav-toggle { display: inline-flex }
+  .workspace-header .platform-brand { margin: 0 auto 0 .5rem; width: clamp(144px, 26vw, 172px) }
+  .venue-picker { flex-basis: 100%; gap: var(--space-2); order: 1; justify-content: space-between; padding: 4px 0 }
+  .venue-picker strong, .venue-picker .select-field { max-width: 66% }
+  .venue-picker > span:last-child { text-align: right }
+  .sidebar { display: none; position: static; height: auto; border: 0; border-bottom: 1px solid var(--dv-divider) }
+  .sidebar.expanded { display: block }
+  .sections { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)) }
+  .sections h2 { grid-column: 1 / -1 }
+  .workspace-header:has(+ .expanded) { position: static }
+}
+@media (max-width: 560px) {
+  .workspace-header { padding-inline: .75rem }
+  .workspace-header .back { order: 2; margin-left: auto; font-size: .875rem }
+  .venue-picker { flex: 1 1 50%; flex-wrap: wrap; gap: 0; justify-content: flex-start }
+  .venue-picker strong, .venue-picker .select-field { max-width: 100%; width: 100%; font-size: 1rem }
+  .venue-picker > span:last-child { text-align: left }
+  .workspace-title { gap: .5rem; margin-bottom: 1.25rem }
+  .workspace-body { padding: 1.5rem 1rem }
+  .workspace-title h1 { flex-basis: 100% }
+  .sync-status { margin-left: auto }
+  .sections { grid-template-columns: 1fr 1fr }
+  .sections a { gap: .5rem; font-size: .875rem; padding: .5rem }
+}
+@media (max-width: 360px) {
+  .sections { grid-template-columns: 1fr }
+}
 .service-queue { margin-top: var(--space-5); border-block: 1px solid var(--line) }
 .service-queue ul { list-style: none; margin: 0; padding: 0 }
 .service-queue li {
@@ -41,5 +151,4 @@
 @media (max-width: 420px) {
   .service-queue li { gap: var(--space-2) }
   .service-queue li button { min-width: 6rem; padding-inline: var(--space-2) }
-  .service-links { gap: var(--space-4) }
 }

@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Eye, EyeOff, LogOut } from 'lucide-react'
 import { Brand } from '../../shared/ui/Brand'
 import { IconButton } from '../../shared/ui/IconButton'
-import { authenticate, createMenu } from './api'
+import { authenticate, ConfirmationRequired, createMenu, resendConfirmation } from './api'
+import serviceArt from '../../../brand/assets/servire.svg'
+import kitchenArt from '../../../brand/assets/bucatarie.svg'
 
 type Setup = {
   initialName: string
@@ -26,16 +28,35 @@ function PasswordField({ signup }: { signup: boolean }) {
 }
 
 export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: string }) {
-  const [signup, setSignup] = useState(!clientPath?.startsWith('/m/'))
+  const [signup, setSignup] = useState(!clientPath)
   const needsVenue = signup && !clientPath
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [unconfirmed, setUnconfirmed] = useState('')
+  const redirectTo = clientPath ?? '/admin'
 
   function switchMode() {
     setSignup(!signup)
+    setUnconfirmed('')
     setError('')
     setNotice('')
+  }
+
+  async function resend() {
+    if (!unconfirmed || busy) return
+    setBusy(true)
+    setNotice('')
+    setError('')
+    try {
+      await resendConfirmation(unconfirmed, redirectTo)
+      setUnconfirmed('')
+      setNotice('Am solicitat un link nou. Verifică e-mailul pentru confirmare.')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Nu am putut cere un nou link.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,6 +64,8 @@ export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: st
     if (busy) return
     const form = new FormData(event.currentTarget)
     const name = String(form.get('name') ?? '').trim()
+    const email = String(form.get('email') ?? '').trim()
+    setUnconfirmed('')
     setError('')
     setNotice('')
     if (needsVenue && !name) {
@@ -56,17 +79,18 @@ export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: st
         setup.created(await createMenu(name))
         return
       }
-      const email = String(form.get('email')).trim()
       const password = String(form.get('password'))
       const registration = signup
-        ? { redirectTo: clientPath ?? '/admin', initialName: needsVenue ? name : undefined }
+        ? { redirectTo, initialName: needsVenue ? name : undefined }
         : undefined
       const result = await authenticate(email, password, registration)
       if (result === 'confirm-email') {
+        setUnconfirmed(email)
         setNotice('Verifică e-mailul pentru confirmare, apoi intră în cont.')
         setSignup(false)
       }
     } catch (reason) {
+      if (reason instanceof ConfirmationRequired) setUnconfirmed(email)
       setError(reason instanceof Error ? reason.message : 'Conexiunea a fost întreruptă. Încearcă din nou.')
     } finally {
       setBusy(false)
@@ -74,27 +98,33 @@ export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: st
   }
 
   return <main className="account dv">
-    <a className="back" href={clientPath?.startsWith('/m/') ? clientPath : '/'}>Înapoi la meniu</a>
     <div className="auth-layout">
-      <div className="auth-image" aria-hidden="true"><div className="photo" /></div>
+      <div className="auth-image" aria-hidden="true">
+        <p>Tot restaurantul,<br />cap la cap.</p>
+        <img src={clientPath ? serviceArt : kitchenArt} alt="" />
+      </div>
       <form className="auth-form" onSubmit={submit}>
         <Brand />
-        <h1>{setup ? 'Primul meniu' : signup ? 'Creează un cont' : 'Intră în cont'}</h1>
+        <h1>{setup ? 'Adaugă localul' : signup ? 'Creează un cont' : 'Intră în cont'}</h1>
         <p>{clientPath
-          ? 'Acces pentru clienți și personal.'
-          : signup ? 'Meniul inițial este o copie a meniului Miez.' : 'Administrează meniul localului tău.'}</p>
+          ? clientPath.startsWith('/m/') ? 'Revii la masa ta după autentificare.' : 'Acces pentru administratori, echipă și clienți.'
+          : signup ? 'Începi cu meniul Miez. Îl poți modifica după ce intri în cont.' : 'Administrează meniul localului tău.'}</p>
         {needsVenue && <label>Numele localului
           <input name="name" autoComplete="organization" required maxLength={80}
             defaultValue={setup?.initialName} placeholder="Cafeneaua mea" />
         </label>}
         {!setup && <>
           <label>E-mail
-            <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="nume@exemplu.ro" />
+            <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="nume@exemplu.ro"
+              onChange={() => { setUnconfirmed(''); setError(''); setNotice('') }} />
           </label>
           <PasswordField key={signup ? 'signup' : 'login'} signup={signup}/>
         </>}
         {error && <p className="error" role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
+        {unconfirmed && <button className="text-button" type="button" disabled={busy} onClick={resend}>
+          Retrimite confirmarea
+        </button>}
         <button className="primary" disabled={busy}>
           {busy ? 'Se verifică…' : setup ? 'Creează meniul' : signup ? 'Creează contul' : 'Intră în cont'}
         </button>
@@ -106,9 +136,14 @@ export function AuthForm({ setup, clientPath }: { setup?: Setup, clientPath?: st
               {signup ? 'Intră în cont' : 'Creează un cont'}
             </button>
           </div>}
-        {clientPath
-          ? <a className="back" href="/admin">Administrează un local</a>
-          : <a className="back" href="/servire">Acces clienți și personal</a>}
+        <div className="auth-links">
+          <a className="back" href={clientPath?.startsWith('/m/') ? clientPath : '/m/miez'}>
+            {clientPath?.startsWith('/m/') ? 'Înapoi la meniu' : 'Meniu demonstrativ'}
+          </a>
+          {clientPath
+            ? <a className="back" href="/admin">Creează un local</a>
+            : <a className="back" href="/servire">Spațiul echipei</a>}
+        </div>
       </form>
     </div>
   </main>

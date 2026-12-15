@@ -1,0 +1,45 @@
+export type Venue = { slug: string, name: string, role: 'admin' | 'waiter' }
+export type Staff = { id: string, name: string, shift_since: string | null, mine: boolean }
+
+export type Visit = {
+  id: string
+  party_size: number
+  opened_at: string
+  assignee: string | null
+  pin: string
+}
+
+export type Point = {
+  id: string
+  label: string
+  zone: string
+  kind: 'table' | 'bar' | 'room'
+  seats: number
+  position: number
+  visit: Visit | null
+}
+
+export type ServiceRequest = {
+  id: string
+  point_id: string
+  label: string
+  status: 'pending' | 'accepted'
+  created_at: string
+  mine: boolean
+}
+
+export type Board = {
+  menu_id: string
+  role: Venue['role']
+  points: Point[]
+  staff: Staff[]
+  requests: ServiceRequest[]
+  tickets: { id: string, label: string, status: 'queued' | 'ready' }[]
+}
+
+export type WorkspaceProps = {
+  slug: string
+  board: Board
+  refresh: () => void
+  revision: number
+}

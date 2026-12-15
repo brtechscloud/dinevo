@@ -1,109 +1,81 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { createPortal } from 'react-dom'
-import { MapPin, Plus, QrCode, Trash2, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Clock3, Trash2 } from 'lucide-react'
+import type { Staff, WorkspaceProps } from '../../shared/workspace'
 import { Dialog } from '../../shared/ui/Dialog'
 import { IconButton } from '../../shared/ui/IconButton'
-import { QRDialog } from '../qr/QRDialog'
-import { addPoint, createInvite, removePoint, removeStaff } from './api'
+import { createInvite, removeStaff, setShift } from './api'
 import { Invite } from './Invite'
 import { useAction } from './useAction'
 import './team.css'
 
 export { JoinTeam } from './JoinTeam'
 
-type Point = { id: string, label: string }
-type Panel = 'points' | 'staff'
-type TeamProps = {
-  slug: string
-  points: Point[]
-  staff: { id: string, name: string }[]
-  refresh: () => void
-}
-
-function TeamDialog({ panel, close, slug, points, staff, refresh }: TeamProps & {
-  panel: Panel, close: () => void
-}) {
-  const { busy, error, run, clear } = useAction()
-  const [qr, setQr] = useState<Point>()
-  const [removing, setRemoving] = useState<Point>()
-  const [label, setLabel] = useState('')
+function InviteTool({ slug }: { slug: string }) {
+  const { busy, error, run } = useAction()
   const [code, setCode] = useState('')
-  const serving = panel === 'points'
-  const rows = serving ? points : staff.map(({ id, name }) => ({ id, label: name }))
-
-  // Only keep the plaintext invite in this dialog. Expiry is enforced by the RPC.
   useEffect(() => {
     if (!code) return
     const timer = window.setTimeout(() => setCode(''), 15 * 60_000)
     return () => window.clearTimeout(timer)
   }, [code])
 
-  function add(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!label.trim()) return
-    run(() => addPoint(slug, label.trim()), () => {
-      setLabel('')
-      refresh()
-    })
-  }
+  return <section className="dv-surface dv-tools team-add">
+    <div><h2>Invită un ospătar</h2><p>Trimite-i codul pentru a intra în echipa localului.</p></div>
+    <fieldset className="team-fields" disabled={busy}>
+      <Invite key={code} code={code} generate={() => run(() => createInvite(slug), setCode)} />
+      {error && <p className="error" role="alert">{error}</p>}
+    </fieldset>
+  </section>
+}
 
-  function dismiss() {
+const clock = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
+
+export function Team({ slug, board, refresh }: WorkspaceProps) {
+  const { busy, error, run, clear } = useAction()
+  const [removing, setRemoving] = useState<Staff>()
+  const admin = board.role === 'admin'
+  const active = board.staff.filter(member => member.shift_since).length
+  function close() {
     if (busy) return
-    if (!removing) return close()
     clear()
     setRemoving(undefined)
   }
 
-  if (qr) return <QRDialog name={qr.label} slug={slug} pointId={qr.id} close={() => setQr(undefined)} />
-
-  if (removing) return <Dialog key="confirm" close={dismiss}>
-    <h2 id="dialog-title">{serving ? 'Elimini punctul?' : 'Retragi accesul?'}</h2>
-    <p>{serving
-      ? 'Vei elimina „' + removing.label + '” din lista de puncte de servire.'
-      : '„' + removing.label + '” va pierde accesul la acest local.'}</p>
-    {error && <p className="error" role="alert">{error}</p>}
-    <div className="team-confirm">
-      <button type="button" className="text-button" disabled={busy} onClick={dismiss}>Anulează</button>
-      <button type="button" className="primary" disabled={busy} onClick={() => run(
-        () => serving ? removePoint(removing.id) : removeStaff(removing.id),
-        () => { setRemoving(undefined); refresh() },
-      )}>{serving ? 'Elimină punctul' : 'Retrage accesul'}</button>
-    </div>
-  </Dialog>
-
-  return <Dialog close={dismiss}>
-    <h2 id="dialog-title">{serving ? 'Puncte de servire' : 'Echipă'}</h2>
-    <fieldset className="team-fields" disabled={busy} aria-busy={busy}>
-      {serving ? <form className="edit-form" onSubmit={add}>
-        <label>Denumire
-          <input required value={label} maxLength={60} placeholder="Masa 4, bar sau camera 12"
-            onChange={event => { setLabel(event.target.value); clear() }} />
-        </label>
-        <button className="primary" type="submit" disabled={!label.trim()}><Plus/>Adaugă punct</button>
-      </form> : <Invite key={code ? 'created' : 'new'} code={code} generate={() => run(() => createInvite(slug), setCode)} />}
+  return <div className="dv-section">
+    {admin && <InviteTool slug={slug} />}
+    <section className="dv-surface team-roster">
+      <h2>În tură · {active} din {board.staff.length}</h2>
+      {error && !removing && <p className="error" role="alert">{error}</p>}
+      <ul>
+        {board.staff.map(member => {
+          const points = board.points.filter(p => p.visit?.assignee === member.id).map(p => p.label)
+          return <li key={member.id}>
+            <div className="member-info">
+              <strong>{member.name}{member.mine && ' · tu'}</strong>
+              <p>{member.shift_since ? 'În tură de la ' + clock.format(new Date(member.shift_since)) : 'În afara turei'}</p>
+              {points.length > 0 && <p>{points.join(' · ')}</p>}
+            </div>
+            {(admin || member.mine) && <button className={member.shift_since ? 'dv-secondary' : 'primary'}
+              disabled={busy} onClick={() => run(() => setShift(member.id, !member.shift_since), refresh)}>
+              <Clock3 />{member.shift_since ? 'Încheie tura' : 'Începe tura'}
+            </button>}
+            {admin && <IconButton label={'Retrage accesul pentru ' + member.name} disabled={busy}
+              onClick={() => { clear(); setRemoving(member) }}><Trash2 /></IconButton>}
+          </li>
+        })}
+      </ul>
+      {!board.staff.length && <p>Nu ai încă angajați în echipă.</p>}
+    </section>
+    {removing && <Dialog close={close}>
+      <h2 id="dialog-title">Retragi accesul?</h2>
+      <p>{removing.name} va pierde accesul la acest local. Cererile active vor reveni în coadă.</p>
       {error && <p className="error" role="alert">{error}</p>}
-      {rows.length ? <ul>
-        {rows.map(item => <li key={item.id}>
-          <strong>{item.label}</strong>
-          {serving && <IconButton label={'Cod QR pentru ' + item.label}
-            onClick={() => { clear(); setQr(item) }}><QrCode/></IconButton>}
-          <IconButton label={(serving ? 'Elimină ' : 'Retrage accesul pentru ') + item.label}
-            onClick={() => { clear(); setRemoving(item) }}><Trash2/></IconButton>
-        </li>)}
-      </ul> : <p>{serving ? 'Nu ai adăugat puncte de servire.' : 'Niciun angajat în echipă.'}</p>}
-    </fieldset>
-  </Dialog>
-}
-
-export function TeamTools(props: TeamProps) {
-  const [panel, setPanel] = useState<Panel>()
-  return <>
-    <button className="team-trigger" type="button" onClick={() => setPanel('points')}>
-      <MapPin/>Puncte de servire
-    </button>
-    <button className="team-trigger" type="button" onClick={() => setPanel('staff')}>
-      <Users/>Echipă
-    </button>
-    {panel && createPortal(<TeamDialog key={props.slug} {...props} panel={panel} close={() => setPanel(undefined)}/>, document.body)}
-  </>
+      <div className="team-confirm">
+        <button className="text-button" disabled={busy} onClick={close}>Anulează</button>
+        <button className="primary" disabled={busy} onClick={() => run(
+          () => removeStaff(removing.id), () => { setRemoving(undefined); refresh() },
+        )}>Retrage accesul</button>
+      </div>
+    </Dialog>}
+  </div>
 }

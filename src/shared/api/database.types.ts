@@ -120,15 +120,119 @@ export type Database = {
           },
         ]
       }
+      venue_pulses: {
+        Row: {
+          menu_id: string
+          revision: string
+        }
+        ComputedFields: never
+        Insert: {
+          menu_id: string
+          revision?: string
+        }
+        Update: {
+          menu_id?: string
+          revision?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'venue_pulses_menu_id_fkey'
+            columns: ['menu_id']
+            isOneToOne: true
+            referencedRelation: 'menus'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_cart_item: {
+        Args: {
+          guest_key: string
+          modifier_ids: string[]
+          note: string
+          product_id: string
+          quantity: number
+        }
+        Returns: string
+      }
+      add_ingredient: {
+        Args: {
+          initial_unit_bani?: number
+          item_name: string
+          min_qty: number
+          opening_qty: number
+          unit_code: string
+          venue_slug: string
+        }
+        Returns: undefined
+      }
       add_service_point: { Args: { point_label: string; venue_slug: string }; Returns: string }
+      advance_item: { Args: { item_id: string; next_status: string }; Returns: undefined }
       advance_service: { Args: { next_status: string; request_id: string }; Returns: undefined }
+      assign_visit: { Args: { member_id?: string; visit_id: string }; Returns: undefined }
+      clear_visit_cart: { Args: { visit_id: string }; Returns: undefined }
+      close_visit: { Args: { visit_id: string }; Returns: undefined }
+      configure_point: {
+        Args: {
+          point_id?: string
+          point_kind: string
+          point_label: string
+          seat_count: number
+          sort_index: number
+          venue_slug: string
+          zone_name: string
+        }
+        Returns: string
+      }
+      count_stock: {
+        Args: {
+          counted_qty: number
+          expected_stock: number
+          ingredient_id: string
+          min_qty: number
+          reason: string
+          venue_slug: string
+        }
+        Returns: undefined
+      }
       create_menu: { Args: { venue_name: string }; Returns: string }
+      create_purchase: {
+        Args: { lines: Json; supplier_name: string; venue_slug: string }
+        Returns: undefined
+      }
       create_staff_invite: { Args: { venue_slug: string }; Returns: string }
+      customer_history: {
+        Args: { customer_ref: string; page_index: number; venue_slug: string }
+        Returns: {
+          items: string
+          order_id: string
+          ordered_at: string
+          point_label: string
+          settled: boolean
+          total_bani: number
+          total_rows: number
+        }[]
+      }
+      customers: {
+        Args: { page_index: number; search_term: string; venue_slug: string }
+        Returns: {
+          available_points: number
+          last_point: string
+          last_seen: string
+          nickname: string
+          paid_bani: number
+          preferences: string
+          redeemed: number
+          ref: string
+          revision: number
+          total_rows: number
+          visits: number
+        }[]
+      }
       delete_category: {
         Args: { category_id: string; expected_revision: string }
         Returns: undefined
@@ -137,7 +241,18 @@ export type Database = {
         Args: { expected_revision: string; product_id: string }
         Returns: undefined
       }
+      guest_order_state: { Args: { guest_key: string }; Returns: Json }
+      import_delivery: {
+        Args: { delivery: Json; point_id: string; venue_slug: string }
+        Returns: string
+      }
+      integration_day: { Args: { business_day: string; venue_slug: string }; Returns: Json }
       join_staff: { Args: { invite_code: string; staff_name: string }; Returns: string }
+      join_visit: {
+        Args: { access_pin: string; guest_key: string; point_id: string }
+        Returns: string
+      }
+      kitchen_orders: { Args: { venue_slug: string }; Returns: Json }
       move_category: {
         Args: { category_id: string; direction: number; expected_revision: string }
         Returns: undefined
@@ -147,13 +262,44 @@ export type Database = {
         Returns: undefined
       }
       my_menu_slug: { Args: Record<PropertyKey, never>; Returns: string }
+      open_visit: { Args: { guests_count: number; point_id: string }; Returns: string }
+      order_options: { Args: { venue_slug: string }; Returns: Json }
+      place_order: {
+        Args: { expected_cart: Json; guest_key: string; request_id: string; shared: boolean }
+        Returns: undefined
+      }
+      record_payment: {
+        Args: {
+          amount_bani: number
+          method: string
+          request_id: string
+          tip_bani: number
+          visit_id: string
+        }
+        Returns: undefined
+      }
       remove_service_point: { Args: { point_id: string }; Returns: undefined }
       remove_staff: { Args: { member_id: string }; Returns: undefined }
       rename_menu: { Args: { expected_revision: string; venue_name: string }; Returns: undefined }
       request_service: { Args: { point_id: string; venue_slug: string }; Returns: string }
+      resolve_purchase: {
+        Args: { purchase_id: string; receive: boolean; venue_slug: string }
+        Returns: undefined
+      }
       save_category: {
         Args: { category_id?: string; category_name: string; expected_revision: string }
         Returns: string
+      }
+      save_customer: {
+        Args: {
+          customer_ref: string
+          display_name: string
+          expected_revision: number
+          notes: string
+          spend_points: number
+          venue_slug: string
+        }
+        Returns: undefined
       }
       save_product: {
         Args: {
@@ -174,6 +320,22 @@ export type Database = {
       service_point: { Args: { point_id: string; venue_slug: string }; Returns: Json }
       service_status: { Args: { point_id: string; request_id: string }; Returns: string }
       service_venues: { Args: Record<PropertyKey, never>; Returns: Json }
+      set_cart_quantity: {
+        Args: { guest_key: string; item_id: string; quantity: number }
+        Returns: undefined
+      }
+      set_recipe: {
+        Args: { lines: Json; product_id: string; venue_slug: string }
+        Returns: undefined
+      }
+      set_routing: {
+        Args: { modifiers: Json; product_id: string; station_name: string }
+        Returns: undefined
+      }
+      set_shift: { Args: { member_id: string; working: boolean }; Returns: undefined }
+      stock_overview: { Args: { venue_slug: string }; Returns: Json }
+      venue_insights: { Args: { span_days: number; venue_slug: string }; Returns: Json }
+      visit_bill: { Args: { visit_id: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

@@ -14,6 +14,7 @@ import './manager.css'
 const CatalogDialog = lazy(() => import('../features/catalog').then(module => ({ default: module.CatalogDialog })))
 const QRDialog = lazy(() => import('../features/qr/QRDialog').then(module => ({ default: module.QRDialog })))
 const GuestService = lazy(() => import('../features/guest').then(module => ({ default: module.GuestService })))
+const GuestOrder = lazy(() => import('../features/ordering').then(module => ({ default: module.GuestOrder })))
 
 type Props = { slug: string, onLogout?: () => void, pointId?: string }
 
@@ -55,6 +56,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
     <MenuHeader menu={menu} onQR={() => setTarget({kind: 'qr'})} onLogout={onLogout} />
     <main className="wrap menu">
       {pointId && <Suspense fallback={null}><GuestService slug={slug} pointId={pointId} /></Suspense>}
+      {pointId && <Suspense fallback={null}><GuestOrder slug={slug} pointId={pointId} menu={menu} /></Suspense>}
       <div className={onLogout ? 'title-row managing' : 'title-row'}>
         <h1>{onLogout ? 'Editează meniul' : 'Meniu'}</h1>
         <MenuSearch value={query} change={search} />
@@ -85,7 +87,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
     </main>
     <footer className="wrap">
       <span>{slug === 'miez' ? 'Miez este o cafenea fictivă. Meniu demonstrativ.' : menu.name}</span>
-      <span>{PRODUCT_NAME}</span>
+      <span>Meniu prin {PRODUCT_NAME}</span>
     </footer>
     <Suspense fallback={<div className="notice" role="status">Se încarcă…</div>}>
       {target?.kind === 'qr' ? <QRDialog name={menu.name} slug={slug} pointId={pointId} close={close} /> :

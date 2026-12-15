@@ -1,0 +1,55 @@
+.dv {
+  --paper: var(--dv-surface);
+  --line: var(--dv-divider);
+  --serif: var(--dv-font);
+  --sans: var(--dv-font);
+  --type-title: 2rem;
+  --type-heading: 1.25rem;
+  --type-dialog: 1.5rem;
+  --type-control: 1rem;
+  --button-height: var(--dv-target);
+  --icon-button-size: var(--dv-target);
+  --surface-hover: color-mix(in srgb, var(--dv-blue) 6%, white);
+  --scrim: rgb(23 27 54 / 46%);
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--dv-blue);
+}
+.dv h1 { font: var(--dv-title); letter-spacing: -.035em }
+:where(.dv) h2 { font-weight: 700; letter-spacing: -.02em; line-height: 1.25 }
+:where(.dv) h3 { margin: 0; font-size: 1.125rem }
+.dv .primary { width: auto; min-height: var(--dv-target); padding-block: .625rem }
+.dv .icon { border-radius: var(--dv-radius) }
+.dv .text-button, .dv .back { min-height: var(--dv-target) }
+.dv .dialog-content .close { top: .75rem; right: .75rem }
+.dv dialog { font-variant-numeric: tabular-nums }
+.dv dialog .primary { width: 100% }
+.dv .dialog-content { padding: clamp(1.25rem, 4vw, 2rem) }
+.dv .dialog-content h2 { padding-right: 2.5rem }
+.dv .dv-secondary {
+  min-height: var(--dv-target);
+  color: var(--action);
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  border-radius: var(--dv-radius);
+  padding: .625rem 1rem;
+}
+.dv-secondary:not(:disabled):hover { background: var(--surface-hover); border-color: var(--action) }
+.dv-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0 }
+.dv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0 }
+.dv-surface {
+  min-width: 0;
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-divider);
+  border-radius: var(--dv-radius);
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.dv-scroll { max-width: 100%; overflow: auto }
+.dv-table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums }
+.dv-table th { font: var(--dv-caption); color: var(--subtle) }
+.dv-table :is(td, th) { padding: .75rem; border-bottom: 1px solid var(--dv-divider) }
+.dv-table tr:last-child td { border-bottom: 0 }
+.dv-table td { vertical-align: middle }
+.dv .error { color: var(--dv-danger) }
+.dv :where(a, button, select, input, textarea):focus-visible { outline: var(--dv-focus); outline-offset: 3px }
+.dv :where(select, input, textarea) { max-width: 100% }
+.dv :where(input[type=checkbox], input[type=radio]) { width: 1.25rem; height: 1.25rem }
