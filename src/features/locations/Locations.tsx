@@ -1,17 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowUpRight, BookOpen, Check, Copy, LogOut, MapPin, Pencil, Plus, Settings2, Users } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Building2, Check, Copy, LogOut, MapPin, Pencil, Plus, Settings2, Users } from 'lucide-react'
 import { Brand } from '../../shared/ui/Brand'
 import { Problem, Waiting } from '../../shared/ui/Feedback'
 import { IconButton } from '../../shared/ui/IconButton'
 import { PRODUCT_NAME } from '../../shared/product'
-import { listVenues, type Venue } from '../service/api'
-import { destinations, type Edit } from './api'
+import type { Venue } from '../../shared/workspace'
+import { listVenues } from '../service'
+import { destinations, listCompanies, type Company, type Edit } from './api'
+import { Companies } from './Companies'
 import { LocationEditor } from './LocationEditor'
 import './locations.css'
 
 type Props = { slug?: string, children: (slug: string) => ReactNode, logout: () => void }
 
-function LocationRow({ venue, edit }: { venue: Venue, edit: () => void }) {
+function LocationRow({ venue, company, edit }: { venue: Venue, company?: Company, edit: () => void }) {
   const path = '/servire/' + venue.slug
   const [copied, setCopied] = useState<'done' | 'manual'>()
   const url = location.origin + path
@@ -32,6 +34,7 @@ function LocationRow({ venue, edit }: { venue: Venue, edit: () => void }) {
       <div>
         <h2>{venue.name}</h2>
         {venue.address && <p><MapPin size={16} aria-hidden />{venue.address}</p>}
+        {company && <p><Building2 size={16} aria-hidden />{company.name} · CIF {company.cif}</p>}
       </div>
       <IconButton label={'Configurează ' + venue.name} onClick={edit}><Settings2 /></IconButton>
     </div>
@@ -57,6 +60,8 @@ export default function Locations({ slug, children, logout }: Props) {
   const [edit, open] = useState<Edit>()
   const [version, refresh] = useState(0)
   const [error, setError] = useState('')
+  const [companies, setCompanies] = useState<Company[]>()
+  const [companyError, setCompanyError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
@@ -69,6 +74,26 @@ export default function Locations({ slug, children, logout }: Props) {
     })
     return () => controller.abort()
   }, [slug, version])
+
+  useEffect(() => {
+    if (slug) return
+    const controller = new AbortController()
+    const { signal } = controller
+    listCompanies(signal).then(result => {
+      if (!signal.aborted) setCompanies(result)
+    }).catch(() => {
+      if (signal.aborted) return
+      setCompanies(undefined)
+      setCompanyError(true)
+    })
+    return () => controller.abort()
+  }, [slug, version])
+
+  function reload() {
+    open(undefined)
+    setCompanyError(false)
+    refresh(value => value + 1)
+  }
   if (error) return <Problem message={error} />
   if (!venues) return <Waiting />
   const first = venues[0]
@@ -77,6 +102,7 @@ export default function Locations({ slug, children, logout }: Props) {
       <a className="primary" href="/admin">Locațiile mele</a></main>
   }
   if (slug) return children(slug)
+  const assigned = new Map(companies?.flatMap(company => company.locations.map(id => [id, company] as const)))
 
   return <div className="dv locations">
     <header><div className="location-wrap">
@@ -96,10 +122,15 @@ export default function Locations({ slug, children, logout }: Props) {
         <button className="primary" onClick={() => open({ type: 'location' })}><Plus />Adaugă locație</button>
       </div>
       <ul className="location-list">{venues.map(v =>
-        <LocationRow key={v.slug} venue={v} edit={() => open({ type: 'location', venue: v })} />)}
+        <LocationRow key={v.slug} venue={v} company={assigned.get(v.slug)}
+          edit={() => open({ type: 'location', venue: v })} />)}
       </ul>
+      {companies ? <Companies companies={companies} venues={venues} assigned={assigned} reload={reload} />
+        : companyError ? <div className="companies dv-tools">
+          <p role="alert" className="error">Nu am putut încărca firmele.</p>
+          <button className="text-button" onClick={reload}>Reîncearcă</button>
+        </div> : <p className="companies" role="status">Se încarcă firmele…</p>}
     </main>
-    {edit && <LocationEditor edit={edit} close={() => open(undefined)}
-      saved={() => { open(undefined); refresh(value => value + 1) }} />}
+    {edit && <LocationEditor edit={edit} close={() => open(undefined)} saved={reload} />}
   </div>
 }

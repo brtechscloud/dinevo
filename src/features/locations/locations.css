@@ -39,6 +39,35 @@
 .location-launch .primary { justify-content: center }
 .location-launch .icon { border: 1px solid var(--dv-border); color: var(--dv-action) }
 .location-launch :is(p, input) { grid-column: 1 / -1 }
+.locations .companies { margin-top: var(--space-8) }
+.company-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) clamp(1rem, 3vw, 2rem);
+}
+.company-row + .company-row { border-top: 1px solid var(--dv-divider) }
+.company-row p { margin-top: var(--space-1) }
+.company-row p, .locations .companies small, .locations .companies > p {
+  display: block;
+  color: var(--dv-muted);
+  font: var(--dv-caption);
+}
+.company-venues { border: 0; min-width: 0; padding: 0; margin: 0 }
+.company-venues legend { padding: 0; font-weight: var(--weight-control) }
+.company-venues p { margin: var(--space-1) 0 var(--space-2) }
+.company-venues label {
+  display: flex;
+  align-items: center;
+  min-height: var(--dv-target);
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--dv-divider);
+  cursor: pointer;
+}
+.company-venues label:has(input:disabled) { color: var(--dv-muted); cursor: default }
+.company-venues input { flex: none; margin: 0 }
 @media (max-width: 840px) {
   .location-row { grid-template-columns: minmax(0, 1fr); gap: .75rem }
   .location-info { justify-content: space-between }
