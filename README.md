@@ -2,7 +2,7 @@
 
 Meniu digital și solicitări de servire pentru restaurante, baruri și room service. Clientul scanează codul și deschide meniul în browser, cu sau fără cont. Proprietarul poate schimba oferta și numele localului păstrând aceeași adresă și același cod QR.
 
-Dezvoltăm toate funcționalitățile în acest depozit privat. [Versiunea publică inițială](https://github.com/brtechscloud/qr-menu/tree/16ebae7f8267516426f8e0ea8e63ea2d5dbf02eb) păstrează [licența MIT](LICENSE.community). Distribuția funcțiilor între ediții se decide ulterior.
+Administratorul gestionează oferta, punctele de servire și echipa. Ospătarul vede solicitările localului, le preia și le închide. Clientul urmărește starea cererii direct din meniu.
 
 Interfața folosește React, TypeScript și Vite. Supabase asigură autentificarea, API-ul PostgREST și baza de date PostgreSQL.
 
@@ -107,3 +107,7 @@ npx supabase db push --remote
 Consultă [arhitectura](ARCHITECTURE.md), [ghidul vizual](DESIGN.md) și [instrucțiunile de lucru](AGENTS.md). În [datoria tehnică](technical-debt/README.md) găsești câte o fișă pentru fiecare sarcină amânată.
 
 După o schimbare a schemei, pornește `npm run local` pentru aplicarea migrărilor și rulează `npm run db:types` într-un al doilea terminal. Include [contractul TypeScript](src/shared/api/database.types.ts) în aceeași schimbare cu migrarea. Verifică-l fără rescriere cu `npm run db:types:check`. Ambele comenzi citesc schema `public` din instanța locală. Buildul folosește contractul din depozit și nu necesită Docker.
+
+## Proveniența codului
+
+[Codul publicat inițial](https://github.com/brtechscloud/qr-menu/tree/16ebae7f8267516426f8e0ea8e63ea2d5dbf02eb) păstrează [licența MIT](LICENSE.upstream).
