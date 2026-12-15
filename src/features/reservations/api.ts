@@ -8,7 +8,8 @@ function isReservation(data: unknown): data is Reservation {
   return !!row && typeof row.id === 'string' && Number.isSafeInteger(row.revision)
     && typeof row.status === 'string' && Object.hasOwn(labels, row.status)
     && (row.kind === 'table' || row.kind === 'room' || row.kind === 'bar')
-    && [row.point_id, row.point_label, row.space_id, row.space_name].every(s => s === null || typeof s === 'string')
+    && [row.point_id, row.point_label, row.space_id, row.space_name, row.preferred_id, row.preferred_label,
+      row.proposed_id, row.proposed_label, row.declined_label].every(s => s === null || typeof s === 'string')
     && [row.customer_name, row.contact, row.notes].every(s => typeof s === 'string')
     && Number.isInteger(row.guests_count)
     && [row.starts_at, row.ends_at].every(s => typeof s === 'string' && Number.isFinite(Date.parse(s)))
@@ -71,5 +72,12 @@ export async function act(row: Reservation, action: Action) {
     reservation_id: row.id, expected_revision: row.revision, action_name: action,
   })
   if (error?.code === '22023') throw new Error('Verifică ora rezervării și starea vizitei.')
+  if (error) throw problem(error.code)
+}
+
+export async function propose(row: Reservation, pointId: string) {
+  const { error } = await db.rpc('propose_reservation', {
+    reservation_id: row.id, point_id: pointId, expected_revision: row.revision,
+  })
   if (error) throw problem(error.code)
 }

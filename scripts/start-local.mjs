@@ -51,6 +51,7 @@ try {
       'service_point', 'request_service', 'service_status', 'join_visit', 'order_options',
       'guest_order_state', 'add_cart_item', 'set_cart_quantity', 'place_order',
       'reservation_options', 'request_reservation', 'reservation_status',
+      'reservation_plan', 'answer_reservation',
       'menu_availability',
       'media_thumbnails', 'point_gallery', 'media_image',
     ].join('|') + ')$'

@@ -1,0 +1,95 @@
+.booking-stage:not([hidden]), .booking-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.booking-stage .text-button { justify-self: start }
+.booking-picker p, .booking-stage .booking-status { font-size: var(--type-small) }
+.location-tools, .location-tools > div, .location-legend span, .location-symbols, .location-symbols span {
+  display: flex;
+  align-items: center;
+}
+.location-tools {
+  justify-content: space-between;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.location-switch {
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+}
+.location-switch button {
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  min-height: var(--button-height);
+}
+.location-switch button[aria-pressed=true] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.location-map {
+  overflow: auto;
+  background: var(--surface-hover);
+  border-radius: var(--radius-small);
+  outline: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.location-map svg { display: block }
+.location-marker {
+  color: var(--action);
+  fill: var(--surface-field);
+  cursor: pointer;
+}
+.location-marker rect { stroke: currentColor; stroke-width: 1.8 }
+.location-marker text {
+  dominant-baseline: central;
+  text-anchor: middle;
+  fill: currentColor;
+  font-weight: var(--weight-control);
+  pointer-events: none;
+}
+.location-marker[aria-disabled=true] {
+  color: var(--subtle);
+  fill: var(--line);
+  cursor: default;
+}
+.location-marker[aria-disabled=true] rect { stroke-dasharray: 4 2 }
+.location-marker[aria-pressed=true] rect { fill: currentColor; stroke-width: 3 }
+.location-marker[aria-pressed=true] text { fill: var(--on-action) }
+.location-marker:focus-visible rect { stroke: var(--rust); stroke-width: 3 }
+.location-legend, .location-symbols {
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--type-caption);
+}
+.location-legend span, .location-symbols span { gap: var(--space-1) }
+.location-legend span::before {
+  content: '';
+  width: .75rem;
+  height: .75rem;
+  border: 1.5px solid var(--action);
+  background: var(--surface-field);
+  border-radius: var(--space-1);
+}
+.location-legend span:nth-child(2)::before { background: var(--action) }
+.location-legend span:last-child::before { border: 1.5px dashed var(--subtle); background: var(--line) }
+.location-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  max-height: 36vh;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+.location-list button {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: var(--button-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  text-align: left;
+}
+.location-list button[aria-pressed=true] { border-color: var(--action); background: var(--surface-hover) }
+.location-list button:disabled { opacity: 1; background: var(--line); color: var(--subtle) }
+.location-list span { font-size: var(--type-small); font-weight: 450 }

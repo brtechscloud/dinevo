@@ -29,9 +29,14 @@ function Actions({ row, place, edit }: ActionsProps) {
   return <div className="dv-tools res-actions">
     {active && (place?.visit ? <span className="res-meta">Loc ocupat acum</span> :
       <button className="primary" onClick={() => edit({ mode: 'arrive', row })}>Sosire</button>)}
-    <button className={pending ? 'primary' : 'dv-secondary'} onClick={() => edit({ mode: 'edit', row })}>
+    {pending && row.preferred_id ? <button className="primary" onClick={() => edit({ mode: 'respond', row })}>
+      Verifică locul
+    </button> : <button className={pending ? 'primary' : 'dv-secondary'} onClick={() => edit({ mode: 'edit', row })}>
       {pending ? 'Alege locul' : 'Modifică'}
-    </button>
+    </button>}
+    {pending && !row.preferred_id && <button className="dv-secondary" onClick={() => edit({ mode: 'respond', row })}>
+      Propune un loc
+    </button>}
     {!pending && started &&
       <button className="text-button" onClick={() => edit({ mode: 'no_show', row })}>Neprezentare</button>}
     <button className="text-button" onClick={() => edit({ mode: 'cancel', row })}>
@@ -62,7 +67,12 @@ export function Agenda({ rows, places, queue, working, edit }: ListProps) {
         <div>
           <strong>{interval(row)}</strong>
           <p className="res-meta">{location}</p>
-          <span className="res-status" data-status={row.status}>{labels[row.status]}</span>
+          <span className="res-status" data-status={row.status}>
+            {row.proposed_label ? 'Așteptăm răspunsul clientului' : labels[row.status]}
+          </span>
+          {row.preferred_label && <p className="res-preference">Preferință · <strong>{row.preferred_label}</strong></p>}
+          {row.proposed_label && <p className="res-meta">Loc propus · {row.proposed_label}</p>}
+          {row.declined_label && <p className="res-meta">Clientul a refuzat locul „{row.declined_label}”.</p>}
         </div>
         <div>
           <h3>{row.customer_name}</h3>

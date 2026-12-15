@@ -32,6 +32,9 @@
 .res-actions { justify-content: flex-end }
 .res-meta, .res-hint, .res-dates small { font: var(--dv-caption); color: var(--dv-muted) }
 .res-notes { margin-top: .5rem; font-size: .9375rem; white-space: pre-wrap }
+.res-preference { margin-top: .625rem; color: var(--dv-action); font: var(--dv-caption) }
+.res-summary { padding-inline-start: .875rem; border-inline-start: .25rem solid var(--dv-action); overflow-wrap: anywhere }
+.res-summary p { margin: .25rem 0 0 }
 .res-message { color: var(--dv-success); font: var(--dv-control) }
 .res-dates, .res-pair { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr)) }
 .res-pair { grid-template-columns: repeat(2, minmax(0, 1fr)) }

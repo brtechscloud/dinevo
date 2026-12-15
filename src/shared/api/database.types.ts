@@ -185,6 +185,10 @@ export type Database = {
       add_service_point: { Args: { point_label: string; venue_slug: string }; Returns: string }
       advance_item: { Args: { item_id: string; next_status: string }; Returns: undefined }
       advance_service: { Args: { next_status: string; request_id: string }; Returns: undefined }
+      answer_reservation: {
+        Args: { accept: boolean; expected_revision: number; guest_key: string }
+        Returns: undefined
+      }
       assign_visit: { Args: { member_id?: string; visit_id: string }; Returns: undefined }
       clear_visit_cart: { Args: { visit_id: string }; Returns: undefined }
       close_visit: { Args: { visit_id: string }; Returns: undefined }
@@ -312,6 +316,10 @@ export type Database = {
       }
       point_gallery: { Args: { point_ref: string; venue_slug: string }; Returns: Json }
       preview_staff_invite: { Args: { invite_code: string }; Returns: Json }
+      propose_reservation: {
+        Args: { expected_revision: number; point_id: string; reservation_id: string }
+        Returns: undefined
+      }
       receive_invoice: {
         Args: {
           invoice_number: string
@@ -349,6 +357,7 @@ export type Database = {
           guests_count: number
           notes: string
           point_kind: string
+          preferred_point_id?: string
           space_id?: string
           starts_at: string
           venue_slug: string
@@ -365,6 +374,17 @@ export type Database = {
         Returns: Json
       }
       reservation_options: { Args: { venue_slug: string }; Returns: Json }
+      reservation_plan: {
+        Args: {
+          ends_at: string
+          guests_count: number
+          point_kind: string
+          space_id?: string
+          starts_at: string
+          venue_slug: string
+        }
+        Returns: Json
+      }
       reservation_status: { Args: { guest_key: string }; Returns: Json }
       reservations: { Args: { business_day: string; venue_slug: string }; Returns: Json }
       resolve_purchase: {

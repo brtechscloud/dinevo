@@ -12,6 +12,11 @@ export type Reservation = {
   status: keyof typeof labels
   point_id: string | null
   point_label: string | null
+  preferred_id: string | null
+  preferred_label: string | null
+  proposed_id: string | null
+  proposed_label: string | null
+  declined_label: string | null
   space_id: string | null
   space_name: string | null
   kind: Point['kind']
@@ -23,7 +28,7 @@ export type Reservation = {
   notes: string
 }
 export type Action = 'arrive' | 'cancel' | 'no_show'
-export type Panel = { mode: 'edit', row?: Reservation } | { mode: Action, row: Reservation }
+export type Panel = { mode: 'edit', row?: Reservation } | { mode: 'respond' | Action, row: Reservation }
 export type Place = Point & { spaceId: string | null, area: string }
 
 export function placesFor(points: Point[], plan: Plan): Place[] {

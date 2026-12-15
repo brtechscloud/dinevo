@@ -4,6 +4,7 @@ import type { WorkspaceProps } from '../../shared/workspace'
 import type { Snapshot } from '../floor/layout/types'
 import { Agenda, DayPicker } from './Agenda'
 import { Decision, ReservationEditor } from './Editor'
+import { RequestReview } from './RequestReview'
 import { schedule } from './api'
 import { isOnDay, labels, placesFor, today, type Panel } from './model'
 import './reservations.css'
@@ -49,7 +50,9 @@ function Calendar({ slug, board, refresh, revision }: WorkspaceProps) {
   const selected = places.find(point => point.id === pointId)
   const requests = data?.rows.filter(row => row.status === 'pending') ?? []
   const rows = data?.rows.filter(row => isOnDay(row, day)
-    && (!selected || selected.id === row.point_id) && (!status || row.status === status)) ?? []
+    && (!selected || selected.id === row.point_id
+      || (row.status === 'pending' && (row.preferred_id === selected.id || row.proposed_id === selected.id)))
+    && (!status || row.status === status)) ?? []
   function saved(text: string, bookingDay?: string) {
     notify(text)
     edit(undefined)
@@ -100,6 +103,7 @@ function Calendar({ slug, board, refresh, revision }: WorkspaceProps) {
     {working && panel && (panel.mode === 'edit' ?
       <ReservationEditor {...dialog} {...{ slug, places, revision }} day={queue ? today() : day}
         selected={queue ? undefined : selected} row={panel.row} /> :
+      panel.mode === 'respond' ? <RequestReview {...dialog} {...{ slug, places, revision }} row={panel.row} /> :
       <Decision {...dialog} row={panel.row} mode={panel.mode} />)}
   </div>
 }

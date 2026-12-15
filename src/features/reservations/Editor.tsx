@@ -16,7 +16,7 @@ type Props = DialogProps & {
   saved: (message: string, day?: string) => void
 }
 
-function useConflicts(slug: string, start: string, end: string, skip: string | undefined, revision: number):
+export function useConflicts(slug: string, start: string, end: string, skip: string | undefined, revision: number):
   { busy?: Set<string>, error?: string } {
   const [check, setCheck] = useState<{ start: string, end: string, busy?: Set<string>, error?: string }>()
   const invalid = !start || !end || end <= start ? 'Alege un interval cu sfârșitul după început.' :
