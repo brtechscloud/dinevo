@@ -1,41 +1,21 @@
-import { execFileSync } from 'node:child_process'
 import { isIPv4 } from 'node:net'
 import { build, createServer, preview } from 'vite'
+import { startSupabase, supabase } from './loopback/start.mjs'
 
-const cwd = new URL('../', import.meta.url)
-const network = 'qr-menu-loopback'
-const exclude = 'storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'
-
-// Keep CLI output private. Both start and status may print database credentials.
-function run(bin, ...args) {
-  return execFileSync(bin, args, { cwd, encoding: 'utf8', stdio: 'pipe', windowsHide: true })
-}
-
-function supabase(...args) {
-  return run(process.execPath, 'node_modules/supabase/dist/supabase.js', ...args)
-}
-
-let hint = 'Verifică dacă Docker este pornit și accesibil.'
+let hint = 'Verifică dacă Docker rulează local și dacă sunt disponibile porturile 45321 și 45322. Sunt permise doar legături pe 127.0.0.1.'
 try {
-  const networks = run('docker', 'network', 'ls', '--format', '{{.Name}}').split(/\r?\n/)
-  if (!networks.includes(network)) {
-    run('docker', 'network', 'create', '--driver', 'bridge', '--opt',
-      'com.docker.network.bridge.host_binding_ipv4=127.0.0.1', network)
-  }
-
   console.log('Pornesc Supabase local. Prima pornire poate dura câteva minute.')
-  hint = 'Verifică porturile 45321 și 45322 și conexiunea Docker la registrul de imagini.'
-  supabase('start', '--network-id', network, '-x', exclude)
+  startSupabase()
 
   hint = 'Verifică serviciile Supabase locale și configurația din supabase/config.jsonc.'
-  const { API_URL, PUBLISHABLE_KEY } = JSON.parse(supabase('status', '-o', 'json'))
+  const { API_URL, PUBLISHABLE_KEY } = JSON.parse(supabase(['status', '-o', 'json']))
   if (API_URL !== 'http://127.0.0.1:45321' || !PUBLISHABLE_KEY?.startsWith('sb_publishable_')) {
     throw new Error('Configurație locală neașteptată.')
   }
 
   // Supabase CLI 3 applies only pending local migrations by default.
   hint = 'Migrarea locală a eșuat. Verifică rezultatul comenzii npx supabase migration up.'
-  supabase('migration', 'up')
+  supabase(['migration', 'up'])
 
   process.env.VITE_SUPABASE_URL = API_URL
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = PUBLISHABLE_KEY
