@@ -56,8 +56,8 @@ Din **Administrare**, poți redenumi organizația, adăuga locații și configur
 | --- | --- |
 | Anonim | Citește meniul, caută inclusiv fără diacritice și filtrează după categorie. Poate solicita o rezervare, cere servire prin QR și comanda cu PIN. |
 | Client autentificat | Poate asocia contului vizita, comenzile proprii și punctele de fidelitate. |
-| Angajat · ospătar | Gestionează solicitări. În tură operează rezervări, vizite, repartizări, produse la stații și încasări. |
-| Administrator · proprietar | Are acces la operațiunile echipei, catalog, personal, configurarea planului și stațiilor, gestiune, clienți, rapoarte și integrări. |
+| Angajat | Rolul și permisiunile din locația selectată stabilesc ecranele și acțiunile disponibile. Începe tura din **Echipă** când activitatea o cere. |
+| Proprietar | Administrează organizația și accesul la fiecare locație. Poate configura rolurile echipei și poate opera gestiunea, rapoartele și integrările. |
 
 Același cont poate administra un local și lucra în echipa altuia. Revocarea accesului unui ospătar mută solicitările sale active înapoi în coadă.
 
@@ -98,7 +98,7 @@ Sunt acceptate JPEG, PNG, WebP, HEIC, HEIF și AVIF, în limita formatelor pe ca
 2. Din **Gestiune → Facturi**, încarcă factura o singură dată. Pentru XML și ZIP, CIF-ul cumpărătorului trebuie să corespundă firmei. Un CSV se înregistrează pe firma locației. O factură deja repartizată nu se mai importă la a doua locație.
 3. Implicit, toate articolele merg la locația curentă. Poți muta toate liniile, schimba destinația unui articol sau folosi **Împarte**. Din cei 2 l de lapte alocă 1,2 l primei locații, apoi apasă **Pune restul** pentru cealaltă. Confirmă repartizarea. Operația creează livrări, fără intrări în stoc.
 4. La prima locație confirmă 1 l de lapte și 0,5 kg de cafea. Rămân de primit 0,2 l. Deschide gestiunea celeilalte locații și confirmă 0,8 l. Asociază fiecare articol cu un ingredient local în aceeași unitate. Lasă cantitatea goală dacă tot articolul sosește mai târziu.
-5. Revino la prima locație pentru diferență. Detaliile fiecărei livrări arată alocarea și recepțiile succesive. Administratorul operează numai în gestiunea locației deschise. Ospătarul nu are acces la facturi. Repartizarea salvată nu se poate muta ulterior între locații.
+5. Revino la prima locație pentru diferență. Detaliile fiecărei livrări arată alocarea și recepțiile succesive. Operațiile cer permisiunea corespunzătoare în locația deschisă. Pentru cantitățile încă nelivrate, folosește **Transferă restul**.
 
 ### Conectarea la SPV
 
@@ -110,6 +110,46 @@ Importul din fișier funcționează fără acces ANAF. Conectorul pentru facturi
 4. Alege 1, 7, 30 sau 60 de zile și apasă **Citește mesajele SPV**. Restrânge intervalul dacă depășești 500 de mesaje. În mediul de test poți doar previzualiza. Modul `ANAF_ENVIRONMENT=prod` permite repartizarea după descărcare. Este necesar accesul procesului la containerul PostgreSQL local pentru semnarea identificatorului descărcării.
 
 Conectorul nu emite facturi, nu verifică semnătura fiscală și nu arhivează documente. **Deconectează** elimină conexiunea locală a firmei din sesiunea curentă.
+
+## Gestiune pentru mai multe locații
+
+Folosește două locații ale aceleiași firme și date fictive. Alege locația din spațiul echipei înainte de fiecare operație. [Inventarul scenariilor](gestiune-multilocatie.md) descrie rezultatele urmărite.
+
+### 1. Recepție și diferențe
+
+1. În **Gestiune → Facturi**, repartizează o factură cu 1,2 l de lapte la prima locație și restul la a doua. Deschide locația destinatară și apasă **Recepționează**.
+2. Verifică ingredientul local, data și cantitatea primită acum. Introdu 1 l, completează opțional lotul și expirarea, apoi confirmă. Lasă necompletate articolele care sosesc ulterior. Numai cantitatea confirmată intră în stoc.
+3. În detaliile livrării, deschide **Vezi nota** și alege **Tipărește nota** pentru NIR-ul recepției. Pentru cei 0,2 l lipsă, alege **Diferență**, selectează tipul și justifică diferența. **Închide restul** închide întreaga cantitate rămasă, cu motiv.
+4. Dacă restul trebuie livrat în altă locație a firmei, folosește **Transferă restul**, alege destinația și cantitatea. Cantitățile deja primite rămân la locația inițială.
+5. Pentru marfa returnată, alege **Retur** lângă NIR și introdu cantitatea și motivul. Returul este limitat de cantitatea primită, nereturnată și disponibilă în stoc. Pentru documentul de corecție, proprietarul cu acces financiar alege **Storno**, introduce referința, liniile și valoarea netă. Pentru precompletare se poate încărca un XML UBL 381 în RON sau o arhivă ZIP. [Exemplul storno](examples/credit-note.xml) aferent [facturii fictive](examples/spv-invoice.xml) corectează 200 ml de lapte cu 1,70 lei fără TVA. Verifică furnizorul, factura, liniile și suma înainte de confirmare. Storno înregistrează corecția financiară, iar returul scade stocul separat. Nu se preiau automat note de credit din SPV.
+
+### 2. Transferuri între gestiuni
+
+1. În **Transferuri**, verifică **Stoc pe gestiuni**. Cu acces la stoc și o firmă asociată locației, poți crea un depozit central. Transferurile între bucătărie și bar funcționează și fără el.
+2. În **Transfer nou**, alege sursa, destinația și ingredientul. De exemplu, expediază 0,5 kg de cafea din depozit la bar. Ingredientul trebuie să existe la destinație cu același nume și aceeași unitate. Apasă **Expediază transferul**.
+3. Expedierea scade stocul sursei. În locația destinatară, alege **Confirmă primirea** pentru intrarea în stoc. **Refuză** cere motiv și returnează cantitatea sursei. Un transfer primit poate fi stornat cu motiv dacă ai acces la ambele locații și există stoc suficient la destinație.
+4. În **Istoric transferuri**, identifică referința comună și deschide **Jurnal** pentru stare, dată și responsabil. Lista include toate transferurile în tranzit și ultimele 200 încheiate. Dacă lipsește confirmarea expedierii, reîncearcă aceeași cerere din formular. Transferurile între locații sunt limitate la aceeași firmă.
+
+### 3. Roluri și permisiuni
+
+1. În **Echipă**, deschide editarea accesului unui membru. Alege rolul locației și, dacă este necesar, **Personalizează permisiunile**. Salvează și repetă în a doua locație cu același cont.
+2. Proprietarul poate modifica și **Roluri și permisiuni**. Schimbarea rolului afectează membrii care moștenesc permisiunile lui. Rolurile sunt administrator, manager, gestionar, bucătar, barman, ospătar și recepționer.
+3. Pentru o probă, acordă permisiunea de recepție într-o locație și retrage accesul la costuri. Verifică facturile și NIR-ul din contul membrului. Costurile și datele financiare au permisiuni separate. Un membru cu drept de administrare a echipei poate acorda doar drepturi pe care le deține, în limitele rolului său.
+
+### 4. Aprovizionare
+
+1. În **Gestiune → Aprovizionare → Furnizori**, adaugă denumirea, contactul, e-mailul, condițiile și ingredientele furnizate. Poți dezactiva un furnizor din editor.
+2. Consultă **Necesar sugerat**. Calculul adaugă la prag consumul estimat pentru 7 zile din consumul înregistrat în ultimele 30 de zile și scade stocul și livrările deschise. Evidența veche neclasificată nu intră în calcul.
+3. Alege **Selectează** sau adaugă manual ingredientul. Alege furnizorul și data, ajustează cantitățile, apoi folosește **Verifică comanda → Aprobă și creează comanda**. Prețurile sunt opționale și cer acces la costuri.
+4. Din **Document**, poți tipări comanda sau deschide clientul de e-mail cu textul pregătit. Trimiterea se face explicit în clientul de e-mail. După importul facturii, asociaz-o comenzii înainte de prima recepție și confirmă marfa în **Facturi**.
+5. În **Istoric prețuri**, urmărește prețul pe ingredient și furnizor, data și motivul. O creștere față de prețul anterior comparabil este semnalată în lei. Istoricul necesită acces la costuri.
+
+### 5. Centralizator
+
+1. Deschide **Centralizator** cu un cont care are acces la rapoarte. Alege firma și perioada de 1, 7, 30 sau 90 de zile. Compară locațiile pe același interval.
+2. Deschide o locație pentru stoc pe gestiuni, consum și pierderi. Gestionarul cu acces la stoc poate înregistra pierderea și din **Gestiune → Ingrediente → Înregistrează pierdere**, fără acces la rapoarte. Introdu ingredientul, cantitatea și motivul, de exemplu 0,250 kg de produs expirat. Pierderea scade stocul de servire.
+3. Încasările și costurile folosesc vizitele închise în perioada aleasă, după ora României. Consumul și pierderile folosesc data mișcării. Stocul este curent și se evaluează la ultimul cost disponibil. Tabelul fizic separă stocul de marfa în tranzit, fără a o adăuga de două ori.
+4. Marja afișată scade costul ingredientelor din valoarea produselor. Pentru porțiile fără cost cunoscut, marja este parțială. Valorile fără acces sau fără date suficiente rămân distincte de zero. Mișcările vechi fără clasificare nu apar la consum.
 
 ## O tură în aplicație
 

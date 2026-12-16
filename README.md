@@ -4,7 +4,7 @@ A hospitality application for teams running restaurants, bars and accommodation 
 
 **[Browse the hosted menu](https://qr-menu-community.able-coot-3003.chatgpt.site/m/miez)** · [Run locally](#run-locally) · [Architecture](ARCHITECTURE.md) · [Operator guide in Romanian](docs/operations.md)
 
-The hosted Miez menu shows an earlier release. The complete workflow below runs locally. The interface is in Romanian.
+The hosted Miez menu shows an earlier release. The workflows below are available in the local application. The interface is in Romanian.
 
 ![Staff view of a restaurant with five tables, occupancy, a terrace and a garden](docs/images/plan.jpg)
 
@@ -16,16 +16,26 @@ A guest can call a waiter without starting an order. To order, they join the cur
 | --- | --- | --- |
 | ![Guest selects table 5 on the restaurant plan](docs/images/booking.jpg) | ![A 16 lei cappuccino is pending and the bill is zero](docs/images/request.jpg) | ![The accepted cappuccino is queued and the bill is 16 lei](docs/images/accepted.jpg) |
 
-The two order screenshots show the same request. Acceptance creates the kitchen tickets, records ingredient use and adds the items to the bill in one PostgreSQL transaction. If a required ingredient has run out for a stock-controlled item, the whole transaction rolls back. [Review the order transition](supabase/migrations/20261215194000_confirmation.sql) and [the inventory trigger](supabase/migrations/20261215192000_availability.sql).
+The two order screenshots show the same request. Acceptance creates the kitchen tickets, records ingredient use and adds the items to the bill in one PostgreSQL transaction. If a required ingredient has run out for a stock-controlled item, the whole transaction rolls back. [Review the order transition](supabase/migrations/20261215194000_confirmation.sql) and [the inventory trigger](supabase/migrations/20261216040000_stock_losses.sql).
 
 ## What each role can do
 
 | User | Workflow |
 | --- | --- |
-| Owner | Set up locations, choose each team's starting screen, invite waiters, edit menus and photos, configure stations, allocate supplier invoices across locations and review margins. |
-| Waiter | Join a location by invitation, start a shift, confirm a table or room, open a visit, handle requests, review orders, track preparation and split the bill. |
+| Owner | Set up locations and legal entities, manage fiscal and SPV access, configure venue roles and review authorized operations. |
+| Administrator, manager, stock keeper, chef, bartender, waiter, receptionist | Work in the selected venue with role defaults and optional individual permissions. Delegated team managers can grant only permissions they hold, within their role limits. |
 | Guest | Browse without an account, choose an available table, bar seat or room on a plan or list, review an alternative, order and track the bill. |
 | Signed-in customer | Associate a visit with an account for order history and loyalty credit. |
+
+## Multi-location operations
+
+The [operator guide](docs/operations.md#gestiune-pentru-mai-multe-locații) covers five connected workflows. The [acceptance checklist](docs/gestiune-multilocatie.md) records the observed balances and remaining limits.
+
+1. **Receiving** — Review the invoice allocation, confirm actual quantities and print the prefilled receipt. Record missing, damaged or refused goods, close the remainder, move undelivered quantities within the company or return goods against the original receipt. A supplier credit note is recorded separately from a physical return, either manually or from a [UBL example](docs/examples/credit-note.xml). [Receipt documents](supabase/migrations/20261216010100_receipt_documents.sql) · [Receiving actions](supabase/migrations/20261216010200_receiving_actions.sql)
+2. **Stock transfers** — Move goods between kitchen, bar and an optional central store. Dispatch removes source stock, receipt adds destination stock, and rejection or reversal records the outcome. [Stores](supabase/migrations/20261216020000_stock_stores.sql) · [Transfers](supabase/migrations/20261216020100_stock_transfers.sql)
+3. **Roles and permissions** — Assign roles per venue, customize individual access and keep cost visibility separate from financial visibility. [Roles](supabase/migrations/20261216000000_roles.sql) · [Enforcement](supabase/migrations/20261216000001_role_enforcement.sql)
+4. **Procurement** — Maintain suppliers, compare unit prices, review suggested quantities and approve a purchase order. Print it or open a prepared email for explicit sending. Link the invoice before receiving. [Procurement](supabase/migrations/20261216030000_procurement.sql)
+5. **Operations overview** — Compare authorized locations over the same period, inspect current stock and transit, record losses and review known costs and margins. [Losses](supabase/migrations/20261216040000_stock_losses.sql) · [Overview](supabase/migrations/20261216040100_operations_overview.sql)
 
 <details>
 <summary>Location directory and invoice review</summary>
@@ -65,7 +75,7 @@ Use fictional data on a trusted network. Local email confirmation is off. Docker
 
 An organization can run several legal entities. Link two locations to one company in **Locații → Firme** using the fictional buyer ID `12345678`. In **Gestiune → Facturi**, import the [sample supplier invoice](docs/examples/spv-invoice.xml) and split the two litres of milk between the locations. Confirm only what each one receives. The outstanding quantity stays on the invoice and each stock ledger records its own intake.
 
-[Allocation](supabase/migrations/20261215205000_company_bills.sql) validates the buyer, destinations and line totals. [Receipt](supabase/migrations/20261215206000_company_receipts.sql) locks the delivery, checks prior receipts and posts the stock movements atomically. Duplicate invoice numbers from the same supplier are rejected within the company.
+[Allocation](supabase/migrations/20261215205000_company_bills.sql) validates the buyer, destinations and line totals. [Receipt](supabase/migrations/20261216010100_receipt_documents.sql) locks the delivery, checks prior receipts and posts the stock movements atomically. Duplicate invoice numbers from the same supplier are rejected within the company.
 
 More walkthroughs cover [concurrent edits](docs/operations.md#două-file-editează-același-meniu), [phone preview](docs/operations.md#telefon-în-rețeaua-locală), [visual reservations](docs/operations.md#plan-și-rezervări) and [invoice imports](docs/operations.md#gestiune-și-facturi).
 
@@ -93,7 +103,7 @@ The [application shell](src/app) composes [feature modules](src/features). Each 
 
 For a separate Supabase project, see [configuration and hosting](docs/operations.md#configurare-pentru-un-proiect-supabase-separat). The local preview includes a guest-only LAN mode. Its URLs are temporary.
 
-Payments are recorded manually. POS and PMS integrations export data, and deliveries can be imported. Live payment processing, provider sync and production email require external services. Invoice intake accepts CSV, UBL XML and RO e-Factura ZIP archives in RON. The [local SPV connector](docs/operations.md#conectarea-la-spv) requires ANAF credentials and has not been verified against a live account. Scans, credit notes and signature verification are outside its scope. Validation currently relies on type checks, builds and manual walkthroughs. [Engineering backlog](technical-debt/README.md) · [Product scope](ROADMAP.md) · [Design](DESIGN.md)
+Payments are recorded manually. POS and PMS integrations export data, and deliveries can be imported. Live payment processing, provider sync and production email require external services. Invoice intake accepts CSV, UBL XML and RO e-Factura ZIP archives in RON. The [local SPV connector](docs/operations.md#conectarea-la-spv) requires ANAF credentials and has not been verified against a live account. Scans, automatic credit-note retrieval and signature verification are outside its scope. Credit notes can be entered manually or loaded as UBL 381 XML or ZIP for review. See the [local walkthroughs](docs/operations.md) for verification steps. [Engineering backlog](technical-debt/README.md) · [Product scope](ROADMAP.md) · [Design](DESIGN.md)
 
 ## Code provenance
 

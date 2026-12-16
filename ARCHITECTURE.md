@@ -59,9 +59,15 @@ Un proprietar are o [organizație](supabase/migrations/20261215190000_locations.
 | `/admin` și `/admin/<slug>` | Proprietarul gestionează locațiile și editează catalogul ales. |
 | `/servire` și `/servire/<slug>` | Utilizatorul alege o locație accesibilă. Secțiunea din fragmentul URL are prioritate față de pagina implicită `staff_home`. |
 
-Supabase Auth identifică utilizatorul prin `auth.uid()`. PostgreSQL verifică proprietarul prin `menus.owner_id`, apartenența la echipă prin `qr_service.staff` și tura activă pentru operațiunile care o cer. Același cont poate fi administrator într-o locație, ospătar în alta sau doar client. PostgREST expune schema `public`. Funcțiile RPC controlează accesul la datele interne din `qr_service` și `qr_menu_internal`.
+Supabase Auth identifică utilizatorul prin `auth.uid()`. PostgreSQL verifică proprietarul prin `menus.owner_id`, apartenența la echipă prin `qr_service.staff` și tura activă pentru operațiunile care o cer. Același cont poate avea roluri și permisiuni diferite în fiecare locație sau poate fi doar client. PostgREST expune schema `public`. Funcțiile RPC controlează accesul la datele interne din `qr_service` și `qr_menu_internal`.
 
-[Invitația](src/features/team/InvitePage.tsx) folosește un cod sau linkul `/servire#invitatie=<cod>`. Pentru reluarea după autentificare, browserul reține temporar codul și expirarea. [Serverul](supabase/migrations/20261215191000_staff_links.sql) păstrează hashul codului. Previzualizarea publică întoarce numele locației și expirarea. Invitația expiră în 15 minute, poate fi revocată individual și se consumă la prima înscriere reușită prin `join_staff`.
+[Invitația](src/features/team/InvitePage.tsx) folosește un cod sau linkul `/servire#invitatie=<cod>`. Pentru reluarea după autentificare, browserul reține temporar codul și expirarea. [Serverul](supabase/migrations/20261215191000_staff_links.sql) păstrează hashul codului. [Extinderea rolurilor](supabase/migrations/20261216000000_roles.sql) asociază invitației rolul ales. Previzualizarea publică întoarce numele locației, rolul și expirarea. Invitația expiră în 15 minute, poate fi revocată individual și se consumă la prima înscriere reușită prin `join_staff`.
+
+### Roluri și limite de acces
+
+[Rolurile](supabase/migrations/20261216000000_roles.sql) sunt administrator, manager, gestionar, bucătar, barman, ospătar și recepționer. Proprietarul este identificat separat prin relația de proprietate. Pentru fiecare locație, rolul oferă permisiuni implicite care pot fi configurate de proprietar. Un membru poate primi și o listă proprie de permisiuni. [Verificările operaționale](supabase/migrations/20261216000001_role_enforcement.sql) rezolvă accesul din sesiunea curentă și locația resursei.
+
+Un membru cu permisiunea de echipă poate administra roluri neadministrative în limita propriilor drepturi. Numai proprietarul modifică șabloanele rolurilor sau acordă rolul de administrator. Identitatea organizației, configurarea fiscală și conectarea SPV rămân la proprietar. Permisiunile pentru costuri și date financiare sunt independente. Proiecțiile RPC elimină valorile fără acces inclusiv din istorice și rapoarte. Acțiunile de servire care cer tură verifică și apartenența activă.
 
 ## Catalog și fotografii
 
@@ -71,7 +77,7 @@ Supabase Auth identifică utilizatorul prin `auth.uid()`. PostgreSQL verifică p
 
 ### Scrieri și recuperare în editor
 
-[catalogFor](src/features/catalog/api.ts) trimite `expected_revision` din meniul deschis în formular. PostgreSQL verifică proprietarul și versiunea, apoi confirmă împreună modificarea și noua versiune. Versiunea comună protejează reordonarea și poate produce conflicte chiar la editarea unor produse diferite. Scrierea directă pe produse este blocată. Cheile străine împiedică asocierile între locații și ștergerea unei categorii cu produse.
+[catalogFor](src/features/catalog/api.ts) trimite `expected_revision` din meniul deschis în formular. PostgreSQL verifică permisiunea de catalog și versiunea, apoi confirmă împreună modificarea și noua versiune. Redenumirea locației rămâne la proprietar. Versiunea comună protejează reordonarea și poate produce conflicte chiar la editarea unor produse diferite. Scrierea directă pe produse este blocată. Cheile străine împiedică asocierile între locații și ștergerea unei categorii cu produse.
 
 | Situație | Comportament |
 |---|---|
@@ -117,7 +123,17 @@ Un produs dezactivat manual rămâne indisponibil indiferent de stoc. Pentru pro
 - [Recepția](supabase/migrations/20261215206000_company_receipts.sql) blochează livrarea, însumează recepțiile și verifică ingredientul și unitatea în locația curentă. Costul este cel al liniei salvate. Fiecare confirmare are propria cheie de cerere. Depășirea cantității anulează întreaga tranzacție.
 - [Conectorul local](server/spv/plugin.ts) verifică sesiunea activă și firma la fiecare cerere. Tokenurile ANAF rămân în memorie, izolate după utilizator, sesiune și CIF. Doar o descărcare din producție emite o dovadă HMAC pentru sesiune, CIF și ID-ul mesajului. Aceasta confirmă proveniența identificatorului. Liniile revizuite sunt date operaționale, iar semnătura Ministerului Finanțelor nu este validată. Baza păstrează liniile acceptate și identificatorii, fără arhiva originală.
 
-Un client extern care preia facturi verifică întâi `company_intake`. Pentru o firmă asociată folosește `allocate_company_bill` și apoi `confirm_bill_delivery` la locația destinatară. În lipsa unei confirmări se recitește lista livrărilor înainte de orice nouă scriere.
+Un client care preia facturi verifică întâi `company_intake`. Proprietarul poate aloca factura prin `allocate_company_bill`. Personalul autorizat confirmă recepția la destinație prin `confirm_bill_receipt` sau prin compatibilul `confirm_bill_delivery`. În lipsa unei confirmări se recitește lista livrărilor înainte de orice nouă scriere.
+
+### Recepții, transferuri și aprovizionare
+
+[Registrul recepțiilor](supabase/migrations/20261216010000_receiving_ledger.sql) păstrează diferențele și mutările de cantități separat de alocarea inițială. [Documentul NIR](supabase/migrations/20261216010100_receipt_documents.sql) păstrează numărul, data, lotul și expirarea la confirmare. [Acțiunile de recepție](supabase/migrations/20261216010200_receiving_actions.sql) înregistrează diferențe, închideri, transferuri ale restului și retururi. Documentul storno se înregistrează manual sau se precompletează dintr-o [notă de credit UBL 381](src/features/inventory/invoices/creditNote.ts) în RON, în XML sau ZIP. Înainte de confirmare se verifică referința, furnizorul, corespondența liniilor și valoarea netă. Semnătura nu este validată. Numai returul fizic scade stocul.
+
+[Gestiunile](supabase/migrations/20261216020000_stock_stores.sql) separă bucătăria și barul și permit un depozit central opțional. [Transferurile](supabase/migrations/20261216020100_stock_transfers.sql) înregistrează expedierea, primirea, refuzul sau stornarea, cu stocul în tranzit atribuit sursei până la primire. Transferurile între locații cer aceeași firmă. Reluarea unei cereri identice folosește cheia inițială.
+
+[Aprovizionarea](supabase/migrations/20261216030000_procurement.sql) păstrează furnizorii, comenzile și legătura lor cu livrările. Prețurile sunt vizibile cu permisiunea de costuri. Necesarul acoperă pragul plus șapte zile de consum mediu din ultimele 30 de zile. Din această valoare se scad stocul curent și cantitățile așteptate. Pentru fiecare ingredient dintr-o comandă asociată unei livrări se ia maximul celor două resturi, astfel încât marfa comună să fie numărată o singură dată. `ingredient_usage` păstrează consumul pe ingredient și linie de comandă la momentul acceptării. Mișcările istorice fără clasificare nu sunt reconstruite. Comanda poate fi tipărită sau pregătită într-un client de e-mail, unde utilizatorul inițiază trimiterea.
+
+[Înregistrarea pierderilor](supabase/migrations/20261216040000_stock_losses.sql) scade stocul cu o cantitate și un motiv. [Centralizatorul](supabase/migrations/20261216040100_operations_overview.sql) compară locațiile autorizate pentru rapoarte pe același interval. Stocul curent și marfa în tranzit sunt numărate o singură dată. Costurile necunoscute rămân distincte de zero, iar marja cere acces atât la costuri, cât și la date financiare.
 
 Rapoartele folosesc vizite închise și ziua locală. Marja include doar produsele cu rețetă și cost cunoscut la acceptare. Exportul POS folosește data închiderii, iar exportul PMS data plății pe cameră. Livrările importate intră direct în fluxul de pregătire și consum.
 
