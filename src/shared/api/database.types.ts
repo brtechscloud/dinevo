@@ -396,6 +396,7 @@ export type Database = {
         }
         Returns: string
       }
+      receiving_stores: { Args: { venue_slug: string }; Returns: Json }
       record_bill_storno: {
         Args: {
           amount_bani: number
