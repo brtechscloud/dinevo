@@ -5,6 +5,7 @@ export type Ingredient = {
   name: string
   unit: 'kg' | 'l' | 'buc'
   stock: number
+  usable_stock: number
   minimum: number
   unit_bani: number | null
 }
@@ -64,9 +65,8 @@ export type Editor =
 
 export function stockReason(product: Dish, ingredients: IngredientIndex) {
   if (!product.available) return 'Oprit manual în meniu'
-  if (!product.auto_stock || !product.recipe.length) return 'Disponibil'
-  if (product.effective_available) return 'Stoc suficient'
-  const missing = product.recipe.find(line => (ingredients.get(line.ingredient_id)?.stock ?? 0) < line.quantity)
+  if (product.effective_available) return product.auto_stock && product.recipe.length ? 'Stoc suficient' : 'Disponibil'
+  const missing = product.recipe.find(line => (ingredients.get(line.ingredient_id)?.usable_stock ?? 0) < line.quantity)
   const name = missing && ingredients.get(missing.ingredient_id)?.name
   return name ? 'Stoc insuficient · ' + name : 'Stoc insuficient'
 }

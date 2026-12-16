@@ -30,15 +30,15 @@ function StockFields({ item, canViewCosts }: {item?: Ingredient, canViewCosts: b
         </label>
       </>}
     <div className="inv-pair">
-      <label>{item ? 'Stoc numărat' : 'Stoc inițial'} ({unit})
-        <input name="stock" inputMode="decimal" required defaultValue={item && item.stock < 0 ? '' : qty(item?.stock ?? 0)} />
-      </label>
+      {!item && <label>Stoc inițial ({unit})
+        <input name="stock" inputMode="decimal" required defaultValue="0" />
+      </label>}
       <label>Prag minim ({unit})
         <input name="minimum" inputMode="decimal" required defaultValue={qty(item?.minimum ?? 0)} />
       </label>
     </div>
     {item
-      ? <label>Motiv<input name="reason" maxLength={100} required defaultValue="Inventar fizic" /></label>
+      ? <label>Motiv<input name="reason" maxLength={100} required defaultValue="Modificare prag minim" /></label>
       : canViewCosts && <label>Cost inițial (lei/{unit})<input name="cost" inputMode="decimal" placeholder="Opțional" /></label>}
   </>
 }
@@ -54,7 +54,7 @@ function LineFields({ ingredients, recipe, canViewCosts }: {ingredients: Ingredi
   }
   return <>
     {!recipe && <label>Furnizor<input required name="supplier" maxLength={100} /></label>}
-    <p>{recipe ? 'Cantități pentru o porție. Pentru 150 ml scrie 0,15 l.'
+    <p>{recipe ? 'Cantități pentru o porție. Pentru 150 ml scrie 0,15 l. Costul afișat folosește ultimul preț de achiziție.'
       : 'Comanda se înregistrează intern. Stocul se actualizează la recepție.'}</p>
     {lines.map(line => {
       const item = ingredients.get(line.ingredient_id)!
@@ -106,12 +106,12 @@ async function submit(slug: string, editor: Editor, data: FormData, requestId: (
     return 'Ingredient adăugat.'
   }
   if (editor.kind === 'count') {
-    const stock = decimal(value('stock'))
+    const stock = editor.ingredient.stock
     const minimum = decimal(value('minimum'))
     const reason = value('reason')
     if (!reason) throw new Error('Introdu motivul corecției.')
     await api.countStock(slug, editor.ingredient, stock, minimum, reason, requestId([stock, minimum, reason]))
-    return 'Inventar salvat.'
+    return 'Pragul minim a fost salvat.'
   }
   if (editor.kind === 'availability') {
     const automatic = data.has('automatic')
@@ -144,7 +144,7 @@ async function submit(slug: string, editor: Editor, data: FormData, requestId: (
 function title(editor: Editor) {
   switch (editor.kind) {
     case 'new': return 'Ingredient nou'
-    case 'count': return 'Inventar fizic'
+    case 'count': return 'Modifică pragul minim · ' + editor.ingredient.name
     case 'recipe': return 'Rețetă · ' + editor.product.name
     case 'availability': return 'Disponibilitate · ' + editor.product.name
     case 'purchase': return 'Comandă de aprovizionare'
@@ -182,7 +182,7 @@ export function InventoryDialog({ slug, editor, ingredients, canViewCosts, close
           <p>Acum · {stockReason(editor.product, ingredients)}</p>
           <label className="stock"><input type="checkbox" name="automatic" defaultChecked={editor.product.auto_stock} />
             Verifică automat stocul</label>
-          <p>Produsul apare epuizat dacă lipsește un ingredient pentru o porție. Revine automat după aprovizionare.</p>
+          <p>Verificarea folosește loturile neexpirate din bucătărie și bar, în ordinea expirării. Produsul apare epuizat dacă nu ajung pentru o porție.</p>
           <p>Oprirea manuală din meniu are prioritate. Fără rețetă, disponibilitatea se stabilește manual.</p>
         </>}
         {editor.kind === 'resolve' && <Receipt editor={editor} ingredients={ingredients} canViewCosts={canViewCosts} />}

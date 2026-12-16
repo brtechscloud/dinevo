@@ -95,7 +95,7 @@ export function ProductForm({ menu, product, categoryId, actions }: Props) {
       <small>{!available ? 'Oprit manual, indiferent de stoc.' :
         !product?.auto_stock ? 'Control manual. Poți activa verificarea stocului la Rețete, în Gestiune.' :
         product.manual_available && !product.available ? 'Epuizat. Stocul nu ajunge pentru o porție.' :
-        'Stocul limitează disponibilitatea când produsul are o rețetă.'}</small>
+        'Stocul disponibil din loturile neexpirate din bucătărie și bar limitează disponibilitatea produsului cu rețetă.'}</small>
     </div>
     <label>Descriere
       <textarea maxLength={500} rows={2} value={description} onChange={event => change('description', event.target.value)} />

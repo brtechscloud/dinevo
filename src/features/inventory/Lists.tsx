@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { date, money, qty, stockReason, totalCost, type Editor, type IngredientIndex, type Overview } from './model'
 
-export const sections = ['Ingrediente', 'Rețete', 'Aprovizionare', 'Facturi', 'Mișcări'] as const
+export const sections = ['Ingrediente', 'Loturi', 'Rețete', 'Aprovizionare', 'Facturi', 'Mișcări'] as const
 export type Section = typeof sections[number]
 export type InventoryAccess = {
   stock: boolean
@@ -10,10 +10,13 @@ export type InventoryAccess = {
   costs: boolean
   finance: boolean
 }
-type Props = { data: Overview, ingredients: IngredientIndex, access: InventoryAccess, edit: (editor: Editor) => void }
+type Props = {
+  data: Overview, ingredients: IngredientIndex, access: InventoryAccess, edit: (editor: Editor) => void
+  post: (kind: 'count' | 'loss', ingredientId?: string) => void
+}
 
-function Stock({ data, edit, access }: Props) {
-  const low = data.ingredients.filter(item => item.stock <= item.minimum)
+function Stock({ data, edit, access, post }: Props) {
+  const low = data.ingredients.filter(item => item.usable_stock <= item.minimum)
   return <>
     <div className="inv-row">
       <p>{!data.ingredients.length ? 'Adaugă primul ingredient pentru rețete și aprovizionare.' :
@@ -22,16 +25,21 @@ function Stock({ data, edit, access }: Props) {
     </div>
     {!!data.ingredients.length && <div className="dv-scroll">
       <table className="dv-table"><thead><tr>
-        <th>Ingredient</th><th>Stoc actual</th><th>Minim</th>{access.costs && <th>Ultimul cost</th>}<th>Inventar</th>
+        <th>Ingredient</th><th>Stoc fizic · bucătărie și bar</th><th>Disponibil pentru servire</th><th>Minim</th>{access.costs && <th>Ultimul cost</th>}<th>Acțiuni</th>
       </tr></thead><tbody>
         {data.ingredients.map(item => <tr key={item.id}>
           <td>{item.name}</td>
-          <td>{qty(item.stock)} {item.unit}
-            {item.stock <= item.minimum && <small className="inv-low">{item.stock < 0 ? 'Deficit' : 'Stoc scăzut'}</small>}
+          <td>{qty(item.stock)} {item.unit}</td>
+          <td>{qty(item.usable_stock)} {item.unit}
+            {item.usable_stock <= item.minimum && <small className="inv-low">Stoc scăzut</small>}
           </td>
           <td>{qty(item.minimum)} {item.unit}</td>
           {access.costs && <td>{money(item.unit_bani)}{item.unit_bani !== null && '/' + item.unit}</td>}
-          <td><button className="text-button" onClick={() => edit({ kind: 'count', ingredient: item })}>Corectează stocul</button></td>
+          <td><div className="dv-tools">
+            <button className="text-button" onClick={() => post('count', item.id)}>Inventar fizic</button>
+            <button className="text-button" onClick={() => post('loss', item.id)}>Înregistrează pierdere</button>
+            <button className="text-button" onClick={() => edit({ kind: 'count', ingredient: item })}>Modifică pragul</button>
+          </div></td>
         </tr>)}
       </tbody></table>
     </div>}
@@ -41,9 +49,9 @@ function Stock({ data, edit, access }: Props) {
 function Recipes({ data, ingredients, edit, access }: Props) {
   if (!data.products.length) return <p>Adaugă un produs în meniu pentru a-i defini rețeta.</p>
   return <>
-    <p>Stocul scade când personalul acceptă comanda.{access.costs && ' Costul pe porție folosește ultimul preț de achiziție.'}</p>
+    <p>La acceptarea comenzii, consumul folosește loturile în ordinea expirării, din bucătărie și bar.{access.costs && ' Costul efectiv folosește prețurile loturilor consumate.'}</p>
     <div className="dv-scroll"><table className="dv-table"><thead><tr>
-      <th>Produs</th><th>Ingrediente pe porție</th>{access.costs && <th>Cost</th>}{access.finance && <th>Preț meniu</th>}<th>Disponibilitate</th><th>Rețetă</th>
+      <th>Produs</th><th>Ingrediente pe porție</th>{access.costs && <th>Cost estimat</th>}{access.finance && <th>Preț meniu</th>}<th>Disponibilitate</th><th>Rețetă</th>
     </tr></thead><tbody>
       {data.products.map(item => <tr key={item.id}>
         <td>{item.name}<small>{item.category}</small></td>
@@ -118,7 +126,7 @@ function Movements({ data, ingredients, access }: Props) {
   </>
 }
 
-export function List({ section, ...props }: Props & {section: Exclude<Section, 'Facturi'>}) {
+export function List({ section, ...props }: Props & {section: Exclude<Section, 'Facturi' | 'Loturi'>}) {
   if (section === 'Ingrediente') return <Stock {...props} />
   if (section === 'Rețete') return <Recipes {...props} />
   if (section === 'Aprovizionare') return <Purchases {...props} />
