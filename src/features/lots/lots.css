@@ -1,0 +1,94 @@
+.lots-panel, .lots-history {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.lots-panel { container-type: inline-size; font-variant-numeric: tabular-nums }
+.lots-heading, .lots-history-heading, .lots-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.lots-heading p, .lots-count { color: var(--subtle); font-size: var(--type-small) }
+.lots-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-hover);
+  color: var(--ink);
+  padding: var(--space-3) var(--space-4);
+}
+.lots-alert[data-active=true] { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action) }
+.lots-alert svg { color: var(--rust); flex: none }
+.lots-alert small, .lots-identity small, .lots-quantity small, .lots-splits small,
+.lots-movements small { display: block; color: var(--subtle); font-size: var(--type-small) }
+.lots-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.lots-filters label { display: grid; min-width: 0; gap: var(--space-1); font-size: var(--type-small); font-weight: 650 }
+.lots-filters input, .lots-filters select { width: 100%; min-width: 0 }
+.lots-check { display: inline-flex; gap: var(--space-2); align-items: center; font-size: var(--type-small); cursor: pointer }
+.lots-check input { flex: none }
+.lots-list, .lots-splits, .lots-movements { list-style: none; margin: 0; padding: 0 }
+.lots-list { border: 1px solid var(--line); border-radius: var(--control-radius); overflow: hidden }
+.lots-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, .85fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.lots-row + .lots-row, .lots-splits li + li, .lots-movements li + li { border-top: 1px solid var(--line) }
+.lots-identity, .lots-quantity { min-width: 0 }
+.lots-status {
+  justify-self: start;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hover);
+  font-size: var(--type-caption);
+  font-weight: 650;
+  padding: var(--space-1) var(--space-3);
+}
+.lots-status[data-status=expired] { background: var(--sold-out-surface); color: var(--sold-out-ink) }
+.lots-status[data-status=soon] { border: 1px solid var(--rust); color: var(--sold-out-ink) }
+.lots-status[data-status=empty], .lots-status[data-status=undated] { color: var(--subtle) }
+.lots-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: var(--space-2) }
+.lots-actions .text-button { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--button-height); color: var(--action) }
+.lots-actions svg { width: 1rem; height: 1rem }
+.lots-empty, .lots-transit { padding: var(--space-4); background: var(--surface-hover); border-radius: var(--control-radius) }
+.lots-transit { display: grid; gap: var(--space-2) }
+.lots-splits li, .lots-movements li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.lots-history section { display: grid; gap: var(--space-2) }
+.lots-facts { margin: 0; display: grid; gap: var(--space-2); font-size: var(--type-small) }
+.lots-facts > div { display: flex; justify-content: space-between; gap: var(--space-3) }
+.lots-facts dt { color: var(--subtle) }
+.lots-facts dd { margin: 0; text-align: right }
+.lots-move-amount { text-align: right; white-space: nowrap }
+.lots-error { color: var(--danger) }
+@container (max-width: 54rem) {
+  .lots-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) }
+  .lots-actions { justify-content: end }
+}
+@container (max-width: 34rem) {
+  .lots-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  .lots-filters label:first-child { grid-column: 1 / -1 }
+  .lots-row { padding: var(--space-3); gap: var(--space-2) }
+  .lots-identity { grid-column: 1 / -1 }
+  .lots-quantity { grid-column: 1 / -1 }
+  .lots-actions { justify-content: start; grid-column: 1 / -1 }
+  .lots-heading > button { width: 100% }
+}
