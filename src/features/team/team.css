@@ -45,6 +45,21 @@
 .team-confirm { justify-content: space-between }
 .team-confirm .primary { width: auto; background: var(--danger) }
 .team-confirm .primary:not(:disabled):hover { background: var(--sold-out-ink) }
+.team-permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  padding: var(--space-3);
+}
+.team-permissions label, .team-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+.team-permissions input, .team-check input { width: auto; min-height: auto }
 @media (max-width: 450px) {
   .member-info { flex-basis: 100% }
   .invite-field .dv-secondary { width: 100% }

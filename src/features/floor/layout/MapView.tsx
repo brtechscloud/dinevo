@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, Users } from 'lucide-react'
 import type { Board, Point } from '../../../shared/workspace'
+import { can } from '../../../shared/permissions'
 import { PointCard, type Panel } from '../PointCard'
 import { occupancy, type Booking } from '../model'
 import { Inspector } from './Inspector'
@@ -133,7 +134,8 @@ export function MapView({ plan, state, board, bookings, working, show, list, act
           select(undefined)
           canvas.current?.scrollIntoView({ block: 'nearest' })
         }}>Înapoi la nivel</button>
-        <PointCard point={chosen} admin={board.role === 'admin'} working={working} show={show}
+        <PointCard point={chosen} admin={can(board, 'layout')} working={working} show={show}
+          service={can(board, 'service')} reservations={can(board, 'reservations')}
           requested={board.requests.some(r => r.point_id === chosen.id)}
           booking={bookings.get(chosen.id)}
           person={board.staff.find(s => s.id === chosen.visit?.assignee)} />

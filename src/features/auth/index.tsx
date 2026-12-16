@@ -17,10 +17,11 @@ function OwnerMenu({ initialName, children }: Props & { initialName: string }) {
   return children(slug, logout)
 }
 
-export default function Account({ children }: Props) {
+export default function Account({ children, existingOnly = false }: Props & { existingOnly?: boolean }) {
   const owner = useSession()
   if (owner === undefined) return <Waiting/>
-  if (!owner) return <AuthForm/>
+  if (!owner) return <AuthForm clientPath={existingOnly ? '/servire' : undefined}/>
+  if (existingOnly) return children('', () => { void signOut().then(() => location.replace('/servire')) })
   return <OwnerMenu key={owner.id} initialName={owner.initialName}>{children}</OwnerMenu>
 }
 

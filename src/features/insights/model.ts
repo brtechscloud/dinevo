@@ -2,11 +2,11 @@ import type { Database, Json } from '../../shared/api/database.types'
 
 type Functions = Database['public']['Functions']
 export type Customer = Functions['customers']['Returns'][number]
-type StaffTotals = { name: string, visits: number, guests: number, duration: number, paid: number, tips: number }
+type StaffTotals = { name: string, visits: number, guests: number, duration: number, paid: number | null, tips: number | null }
 type ProductTotals = {
   name: string
   quantity: number
-  revenue: number
+  revenue: number | null
   missing: number | null
   cost: number | null
   margin: number | null
@@ -22,19 +22,22 @@ function hasNumbers(value: Record<string, Json | undefined>, fields: string[]) {
   return fields.every(field => Number.isSafeInteger(value[field]))
 }
 
-const totals = ['visits', 'guests', 'duration', 'paid', 'tips']
+const totals = ['visits', 'guests', 'duration']
+
+function nullableNumbers(value: Record<string, Json | undefined>, fields: string[]) {
+  return fields.every(field => value[field] === null || Number.isSafeInteger(value[field]))
+}
 
 function isProduct(value: Json): value is ProductTotals {
-  return isObject(value) && typeof value.name === 'string' && hasNumbers(value, ['quantity', 'revenue'])
-    && ['missing', 'cost', 'margin', 'preparation'].every(field =>
-      value[field] === null || Number.isSafeInteger(value[field]))
+  return isObject(value) && typeof value.name === 'string' && hasNumbers(value, ['quantity'])
+    && nullableNumbers(value, ['revenue', 'missing', 'cost', 'margin', 'preparation'])
 }
 
 export function isReport(value: Json): value is Report {
-  return isObject(value) && hasNumbers(value, totals)
+  return isObject(value) && hasNumbers(value, totals) && nullableNumbers(value, ['paid', 'tips'])
     && Array.isArray(value.products) && value.products.every(isProduct)
     && Array.isArray(value.staff) && value.staff.every(row =>
-      isObject(row) && typeof row.name === 'string' && hasNumbers(row, totals))
+      isObject(row) && typeof row.name === 'string' && hasNumbers(row, totals) && nullableNumbers(row, ['paid', 'tips']))
 }
 
 const money = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

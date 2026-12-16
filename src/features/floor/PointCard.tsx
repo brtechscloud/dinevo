@@ -17,6 +17,8 @@ type Props = {
   requested: boolean
   admin: boolean
   working: boolean
+  service: boolean
+  reservations: boolean
   show: (panel: Panel) => void
 }
 
@@ -24,7 +26,7 @@ const icons = { table: Utensils, bar: Wine, room: BedDouble }
 
 const when = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-export function PointCard({ point, person, requested, admin, working, show, booking }: Props) {
+export function PointCard({ point, person, requested, admin, working, service, reservations, show, booking }: Props) {
   const { id, label, visit, seats } = point
   const status = occupancy(point, booking)
   const day = booking && !booking.active ? '&zi=' + localTime(booking.starts_at).slice(0, 10) : ''
@@ -32,7 +34,7 @@ export function PointCard({ point, person, requested, admin, working, show, book
   return <article className="floor-card" aria-label={label}>
     <div className="floor-head">
       <span className="floor-caption"><Icon aria-hidden="true" />{kinds[point.kind]} · {visit && visit.party_size + '/'}{capacity(seats)}</span>
-      <span className={'floor-' + status.state}>{status.label}</span>
+      {service && <span className={'floor-' + status.state}>{status.label}</span>}
     </div>
     <Cover id={id} name={label} className="media-point" />
     <h3>{label}</h3>
@@ -41,14 +43,14 @@ export function PointCard({ point, person, requested, admin, working, show, book
       <p>{person ? staffName(person) : 'Fără ospătar'}</p>
     </div>}
     {requested && <span className="floor-request"><BellRing aria-hidden="true" />Cerere activă</span>}
-    <a className="floor-calendar" href={'#rezervari?punct=' + id + day}><CalendarDays />
-      {booking ? 'Rezervare · ' + when.format(new Date(booking.starts_at)) : 'Rezervări'}</a>
+    {reservations && <a className="floor-calendar" href={'#rezervari?punct=' + id + day}><CalendarDays />
+      {booking ? 'Rezervare · ' + when.format(new Date(booking.starts_at)) : 'Rezervări'}</a>}
     <div className="floor-controls">
-      {visit
+      {service && (visit
         ? <button className="dv-secondary" onClick={() => show({ kind: 'visit', id, visitId: visit.id })}>
           Vezi vizita
         </button>
-        : working && status.state === 'free' && <button className="dv-secondary" onClick={() => show({ kind: 'open', id })}>Deschide vizita</button>}
+        : working && status.state === 'free' && <button className="dv-secondary" onClick={() => show({ kind: 'open', id })}>Deschide vizita</button>)}
       <IconButton label={'Cod QR pentru ' + label} onClick={() => show({ kind: 'qr', id })}><QrCode /></IconButton>
       {admin && <IconButton label={'Editează ' + label} onClick={() => show({ kind: 'edit', id })}><Pencil /></IconButton>}
     </div>

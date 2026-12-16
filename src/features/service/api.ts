@@ -1,6 +1,7 @@
 import { db } from '../../shared/api/supabase'
 import type { Json } from '../../shared/api/database.types'
 import type { Board, ServiceRequest, Venue } from '../../shared/workspace'
+import { isPermission, isStaffRole } from '../../shared/permissions'
 export type { Board, ServiceRequest, Venue }
 
 function isRecord(value: Json): value is { [key: string]: Json | undefined } {
@@ -13,20 +14,22 @@ function isVenue(value: Json): value is Venue {
     && typeof value.organization === 'string' && typeof value.revision === 'string'
     && (value.role === 'admin' ? typeof value.organization_revision === 'string' : value.organization_revision === null)
     && (value.role === 'admin' || value.role === 'waiter')
+    && isStaffRole(value.staff_role) && Array.isArray(value.permissions) && value.permissions.every(isPermission)
 }
 
 function isBoard(value: Json): value is Board {
   return isRecord(value) && typeof value.menu_id === 'string' && (value.role === 'admin' || value.role === 'waiter')
+    && isStaffRole(value.staff_role) && Array.isArray(value.permissions) && value.permissions.every(isPermission)
     && Array.isArray(value.points) && value.points.every(p =>
       isRecord(p) && typeof p.id === 'string' && typeof p.label === 'string'
       && typeof p.zone === 'string' && typeof p.seats === 'number' && typeof p.position === 'number'
       && (p.kind === 'table' || p.kind === 'room' || p.kind === 'bar')
       && (p.visit === null || (p.visit && isRecord(p.visit) && typeof p.visit.id === 'string'
-        && typeof p.visit.pin === 'string' && typeof p.visit.opened_at === 'string'
+        && (p.visit.pin === null || typeof p.visit.pin === 'string') && typeof p.visit.opened_at === 'string'
         && (p.visit.assignee === null || typeof p.visit.assignee === 'string') && typeof p.visit.party_size === 'number')))
     && Array.isArray(value.staff) && value.staff.every(s =>
       isRecord(s) && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.mine === 'boolean'
-      && (s.shift_since === null || typeof s.shift_since === 'string'))
+      && isStaffRole(s.role) && (s.shift_since === null || typeof s.shift_since === 'string'))
     && Array.isArray(value.tickets) && value.tickets.every(t => isRecord(t) && typeof t.id === 'string'
       && typeof t.label === 'string' && (t.status === 'ready' || t.status === 'queued'))
     && typeof value.layout_revision === 'number' && typeof value.pending_reservations === 'number'

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { advance, kitchenOrders } from './api'
 import { clock, stations, statusLabel, type Ticket } from './model'
 import { FeedStatus, useFeed, useSave } from './useFeed'
@@ -50,14 +51,14 @@ function KitchenLine({ item, refresh, working }: { item: Ticket, refresh: () => 
 }
 
 export function Kitchen({ slug, revision, refresh, board }: WorkspaceProps) {
-  const working = board.role === 'admin' || board.staff.some(member => member.mine && member.shift_since)
+  const inShift = board.staff_role === 'owner' || board.staff.some(member => member.mine && member.shift_since)
   const { data, error } = useFeed(kitchenOrders, slug, revision)
   const [station, setStation] = useState('')
   const [filter, setFilter] = useState('')
   const tickets = ticketsByOrder(data ?? [], station, filter)
   return <section className="dv-section ord" aria-label="Comenzi pe stații">
-    {!working && <p>Începe tura din <a href="#echipa">Echipă</a> pentru a actualiza comenzile.</p>}
-    {board.pending_orders > 0 && <p><a className="back" href="#comenzi">Comenzi de confirmat · {board.pending_orders}</a></p>}
+    {!inShift && <p>Începe tura din <a href="#echipa">Echipă</a> pentru a actualiza comenzile.</p>}
+    {can(board, 'service') && board.pending_orders > 0 && <p><a className="back" href="#comenzi">Comenzi de confirmat · {board.pending_orders}</a></p>}
     <div className="dv-tools">
       <label>Stație
         <select value={station} onChange={event => setStation(event.target.value)}>
@@ -86,7 +87,8 @@ export function Kitchen({ slug, revision, refresh, board }: WorkspaceProps) {
             </span>
           </header>
           <ul className="ord-list">{lines.map(item =>
-            <KitchenLine key={item.id + item.status} item={item} refresh={refresh} working={working} />)}</ul>
+            <KitchenLine key={item.id + item.status} item={item} refresh={refresh}
+              working={inShift && can(board, item.status === 'ready' ? 'service' : item.station)} />)}</ul>
         </article>
       })}</div>}
   </section>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BellRing, Check } from 'lucide-react'
 import { advance, type ServiceRequest, type Board } from './api'
+import { can } from '../../shared/permissions'
 
 const clock = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' })
 
@@ -26,7 +27,7 @@ export function Queue({ board, refresh }: { board: Board, refresh: () => void })
     {!board.requests.length && <div className="service-empty" role="status">
       <BellRing />
       <h2>Nicio cerere în așteptare</h2>
-      <p>{board.role === 'admin' && !board.points.length
+      <p>{can(board, 'layout') && !board.points.length
           ? 'Adaugă o masă, un loc la bar sau o cameră în „Planul locației”.'
         : 'Solicitările noi apar aici automat.'}</p>
     </div>}
@@ -39,7 +40,7 @@ export function Queue({ board, refresh }: { board: Board, refresh: () => void })
             <p><time dateTime={item.created_at}>{clock.format(new Date(item.created_at))}</time>
               {' · '}{pending ? 'În așteptare' : item.mine ? 'Preluată de tine' : 'Preluată de un coleg'}</p>
           </div>
-          {(pending || item.mine || board.role === 'admin') && <button
+          {(pending || item.mine || board.staff_role === 'owner') && <button
             className={pending ? 'primary' : 'service-done'} disabled={saving} onClick={() => update(item)}>
             {pending ? 'Preia' : <><Check />Încheie</>}
           </button>}

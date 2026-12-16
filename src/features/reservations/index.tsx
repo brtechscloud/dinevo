@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import type { Snapshot } from '../floor/layout/types'
 import { Agenda, DayPicker } from './Agenda'
 import { Decision, ReservationEditor } from './Editor'
@@ -44,7 +45,7 @@ function Calendar({ slug, board, refresh, revision }: WorkspaceProps) {
   const [panel, edit] = useState<Panel>()
   const [message, notify] = useState('')
   const { data, error } = useAgenda(slug, day, revision, board.layout_revision)
-  const working = board.role === 'admin' || board.staff.some(person => person.mine && person.shift_since)
+  const working = can(board, 'reservations') && (board.staff_role === 'owner' || board.staff.some(person => person.mine && person.shift_since))
   const pointId = params.get('punct')
   const places = data ? placesFor(board.points, data.layout.plan) : []
   const selected = places.find(point => point.id === pointId)

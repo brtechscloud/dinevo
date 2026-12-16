@@ -3,6 +3,7 @@ import { Check, LayoutDashboard, List, Pencil, Plus } from 'lucide-react'
 import serviceArt from '../../../brand/assets/servire.svg'
 import { Dialog } from '../../shared/ui/Dialog'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { QRDialog } from '../qr/QRDialog'
 import { MediaThumbnails } from '../media'
 import { PointCard, type Panel } from './PointCard'
@@ -32,9 +33,9 @@ function Floor(props: WorkspaceProps) {
     if (point?.visit) return { kind: 'visit', id: point.id, visitId: point.visit.id }
   })
   const activeLevel = levelId || (target && drawing?.levels.find(l => l.items.some(i => i.pointId === target))?.id) || ''
-  const admin = board.role === 'admin'
+  const admin = can(board, 'layout')
   const mine = staff.find(person => person.mine)
-  const working = admin || !!mine?.shift_since
+  const working = can(board, 'service') && (board.staff_role === 'owner' || !!mine?.shift_since)
   const zones = [...new Set(points.map(p => p.zone))].sort((a, b) => a.localeCompare(b, 'ro', { numeric: true }))
   const zone = zones.includes(selected) ? selected : ''
   const bookings = nextBookings(board.bookings)
@@ -102,13 +103,13 @@ function Floor(props: WorkspaceProps) {
         <option value="">Toate zonele</option>
         {zones.map(name => <option key={name}>{name}</option>)}
       </select>
-      <select aria-label="Puncte de servire" value={filter} onChange={event => setFilter(event.target.value)}>
+      {can(board, 'service') && <select aria-label="Puncte de servire" value={filter} onChange={event => setFilter(event.target.value)}>
         <option value="">Toate punctele</option>
         <option value="free">Libere</option>
         <option value="busy">Ocupate</option>
         <option value="reserved">Rezervate acum</option>
         {mine && <option value="mine">În grija mea</option>}
-      </select>
+      </select>}
       {add}
     </div>
     {!working && <p className="floor-caption"><a href="#echipa">Începe tura</a> ca să gestionezi vizitele.</p>}
@@ -130,6 +131,7 @@ function Floor(props: WorkspaceProps) {
         </div>
         <div className="floor-grid">
           {list.map(point => <PointCard key={point.id} {...{ point, admin, working, show }}
+            service={can(board, 'service')} reservations={can(board, 'reservations')}
             booking={bookings.get(point.id)}
             requested={requested.has(point.id)} person={byId.get(point.visit?.assignee ?? '')} />)}
         </div>

@@ -96,7 +96,7 @@ export function VisitDialog({ label, visit, seats, staff, requested, working, ..
         Schimbă numărul de oaspeți
       </button>}
     </div>
-    <div className="floor-pin">PIN pentru oaspeți<strong>{visit.pin}</strong></div>
+    {visit.pin && <div className="floor-pin">PIN pentru oaspeți<strong>{visit.pin}</strong></div>}
     <label>Ospătar
       <select value={member} onChange={event => setMember(event.target.value)}>
         <option value="">Fără ospătar</option>

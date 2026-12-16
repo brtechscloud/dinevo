@@ -3,6 +3,7 @@ import { logout, SessionGate, useSession } from '../auth'
 import { Brand } from '../../shared/ui/Brand'
 import { Problem, Waiting } from '../../shared/ui/Feedback'
 import serviceArt from '../../../brand/assets/servire.svg'
+import { roleLabels } from '../../shared/permissions'
 import { previewInvite, type InviteInfo } from './api'
 import { AcceptInvite } from './JoinTeam'
 import { useAction } from './useAction'
@@ -93,7 +94,7 @@ export function InvitePage({ code }: { code: string }) {
               <button type="button" className="text-button" disabled={action.busy}
                 onClick={() => action.run(logout, signIn)}>Folosește alt cont</button>
             </> : <>
-              <p><strong>{info.name}</strong> te invită în echipă ca ospătar.</p>
+              <p><strong>{info.name}</strong> te invită în echipă ca {roleLabels[info.staff_role].toLocaleLowerCase('ro-RO')}.</p>
               <button type="button" className="primary" onClick={signIn}>Intră în cont sau înscrie-te</button>
             </>}
           </>}

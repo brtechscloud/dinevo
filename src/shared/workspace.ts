@@ -3,19 +3,22 @@ export type Venue = {
   name: string
   address: string
   role: 'admin' | 'waiter'
+  staff_role: StaffRole
+  permissions: string[]
   home: string
   organization: string
   organization_revision: string | null
   revision: string
 }
-export type Staff = { id: string, name: string, shift_since: string | null, mine: boolean }
+export type StaffRole = 'owner' | 'administrator' | 'manager' | 'gestionar' | 'bucatar' | 'barman' | 'ospatar' | 'receptioner'
+export type Staff = { id: string, name: string, shift_since: string | null, mine: boolean, role: StaffRole }
 
 export type Visit = {
   id: string
   party_size: number
   opened_at: string
   assignee: string | null
-  pin: string
+  pin: string | null
 }
 
 export type Point = {
@@ -40,6 +43,8 @@ export type ServiceRequest = {
 export type Board = {
   menu_id: string
   role: Venue['role']
+  staff_role: StaffRole
+  permissions: string[]
   points: Point[]
   staff: Staff[]
   requests: ServiceRequest[]

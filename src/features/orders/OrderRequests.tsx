@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { Dialog } from '../../shared/ui/Dialog'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { decide, pendingOrders } from './api'
 import { clock, lei, stations, subtotal, type SubmittedItem, type Submission } from './model'
 import { FeedStatus, useFeed, useSave } from './useFeed'
@@ -90,7 +91,7 @@ function Request({ order, working, refresh, done }: Props) {
 export function OrderRequests({ slug, board, revision, refresh }: WorkspaceProps) {
   const { data, error } = useFeed(pendingOrders, slug, revision)
   const [result, setResult] = useState<{ label: string, accepted: boolean }>()
-  const working = board.role === 'admin' || board.staff.some(member => member.mine && member.shift_since)
+  const working = can(board, 'service') && (board.staff_role === 'owner' || board.staff.some(member => member.mine && member.shift_since))
   return <section className="dv-section ord" aria-label="Comenzi de confirmat">
     {working ? <p>La acceptare, produsele intră în pregătire și pe nota de plată. Stocul scade conform rețetelor.</p>
       : <p><a href="#echipa">Începe tura</a> pentru a accepta sau refuza comenzi.</p>}

@@ -6,6 +6,7 @@ import { Alerts } from '../features/service/Alerts'
 import { useBoard } from '../features/service/useBoard'
 import { InvitePage, JoinTeam, pendingInvite } from '../features/team'
 import { PRODUCT_NAME } from '../shared/product'
+import { roleLabels } from '../shared/permissions'
 import { Brand } from '../shared/ui/Brand'
 import { IconButton } from '../shared/ui/IconButton'
 import { Problem, Waiting } from '../shared/ui/Feedback'
@@ -25,7 +26,7 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
   const { board, error, refresh, revision, live } = useBoard(slug, reload)
   const [hash, setHash] = useState(location.hash)
   const [expanded, setExpanded] = useState(false)
-  const page = currentSection(board?.role ?? current.role, hash || '#' + current.home)
+  const page = currentSection(board ?? current, hash || '#' + current.home)
   const Screen = page.screen
 
   useEffect(() => {
@@ -44,7 +45,7 @@ function VenueBoard({ venues, current, select, reload, logout }: Props) {
 
   if (!board) return error ? <Problem message={error} retry={refresh} /> : <Waiting />
   const me = board.staff.find(member => member.mine)
-  const role = board.role === 'admin' ? 'Administrator' : 'Ospătar'
+  const role = roleLabels[board.staff_role]
   return <div className="dv workspace" onKeyDown={e => { if (e.key === 'Escape') setExpanded(false) }}>
     <header className="workspace-header">
       <IconButton className="nav-toggle" aria-expanded={expanded} aria-controls="workspace-nav"
@@ -125,7 +126,7 @@ function Workspace({ logout, slug }: { logout: () => void, slug?: string }) {
     {venues.map(v => <a className="dv-secondary" href={'/servire/' + v.slug + location.hash} key={v.slug}>
       <Store />{v.name}{v.address && ' · ' + v.address}
     </a>)}
-    {venues.some(v => v.role === 'admin') && <a className="back" href="/admin">Administrează locațiile</a>}
+    {venues.some(v => v.staff_role === 'owner') && <a className="back" href="/admin">Administrează locațiile</a>}
     <JoinTeam joined={openLocation} />
     <button className="back" onClick={logout}><LogOut />Ieși din cont</button>
   </main>

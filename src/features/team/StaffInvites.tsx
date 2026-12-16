@@ -1,19 +1,26 @@
 import { useEffect, useState } from 'react'
 import { UserPlus } from 'lucide-react'
 import type { WorkspaceProps } from '../../shared/workspace'
-import { activeInvites, createInvite, revokeInvite, type StaffLinks } from './api'
+import type { StaffRole } from '../../shared/workspace'
+import { roleLabels, staffRoles } from '../../shared/permissions'
+import { activeInvites, createInvite, revokeInvite, type RoleTemplate, type StaffLinks } from './api'
 import { Invite } from './Invite'
 import { useAction } from './useAction'
 
 const clock = new Intl.DateTimeFormat('ro-RO', { timeStyle: 'medium' })
 
-export function StaffInvites({ slug, revision, refresh }: Pick<WorkspaceProps, 'slug' | 'revision' | 'refresh'>) {
+export function StaffInvites({ slug, revision, refresh, board, roles }: Pick<WorkspaceProps, 'slug' | 'revision' | 'refresh' | 'board'> & { roles: RoleTemplate[] }) {
   const { busy, error, run } = useAction()
   const [list, setList] = useState<StaffLinks>()
   const [readError, setReadError] = useState('')
   const [codes, setCodes] = useState<Record<string, string>>({})
   const [selected, setSelected] = useState('')
   const [version, setVersion] = useState(0)
+  const [role, setRole] = useState<StaffRole>('ospatar')
+  const assignable = staffRoles.filter(key => {
+    const template = roles.find(item => item.role === key)
+    return template && (board.staff_role === 'owner' || (key !== 'administrator' && template.permissions.every(p => board.permissions.includes(p))))
+  })
 
   useEffect(() => {
     const request = new AbortController()
@@ -40,7 +47,8 @@ export function StaffInvites({ slug, revision, refresh }: Pick<WorkspaceProps, '
 
   function generate() {
     if (!list) return
-    run(() => createInvite(slug), ({ code, ...link }) => {
+    if (!assignable.includes(role)) return
+    run(() => createInvite(slug, role), ({ code, ...link }) => {
       // Only a freshly issued token can be shared. Reloading retains revocation access.
       setCodes(previous => ({ ...previous, [link.id]: code }))
       setSelected(link.id)
@@ -61,10 +69,16 @@ export function StaffInvites({ slug, revision, refresh }: Pick<WorkspaceProps, '
   return <section className="dv-surface team-add">
     <div className="dv-tools">
       <div>
-        <h2>Invită un ospătar</h2>
+        <h2>Invită un coleg</h2>
         {list && <p>{list.name} · O singură utilizare · 15 minute</p>}
       </div>
-      <button type="button" className="primary" disabled={!list || busy} onClick={generate}>
+      <label>Rol în locație
+        <select value={role} onChange={event => setRole(event.target.value as StaffRole)}>
+          {!assignable.includes(role) && <option value={role} disabled>{roleLabels[role]}</option>}
+          {assignable.map(key => <option key={key} value={key}>{roleLabels[key]}</option>)}
+        </select>
+      </label>
+      <button type="button" className="primary" disabled={!list || busy || !assignable.includes(role)} onClick={generate}>
         <UserPlus aria-hidden /> Creează invitație
       </button>
     </div>
@@ -72,14 +86,15 @@ export function StaffInvites({ slug, revision, refresh }: Pick<WorkspaceProps, '
       <button type="button" className="text-button" onClick={() => setVersion(value => value + 1)}>Reîncarcă</button>
     </p>}
     {error && <p className="error" role="alert">{error}</p>}
-    {list?.links.map(({ id, expires }) => <div key={id} className="team-link">
+    {list?.links.map(({ id, expires, staff_role }) => <div key={id} className="team-link">
       <div className="dv-tools">
-        <strong>Invitație · {id.slice(0, 6)}</strong>
+        <strong>Invitație · {staff_role ? roleLabels[staff_role] : id.slice(0, 6)}</strong>
         <span>Expiră la {clock.format(new Date(expires))}</span>
         {codes[id] && selected !== id &&
           <button type="button" className="text-button" onClick={() => setSelected(id)}>Arată linkul</button>}
-        <button type="button" className="text-button" disabled={busy} onClick={() => revoke(id)}
-          aria-label={'Revocă invitația ' + id.slice(0, 6)}>Revocă</button>
+        {(board.staff_role === 'owner' || (!!staff_role && assignable.includes(staff_role))) &&
+          <button type="button" className="text-button" disabled={busy} onClick={() => revoke(id)}
+            aria-label={'Revocă invitația ' + id.slice(0, 6)}>Revocă</button>}
       </div>
       {codes[id] && selected === id && <Invite code={codes[id]} venue={list.name} />}
     </div>)}

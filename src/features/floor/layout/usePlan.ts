@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { WorkspaceProps } from '../../../shared/workspace'
+import { can } from '../../../shared/permissions'
 import { isSnapshot, readLayout, saveLayout } from './api'
 import { initialPlan, problem } from './model'
 import type { Plan, Snapshot } from './types'
@@ -22,7 +23,7 @@ function remember(key: string, value?: Snapshot) {
 
 export function usePlan({ slug, board, refresh }: WorkspaceProps) {
   const key = 'dinevo-layout:' + board.menu_id
-  const admin = board.role === 'admin'
+  const admin = can(board, 'layout')
   const [saved, setSaved] = useState<Snapshot>()
   const [history, setHistory] = useState<History>()
   const [parked, setParked] = useState(() => admin ? restore(key) : undefined)

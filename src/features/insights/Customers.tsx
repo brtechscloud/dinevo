@@ -1,13 +1,15 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { listCustomers } from './api'
 import { CustomerDialog } from './CustomerDialog'
 import { Pager, ReadState } from './Controls'
 import { customerCode, dateTime, lei, type Customer } from './model'
 import { useRead } from './useRead'
 
-function Directory({ slug, revision, refresh }: WorkspaceProps) {
+function Directory({ slug, revision, refresh, board }: WorkspaceProps) {
+  const finance = can(board, 'finance')
   const [term, setTerm] = useState('')
   const [query, setQuery] = useState('')
   const [page, change] = useState(0)
@@ -40,7 +42,7 @@ function Directory({ slug, revision, refresh }: WorkspaceProps) {
         <div className="dv-scroll">
           <table className="dv-table" aria-label="Clienții localului">
             <thead><tr>
-              <th>Client</th><th>Ultima vizită</th><th>Vizite</th><th>Consum achitat</th><th>Puncte</th>
+              <th>Client</th><th>Ultima vizită</th><th>Vizite</th>{finance && <th>Consum achitat</th>}<th>Puncte</th>
             </tr></thead>
             <tbody>{data.map(customer => <tr key={customer.ref}>
               <td><button className="text-button" type="button" onClick={() => {
@@ -49,7 +51,7 @@ function Directory({ slug, revision, refresh }: WorkspaceProps) {
                 {customer.nickname && <small>{customerCode(customer)}</small>}
               </td>
               <td>{dateTime(customer.last_seen)}<small>{customer.last_point}</small></td>
-              <td>{customer.visits}</td><td>{lei(customer.paid_bani)}</td><td>{customer.available_points}</td>
+              <td>{customer.visits}</td>{finance && <td>{lei(customer.paid_bani)}</td>}<td>{customer.available_points}</td>
             </tr>)}</tbody>
           </table>
         </div>
@@ -58,7 +60,7 @@ function Directory({ slug, revision, refresh }: WorkspaceProps) {
         : 'Primul client care se autentifică și introduce codul de la masă va apărea aici.'}</p>}
       <Pager page={page} change={change} total={data[0]?.total_rows ?? 0} size={25} />
     </>}
-    {selected && <CustomerDialog slug={slug} customer={selected} revision={revision}
+    {selected && <CustomerDialog slug={slug} customer={selected} revision={revision} finance={finance}
       close={() => select(undefined)} saved={() => {
         select(undefined)
         setSaved(true)
@@ -69,6 +71,6 @@ function Directory({ slug, revision, refresh }: WorkspaceProps) {
 }
 
 export function Customers(props: WorkspaceProps) {
-  return props.board.role === 'admin'
-    ? <Directory key={props.slug} {...props} /> : <p>Doar administratorul poate vedea fișele clienților.</p>
+  return can(props.board, 'customers')
+    ? <Directory key={props.slug} {...props} /> : <p>Nu ai acces la fișele clienților.</p>
 }

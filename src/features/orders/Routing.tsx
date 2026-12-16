@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Dialog } from '../../shared/ui/Dialog'
 import { IconButton } from '../../shared/ui/IconButton'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { asLei } from '../menu/model'
 import { routes, setRouting } from './api'
 import { lei, parseAmount, stations, type Route, type Station } from './model'
@@ -87,7 +88,7 @@ export function Routing({ slug, board, refresh, revision }: WorkspaceProps) {
   const [editing, setEditing] = useState<Route | null>(null)
   const [search, setSearch] = useState('')
   const [station, setStation] = useState('')
-  if (board.role !== 'admin') return <p>Doar administratorul poate schimba stațiile și opțiunile.</p>
+  if (!can(board, 'catalog')) return <p>Nu ai acces la configurarea catalogului.</p>
   if (!data) return <FeedStatus error={error} refresh={refresh} />
   if (!data.length) return <p className="dv-surface">Adaugă produse în catalog ca să alegi unde se pregătesc.</p>
   const term = normalize(search)

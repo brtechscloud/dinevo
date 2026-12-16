@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
 import { Dialog } from '../../shared/ui/Dialog'
+import { roleLabels } from '../../shared/permissions'
 import { joinStaff, previewInvite, type InviteInfo } from './api'
 import { useAction } from './useAction'
 
@@ -17,7 +18,7 @@ export function AcceptInvite({ joined, code, info, action }: Acceptance) {
   }
 
   return <form className="edit-form" onSubmit={submit} autoComplete="off" onChange={clear}>
-    <p>Vei lucra ca ospătar la <strong>{info.name}</strong>.</p>
+    <p>Vei lucra ca {roleLabels[info.staff_role].toLocaleLowerCase('ro-RO')} la <strong>{info.name}</strong>.</p>
     <label>Nume afișat
       <input required name="name" pattern=".*\S.*" maxLength={60} disabled={busy} />
     </label>

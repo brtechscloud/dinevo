@@ -17,8 +17,8 @@ export function App() {
   }
   if (route?.[1] === 'admin' && import.meta.env.MODE !== 'phone') {
     return <Suspense fallback={<Waiting />}>
-      <Account>{(initial, logout) => <Locations key={initial} slug={route[2]} logout={logout}>
-        {slug => <MenuPage key={slug} slug={slug} onLogout={logout} />}
+      <Account existingOnly={!!route[2]}>{(initial, logout) => <Locations key={initial} slug={route[2]} logout={logout}>
+        {(slug, owner) => <MenuPage key={slug} slug={slug} onLogout={logout} canRenameVenue={owner} />}
       </Locations>}</Account>
     </Suspense>
   }

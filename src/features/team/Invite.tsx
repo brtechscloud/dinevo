@@ -7,7 +7,7 @@ export function Invite({ code, venue }: { code: string, venue: string }) {
   const codeField = useRef<HTMLInputElement>(null)
   const url = new URL('/servire#invitatie=' + code, location.origin).href
   const title = 'Invitație în echipă · ' + venue
-  const text = `Te invit în echipa ${venue}, ca ospătar. Deschide invitația și confirmă din contul tău.`
+  const text = `Te invit în echipa ${venue}. Deschide invitația și confirmă rolul din contul tău.`
   const body = encodeURIComponent(text + '\n' + url)
   const native = typeof navigator.share === 'function'
 

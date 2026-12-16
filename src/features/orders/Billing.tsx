@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Dialog } from '../../shared/ui/Dialog'
 import type { Point, Visit, WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { clearCart, visitBill } from './api'
 import { clock, lei, methods, statusLabel, type Bill } from './model'
 import { PaymentDialog } from './PaymentDialog'
@@ -101,7 +102,7 @@ export function Billing({ board, revision, refresh }: WorkspaceProps) {
   const occupied = board.points.filter((point): point is Occupied => point.visit !== null)
   if (!occupied.length) return <p className="dv-surface" role="status">Momentan nu sunt puncte de servire ocupate.</p>
   const point = occupied.find(item => item.visit.id === selected) ?? occupied[0]
-  const canSettle = board.role === 'admin' || board.staff.some(member => member.mine && member.shift_since)
+  const canSettle = can(board, 'billing') && (board.staff_role === 'owner' || board.staff.some(member => member.mine && member.shift_since))
   return <section className="dv-section ord">
     <label className="ord-picker">Punct de servire
       <select value={point.visit.id} onChange={event => setSelected(event.target.value)}>

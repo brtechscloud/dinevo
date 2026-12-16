@@ -5,13 +5,14 @@ import { Problem, Waiting } from '../../shared/ui/Feedback'
 import { IconButton } from '../../shared/ui/IconButton'
 import { PRODUCT_NAME } from '../../shared/product'
 import type { Venue } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { listVenues } from '../service'
 import { destinations, listCompanies, type Company, type Edit } from './api'
 import { Companies } from './Companies'
 import { LocationEditor } from './LocationEditor'
 import './locations.css'
 
-type Props = { slug?: string, children: (slug: string) => ReactNode, logout: () => void }
+type Props = { slug?: string, children: (slug: string, owner: boolean) => ReactNode, logout: () => void }
 
 function LocationRow({ venue, company, edit }: { venue: Venue, company?: Company, edit: () => void }) {
   const path = '/servire/' + venue.slug
@@ -67,7 +68,7 @@ export default function Locations({ slug, children, logout }: Props) {
     const { signal } = controller
     listVenues(signal).then(data => {
       if (signal.aborted) return
-      setVenues(data.filter(v => v.role === 'admin'))
+      setVenues(data.filter(v => slug ? can(v, 'catalog') : v.staff_role === 'owner'))
       if (!slug) document.title = 'Locații · ' + PRODUCT_NAME
     }).catch(() => {
       if (!signal.aborted) setError('Nu am putut încărca locațiile.')
@@ -101,7 +102,7 @@ export default function Locations({ slug, children, logout }: Props) {
     return <main className="message dv"><Brand /><p>Nu ai acces la administrarea acestei locații.</p>
       <a className="primary" href="/admin">Locațiile mele</a></main>
   }
-  if (slug) return children(slug)
+  if (slug) return children(slug, venues.find(v => v.slug === slug)?.staff_role === 'owner')
   const assigned = new Map(companies?.flatMap(company => company.locations.map(id => [id, company] as const)))
 
   return <div className="dv locations">

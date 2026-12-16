@@ -9,11 +9,12 @@ type Props = {
   slug: string
   customer: Customer
   revision: number
+  finance: boolean
   close: () => void
   saved: () => void
 }
 
-function History({ slug, customer, revision }: Pick<Props, 'slug' | 'customer' | 'revision'>) {
+function History({ slug, customer, revision, finance }: Pick<Props, 'slug' | 'customer' | 'revision' | 'finance'>) {
   const [page, change] = useState(0)
   const read = useCallback((signal: AbortSignal) =>
     orderHistory(slug, customer.ref, page, signal), [slug, customer.ref, page])
@@ -24,7 +25,7 @@ function History({ slug, customer, revision }: Pick<Props, 'slug' | 'customer' |
     {data && <>
       {!data.length && <p>Clientul nu a trimis comenzi.</p>}
       {data.map(order => <article key={order.order_id}>
-        <div><strong>{order.point_label}</strong><strong>{lei(order.total_bani)}</strong></div>
+        <div><strong>{order.point_label}</strong>{finance && <strong>{lei(order.total_bani)}</strong>}</div>
         <p>{order.items}</p>
         <small>{dateTime(order.ordered_at)} · {order.settled ? 'Vizită închisă' : 'Vizită activă'}</small>
       </article>)}
@@ -33,7 +34,7 @@ function History({ slug, customer, revision }: Pick<Props, 'slug' | 'customer' |
   </section>
 }
 
-export function CustomerDialog({ slug, customer, revision, close, saved }: Props) {
+export function CustomerDialog({ slug, customer, revision, finance, close, saved }: Props) {
   const [nickname, setNickname] = useState(customer.nickname)
   const [notes, setNotes] = useState(customer.preferences)
   const [spend, setSpend] = useState('')
@@ -80,6 +81,6 @@ export function CustomerDialog({ slug, customer, revision, close, saved }: Props
         {busy ? 'Se salvează…' : points > 0 ? 'Salvează și scade ' + points + (points === 1 ? ' punct' : ' puncte') : 'Salvează fișa'}
       </button>
     </form>
-    <History slug={slug} customer={customer} revision={revision} />
+    <History slug={slug} customer={customer} revision={revision} finance={finance} />
   </Dialog>
 }

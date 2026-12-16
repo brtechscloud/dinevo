@@ -18,9 +18,9 @@ const GuestService = lazy(() => import('../features/guest').then(module => ({ de
 const GuestOrder = lazy(() => import('../features/ordering').then(module => ({ default: module.GuestOrder })))
 const GuestBooking = lazy(() => import('../features/booking').then(module => ({ default: module.GuestBooking })))
 
-type Props = { slug: string, onLogout?: () => void, pointId?: string }
+type Props = { slug: string, onLogout?: () => void, pointId?: string, canRenameVenue?: boolean }
 
-export function MenuPage({ slug, onLogout, pointId }: Props) {
+export function MenuPage({ slug, onLogout, pointId, canRenameVenue }: Props) {
   const { menu, error, refreshing, refresh } = useMenu(slug, Boolean(onLogout))
   const [category, select] = useState<string>()
   const [query, search] = useState('')
@@ -57,7 +57,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
   }
 
   return <>
-    <MenuHeader menu={menu} onQR={() => setTarget({kind: 'qr'})} onLogout={onLogout} />
+    <MenuHeader menu={menu} onQR={() => setTarget({kind: 'qr'})} onLogout={onLogout} canManageLocations={canRenameVenue} />
     <main className="wrap menu">
       {!onLogout && !pointId && <Suspense fallback={null}><GuestBooking slug={slug} /></Suspense>}
       {pointId && <Suspense fallback={null}><GuestService slug={slug} pointId={pointId} /></Suspense>}
@@ -77,7 +77,7 @@ export function MenuPage({ slug, onLogout, pointId }: Props) {
         <button className="primary" disabled={!categories.length} aria-disabled={locked || !categories.length}
           onClick={() => edit({kind: 'product', categoryId: current})}><Plus />Adaugă produs</button>
         <button aria-disabled={locked} onClick={() => edit({kind: 'categories'})}><ListTree />Categorii</button>
-        <button aria-disabled={locked} onClick={() => edit({kind: 'venue'})}><Store />Nume local</button>
+        {canRenameVenue && <button aria-disabled={locked} onClick={() => edit({kind: 'venue'})}><Store />Nume local</button>}
       </div>}
       {categories.length > 0 && <CategoryFilter categories={categories} selected={current} select={select} />}
       <MediaThumbnails slug={slug} kind="product" revision={menu.revision}>
