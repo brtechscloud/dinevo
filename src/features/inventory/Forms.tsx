@@ -11,11 +11,12 @@ type Props = {
   slug: string
   editor: Editor
   ingredients: IngredientIndex
+  canViewCosts: boolean
   close: () => void
   saved: (message: string) => void
 }
 
-function StockFields({ item }: {item?: Ingredient}) {
+function StockFields({ item, canViewCosts }: {item?: Ingredient, canViewCosts: boolean}) {
   const [unit, setUnit] = useState(item?.unit ?? 'kg')
   return <>
     {item
@@ -38,11 +39,11 @@ function StockFields({ item }: {item?: Ingredient}) {
     </div>
     {item
       ? <label>Motiv<input name="reason" maxLength={100} required defaultValue="Inventar fizic" /></label>
-      : <label>Cost inițial (lei/{unit})<input name="cost" inputMode="decimal" placeholder="Opțional" /></label>}
+      : canViewCosts && <label>Cost inițial (lei/{unit})<input name="cost" inputMode="decimal" placeholder="Opțional" /></label>}
   </>
 }
 
-function LineFields({ ingredients, recipe }: {ingredients: IngredientIndex, recipe?: Part[]}) {
+function LineFields({ ingredients, recipe, canViewCosts }: {ingredients: IngredientIndex, recipe?: Part[], canViewCosts: boolean}) {
   const [lines, setLines] = useState<Part[]>(recipe ?? [])
   const unused = [...ingredients.values()].filter(item => !lines.some(line => line.ingredient_id === item.id))
   const [selected, select] = useState('')
@@ -66,7 +67,7 @@ function LineFields({ ingredients, recipe }: {ingredients: IngredientIndex, reci
           <label>Cantitate ({item.unit})
             <input required name="quantity" inputMode="decimal" defaultValue={line.quantity ? qty(line.quantity) : ''} />
           </label>
-          {recipe ? <p>{money(item.unit_bani)}{item.unit_bani !== null && '/' + item.unit}</p> :
+          {recipe ? canViewCosts && <p>{money(item.unit_bani)}{item.unit_bani !== null && '/' + item.unit}</p> :
             <label>Preț (lei/{item.unit})
               <input required name="price" inputMode="decimal" defaultValue={item.unit_bani === null ? '' : asLei(item.unit_bani)} />
             </label>}
@@ -84,13 +85,13 @@ function LineFields({ ingredients, recipe }: {ingredients: IngredientIndex, reci
   </>
 }
 
-function Receipt({ editor, ingredients }: {editor: Extract<Editor, {kind: 'resolve'}>, ingredients: IngredientIndex}) {
+function Receipt({ editor, ingredients, canViewCosts }: {editor: Extract<Editor, {kind: 'resolve'}>, ingredients: IngredientIndex, canViewCosts: boolean}) {
   const { order, receive } = editor
   return <>
-    <strong>{order.supplier} · {money(totalCost(order.lines, ingredients))}</strong>
+    <strong>{order.supplier}{canViewCosts && ' · ' + money(totalCost(order.lines, ingredients))}</strong>
     {order.lines.map(line => {
       const item = ingredients.get(line.ingredient_id)!
-      return <p key={item.id}>{item.name} · {qty(line.quantity)} {item.unit} × {money(line.unit_bani)}/{item.unit}</p>
+      return <p key={item.id}>{item.name} · {qty(line.quantity)} {item.unit}{canViewCosts && ` × ${money(line.unit_bani)}/${item.unit}`}</p>
     })}
     <p>{receive ? 'Confirmă doar dacă ai primit toate cantitățile. Actualizăm stocurile și ultimele prețuri de achiziție.'
       : 'Comanda va fi anulată. Stocurile rămân neschimbate.'}</p>
@@ -151,7 +152,7 @@ function title(editor: Editor) {
   }
 }
 
-export function InventoryDialog({ slug, editor, ingredients, close, saved }: Props) {
+export function InventoryDialog({ slug, editor, ingredients, canViewCosts, close, saved }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const requestId = useRequestId()
@@ -174,9 +175,9 @@ export function InventoryDialog({ slug, editor, ingredients, close, saved }: Pro
     <form onSubmit={save} className="edit-form">
       <fieldset disabled={busy} className="inv-fields">
         {(editor.kind === 'new' || editor.kind === 'count') &&
-          <StockFields item={editor.kind === 'count' ? editor.ingredient : undefined} />}
+          <StockFields item={editor.kind === 'count' ? editor.ingredient : undefined} canViewCosts={canViewCosts} />}
         {(editor.kind === 'recipe' || editor.kind === 'purchase') &&
-          <LineFields ingredients={ingredients} recipe={editor.kind === 'recipe' ? editor.product.recipe : undefined} />}
+          <LineFields ingredients={ingredients} recipe={editor.kind === 'recipe' ? editor.product.recipe : undefined} canViewCosts={canViewCosts} />}
         {editor.kind === 'availability' && <>
           <p>Acum · {stockReason(editor.product, ingredients)}</p>
           <label className="stock"><input type="checkbox" name="automatic" defaultChecked={editor.product.auto_stock} />
@@ -184,7 +185,7 @@ export function InventoryDialog({ slug, editor, ingredients, close, saved }: Pro
           <p>Produsul apare epuizat dacă lipsește un ingredient pentru o porție. Revine automat după aprovizionare.</p>
           <p>Oprirea manuală din meniu are prioritate. Fără rețetă, disponibilitatea se stabilește manual.</p>
         </>}
-        {editor.kind === 'resolve' && <Receipt editor={editor} ingredients={ingredients} />}
+        {editor.kind === 'resolve' && <Receipt editor={editor} ingredients={ingredients} canViewCosts={canViewCosts} />}
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="primary" disabled={busy}>{busy ? 'Se salvează…' : action}</button>

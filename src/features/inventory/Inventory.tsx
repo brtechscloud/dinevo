@@ -1,23 +1,52 @@
 import { useEffect, useState } from 'react'
+import { can, canAny } from '../../shared/permissions'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { Procurement } from '../procurement'
+import { LossDialog } from '../overview'
 import { addIngredient, overview } from './api'
 import { InventoryDialog } from './Forms'
 import { Invoices } from './invoices/Invoices'
-import { List, sections, type Section } from './Lists'
+import { List, sections, type InventoryAccess, type Section } from './Lists'
 import type { Editor, Ingredient, Overview } from './model'
 import './inventory.css'
 
 export function Inventory(props: WorkspaceProps) {
-  if (props.board.role !== 'admin') return <p>Doar administratorul poate gestiona stocurile.</p>
-  return <InventoryPanel key={props.slug} {...props} />
+  if (!canAny(props.board, ['stock', 'receive', 'supply'])) return <p>Nu ai acces la gestiune în această locație.</p>
+  return <InventoryPanel key={props.slug + ':' + [...props.board.permissions].sort().join(',')} {...props} />
 }
 
-function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
+function InventoryPanel(props: WorkspaceProps) {
+  const { slug, revision, refresh, board } = props
+  const access: InventoryAccess = {
+    stock: can(board, 'stock'),
+    receive: can(board, 'receive'),
+    supply: can(board, 'supply'),
+    costs: can(board, 'costs'),
+    finance: can(board, 'finance'),
+  }
+  const availableSections = sections.filter(label =>
+    label === 'Facturi' ? access.receive :
+      label === 'Aprovizionare' ? access.supply || access.receive : access.stock)
+  const initialSection = () => location.hash.startsWith('#stoc?tab=facturi') && access.receive
+    ? 'Facturi' : availableSections[0]
   const [data, setData] = useState<Overview>()
-  const [section, setSection] = useState<Section>(() => location.hash.startsWith('#stoc?tab=facturi') ? 'Facturi' : 'Ingrediente')
+  const [selected, setSection] = useState<Section>(initialSection)
+  const section = availableSections.includes(selected) ? selected : availableSections[0]
   const [editor, edit] = useState<Editor>()
+  const [recordingLoss, setRecordingLoss] = useState(false)
   const [error, setError] = useState(false)
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    function followInventoryLink() {
+      if (!location.hash.startsWith('#stoc')) return
+      const query = new URLSearchParams(location.hash.split('?')[1] ?? '')
+      setSection(query.get('tab') === 'facturi' && access.receive
+        ? 'Facturi' : access.stock ? 'Ingrediente' : 'Aprovizionare')
+    }
+    window.addEventListener('hashchange', followInventoryLink)
+    return () => window.removeEventListener('hashchange', followInventoryLink)
+  }, [access.receive, access.stock])
 
   useEffect(() => {
     const request = new AbortController()
@@ -51,9 +80,19 @@ function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
     return item
   }
   const ingredients = new Map(data?.ingredients.map(item => [item.id, item]))
+  function receiveOrder(id: string) {
+    const order = data?.purchases.find(item => item.id === id && item.status === 'open')
+    if (!order) {
+      setMessage('Comanda s-a schimbat. Verifică lista actualizată.')
+      refresh()
+      return
+    }
+    setMessage('')
+    edit({ kind: 'resolve', order, receive: true })
+  }
   return <div className="dv-section inv-panel">
     <div className="dv-tools" role="group" aria-label="Secțiuni gestiune">
-      {sections.map(label => <button key={label} aria-pressed={section === label}
+      {availableSections.map(label => <button key={label} aria-pressed={section === label}
         className={section === label ? 'primary' : 'dv-secondary'}
         onClick={() => {
           setSection(label)
@@ -69,12 +108,30 @@ function InventoryPanel({ slug, revision, refresh }: WorkspaceProps) {
     {!data && !error && <p role="status">Se încarcă gestiunea…</p>}
     {data && <div className="dv-surface dv-section">
       {section === 'Facturi'
-        ? <Invoices revision={revision} slug={slug} receipts={data.invoices} ingredients={ingredients} createIngredient={createIngredient}
+        ? <Invoices revision={revision} slug={slug} owner={board.role === 'admin'} canReceive={access.receive}
+          canViewCosts={access.costs} receipts={data.invoices} ingredients={ingredients} createIngredient={createIngredient}
           saved={saved} clear={() => setMessage('')} />
-        : <List section={section} data={data} ingredients={ingredients}
-          edit={choice => { setMessage(''); edit(choice) }} />}
+        : <>
+          {section === 'Aprovizionare' && access.supply &&
+            <Procurement {...props} onReceive={access.receive ? receiveOrder : undefined} />}
+          {section === 'Ingrediente' && access.stock && !!data.ingredients.length &&
+            <div className="inv-row">
+              <button className="dv-secondary" onClick={() => { setMessage(''); setRecordingLoss(true) }}>
+                Înregistrează pierdere
+              </button>
+            </div>}
+          <List section={section} data={data} ingredients={ingredients} access={access}
+            edit={choice => { setMessage(''); edit(choice) }} />
+        </>}
+      {recordingLoss && access.stock && <LossDialog slug={slug}
+        ingredients={data.ingredients.map(item => ({ id: item.id, name: item.name, unit: item.unit, stock: String(item.stock) }))}
+        close={() => setRecordingLoss(false)} saved={() => {
+          setRecordingLoss(false)
+          setMessage('Pierderea a fost înregistrată în fișa de stoc.')
+          refresh()
+        }} />}
       {editor && <InventoryDialog editor={editor} slug={slug} ingredients={ingredients}
-        close={() => edit(undefined)} saved={saved} />}
+        canViewCosts={access.costs} close={() => edit(undefined)} saved={saved} />}
     </div>}
   </div>
 }

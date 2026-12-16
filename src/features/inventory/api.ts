@@ -4,7 +4,7 @@ import type { Ingredient, Invoice, Line, Overview, Part } from './model'
 
 const failures: Record<string, string> = {
   '23505': 'Ingredientul există deja. Folosește o singură linie pentru fiecare ingredient.',
-  '42501': 'Doar administratorul localului poate gestiona stocurile.',
+  '42501': 'Nu ai permisiunea necesară pentru această operațiune în locația selectată.',
   '40001': 'Stocul sau comanda s-a schimbat. Închide formularul și verifică datele actuale.',
   P0002: 'Produsul nu mai există. Reîncarcă lista.',
   PT409: 'Meniul s-a schimbat. Închide formularul și verifică produsul din nou.',

@@ -75,13 +75,6 @@ export async function allocate(bill: ReturnType<typeof prepareBill>, requestId: 
   return data
 }
 
-export async function confirmDelivery(slug: string, id: string, lines: Arrival[], requestId: string) {
-  const { data, error } = await db.rpc('confirm_bill_delivery', {
-    venue_slug: slug, delivery_id: id, lines, request_id: requestId,
-  })
-  if (error || !data) throw new Error(failure(error?.code))
-}
-
 export async function receiveDelivery(slug: string, id: string, lines: Arrival[], receivedOn: string, requestId: string) {
   const { data, error } = await db.rpc('confirm_bill_receipt', {
     venue_slug: slug, delivery_id: id, lines, received_on: receivedOn, request_id: requestId,
