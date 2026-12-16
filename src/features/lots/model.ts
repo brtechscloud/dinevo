@@ -2,7 +2,7 @@ import type { LotBalance, LotWorkspace } from '../../shared/api/lots'
 
 export type LotStatus = 'expired' | 'soon' | 'valid' | 'undated' | 'empty'
 export const statusLabels: Record<LotStatus, string> = {
-  expired: 'Expirat · blocat', soon: 'Expiră curând', valid: 'În termen', undated: 'Fără termen', empty: 'Fără stoc'
+  expired: 'Expirat · blocat', soon: 'Expiră curând', valid: 'În termen', undated: 'Dată necunoscută', empty: 'Fără stoc'
 }
 
 export function daysUntil(date: string, today: string) {

@@ -22,6 +22,17 @@ begin
         order by l.expires_on nulls last,l.received_on,l.id,s.name)
       from qr_service.lot_balances b join qr_service.stock_lots l on l.id=b.lot_id
       join qr_service.stock_stores s on s.id=b.store_id where s.venue=v),'[]'),
+    -- A split can span venues. Only expose quantities that the caller can
+    -- independently read, never another venue's ledger or costs.
+    'other_stores',coalesce((select jsonb_agg(jsonb_build_object(
+        'lot_id',b.lot_id,'store_id',s.id,'label',m.name||' · '||s.name,'quantity',b.quantity)
+        order by m.name,s.name)
+      from qr_service.lot_balances b join qr_service.stock_stores s on s.id=b.store_id
+      join public.menus m on m.id=s.venue
+      where s.venue<>v and b.quantity>0 and qr_service.can_venue(s.venue,'stock')
+        and exists(select from qr_service.lot_balances local_balance
+          join qr_service.stock_stores local_store on local_store.id=local_balance.store_id
+          where local_balance.lot_id=b.lot_id and local_store.venue=v)),'[]'),
     'movements',coalesce((select jsonb_agg(jsonb_build_object(
         'store_id',m.store_id,'ingredient_id',m.ingredient_id,'lot_id',m.lot_id,
         'kind',m.kind,'ref',m.ref,'delta',m.delta,'balance',m.balance,'reason',m.reason,

@@ -31,7 +31,7 @@
 .lots-movements small { display: block; color: var(--subtle); font-size: var(--type-small) }
 .lots-filters {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 .lots-filters label { display: grid; min-width: 0; gap: var(--space-1); font-size: var(--type-small); font-weight: 650 }
@@ -75,7 +75,7 @@
 .lots-history section { display: grid; gap: var(--space-2) }
 .lots-facts { margin: 0; display: grid; gap: var(--space-2); font-size: var(--type-small) }
 .lots-facts > div { display: flex; justify-content: space-between; gap: var(--space-3) }
-.lots-facts dt { color: var(--subtle) }
+.lots-facts dt { flex-shrink: 0; color: var(--subtle) }
 .lots-facts dd { margin: 0; text-align: right }
 .lots-move-amount { text-align: right; white-space: nowrap }
 .lots-error { color: var(--danger) }
@@ -84,8 +84,7 @@
   .lots-actions { justify-content: end }
 }
 @container (max-width: 34rem) {
-  .lots-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
-  .lots-filters label:first-child { grid-column: 1 / -1 }
+  .lots-filters { grid-template-columns: 1fr }
   .lots-row { padding: var(--space-3); gap: var(--space-2) }
   .lots-identity { grid-column: 1 / -1 }
   .lots-quantity { grid-column: 1 / -1 }

@@ -11,7 +11,7 @@ type Selection = { type: 'history' | 'stocktake' | 'loss', store: string, ingred
 type Filter = 'all' | 'alerts' | LotStatus
 const filters: Record<Filter, string> = {
   all: 'Toate', alerts: 'Alerte de expirare', expired: 'Expirate', soon: 'Expiră în 2 zile',
-  valid: 'În termen', undated: 'Fără termen', empty: 'Fără stoc'
+  valid: 'În termen', undated: 'Dată necunoscută', empty: 'Fără stoc'
 }
 
 function statusText(row: LotBalance, today: string) {
@@ -36,6 +36,7 @@ function LotsPanel({ slug, revision, refresh }: Props) {
   const [store, setStore] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  const [until, setUntil] = useState('')
   const [includeEmpty, setIncludeEmpty] = useState(false)
   const [selection, select] = useState<Selection>()
   const [notice, setNotice] = useState('')
@@ -68,6 +69,7 @@ function LotsPanel({ slug, revision, refresh }: Props) {
   const query = normalize(search)
   const visible = data && maps ? scoped.filter(row => {
     const status = statusOf(row, data.today)
+    if (until && (!row.expires_on || row.expires_on > until)) return false
     if (status === 'empty' && !includeEmpty && filter !== 'empty') return false
     if (filter === 'alerts' ? status !== 'expired' && status !== 'soon' : filter !== 'all' && status !== filter) return false
     return !query || normalize([maps.ingredients.get(row.ingredient_id)?.name, maps.stores.get(row.store_id),
@@ -83,7 +85,7 @@ function LotsPanel({ slug, revision, refresh }: Props) {
   function saved() {
     select(undefined); setNotice('Operațiunea a fost înregistrată.'); retry(n => n + 1); refresh()
   }
-  function reset() { setSearch(''); setStore(''); setFilter('all'); setIncludeEmpty(false) }
+  function reset() { setUntil(''); setSearch(''); setStore(''); setFilter('all'); setIncludeEmpty(false) }
 
   return <section className="lots-panel dv-section" aria-label="Loturi și expirări">
     <div className="lots-heading"><div><h2>Loturi și expirări</h2><p>Stoc pe gestiuni, în ordinea expirării.</p></div>
@@ -93,7 +95,11 @@ function LotsPanel({ slug, revision, refresh }: Props) {
     {error && <div role="alert" className="lots-error"><span>{error}</span><button className="text-button" onClick={() => retry(n => n + 1)}>Reîncearcă</button></div>}
     {!data && !error && <p role="status">Se încarcă loturile…</p>}
     {data && maps && <>
-      <button type="button" className="lots-alert" data-active={filter === 'alerts'} onClick={() => setFilter(filter === 'alerts' ? 'all' : 'alerts')}
+      <button type="button" className="lots-alert" data-active={filter === 'alerts'} onClick={() => {
+        setUntil('')
+        setSearch('')
+        setFilter(filter === 'alerts' ? 'all' : 'alerts')
+      }}
         aria-pressed={filter === 'alerts'}>
         <AlertTriangle aria-hidden /><span><strong>{alerts} {alerts === 1 ? 'lot cu alertă' : 'loturi cu alertă'}</strong>
           <small>Expirate sau cu termen în următoarele 2 zile</small></span>
@@ -107,17 +113,18 @@ function LotsPanel({ slug, revision, refresh }: Props) {
         <label>Termen<select value={filter} onChange={event => setFilter(event.target.value as Filter)}>
           {Object.entries(filters).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
         </select></label>
+        <label>Expiră până la<input type="date" value={until} onChange={event => setUntil(event.target.value)} /></label>
       </div>
       <label className="lots-check"><input type="checkbox" checked={includeEmpty || filter === 'empty'}
         disabled={filter === 'empty'} onChange={event => setIncludeEmpty(event.target.checked)} />Include loturile fără stoc</label>
-      <p className="lots-count" role="status">{visible.length} {visible.length === 1 ? 'rând' : 'rânduri'} · Expirarea de azi este încă valabilă.</p>
+      <p className="lots-count" role="status">{visible.length} {visible.length === 1 ? 'rând' : 'rânduri'} · Loturile sunt utilizabile inclusiv în ziua expirării.</p>
       {visible.length ? <ul className="lots-list">{visible.map(row => {
         const ingredient = maps.ingredients.get(row.ingredient_id)
         const status = statusOf(row, data.today)
         return <li className="lots-row" key={keyOf(row)}>
           <div className="lots-identity"><strong>{ingredient?.name ?? 'Ingredient'}</strong>
             <small>{lotName(row)} · {maps.stores.get(row.store_id) ?? 'Gestiune'}</small>
-            <small>{originLabel(row.origin)}{row.document && ' · ' + row.document}{row.supplier && ' · ' + row.supplier}</small>
+            <small>{originLabel(row.origin)}{row.document && ' · ' + row.document}{row.supplier && !row.document?.includes(row.supplier) && ' · ' + row.supplier}</small>
           </div>
           <div className="lots-quantity"><strong>{quantityLabel(row.quantity)} {ingredient?.unit ?? ''}</strong>
             <small>Expirare · {dateLabel(row.expires_on)}</small>
@@ -138,7 +145,7 @@ function LotsPanel({ slug, revision, refresh }: Props) {
         <ul className="lots-splits">{(data.transit ?? []).filter(row => !store || row.store_id === store).map((row, i) => {
           const ingredient = maps.ingredients.get(row.ingredient_id)
           const lot = data.balances.find(b => b.lot_id === row.lot_id)
-          return <li key={row.ref ?? i}><span><strong>{ingredient?.name ?? 'Ingredient'} · {lot ? lotName(lot) : 'Lot'}</strong>
+          return <li key={row.lot_id + ':' + (row.ref ?? i)}><span><strong>{ingredient?.name ?? 'Ingredient'} · {lot ? lotName(lot) : 'Lot'}</strong>
             <small>{maps.stores.get(row.store_id) ?? 'Gestiune'} → {row.destination} · {dateLabel(row.created_at)}</small></span>
             <strong>{quantityLabel(row.quantity)} {ingredient?.unit ?? ''}</strong></li>
         })}</ul>

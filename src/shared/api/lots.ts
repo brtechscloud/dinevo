@@ -39,6 +39,7 @@ export type LotWorkspace = {
   stores: LotStore[]
   ingredients: LotIngredient[]
   balances: LotBalance[]
+  other_stores: { lot_id: string, store_id: string, label: string, quantity: number }[]
   movements: LotMovement[]
   transit?: LotTransit[]
 }
@@ -47,7 +48,7 @@ export async function lotWorkspace(slug: string, signal: AbortSignal): Promise<L
   const { data, error } = await db.rpc('lot_workspace', { venue_slug: slug }).abortSignal(signal)
   if (error || !data || typeof data !== 'object' || Array.isArray(data) ||
     typeof data.today !== 'string' || !Array.isArray(data.stores) ||
-    !Array.isArray(data.ingredients) || !Array.isArray(data.balances) || !Array.isArray(data.movements)) {
+    !Array.isArray(data.ingredients) || !Array.isArray(data.balances) || !Array.isArray(data.other_stores) || !Array.isArray(data.movements)) {
     throw new Error('Nu am putut încărca loturile acestei locații.')
   }
   return data as unknown as LotWorkspace

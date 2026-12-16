@@ -10,7 +10,7 @@ const movementNames: Record<string, string> = {
 }
 const origins: Record<string, string> = {
   opening: 'Sold inițial', receipt: 'Recepție', transfer: 'Transfer', count: 'Inventar',
-  purchase: 'Achiziție', legacy: 'Sold anterior'
+  purchase: 'Achiziție', invoice: 'Factură directă', legacy_transfer: 'Transfer anterior'
 }
 export function originLabel(origin: string) { return origins[origin] ?? origin }
 
@@ -19,6 +19,7 @@ export function LotHistory({ balance, data, close }: { balance: LotBalance, data
   const { stores, ingredients } = lookup(data)
   const ingredient = ingredients.get(balance.ingredient_id)
   const splits = data.balances.filter(row => row.lot_id === balance.lot_id && row.ingredient_id === balance.ingredient_id).sort(fefo)
+  const remote = data.other_stores.filter(row => row.lot_id === balance.lot_id)
   const movements = data.movements.filter(row => row.lot_id === balance.lot_id && row.ingredient_id === balance.ingredient_id
     && (allStores || row.store_id === balance.store_id)).sort((a, b) => b.recorded_at.localeCompare(a.recorded_at))
   const transit = (data.transit ?? []).filter(row => row.lot_id === balance.lot_id && row.ingredient_id === balance.ingredient_id)
@@ -32,13 +33,15 @@ export function LotHistory({ balance, data, close }: { balance: LotBalance, data
         <div><dt>Recepționat</dt><dd>{dateLabel(balance.received_on)}</dd></div>
         <div><dt>Origine</dt><dd>{originLabel(balance.origin)}</dd></div>
         <div><dt>Furnizor</dt><dd>{balance.supplier || '—'}</dd></div>
-        <div><dt>Document</dt><dd>{balance.document || '—'}</dd></div>
+        <div><dt>Document</dt><dd>{balance.document?.split(' · ' + balance.supplier)[0] || '—'}</dd></div>
         {data.costs && <div><dt>Cost unitar</dt><dd>{balance.unit_bani == null ? 'Necunoscut' : (balance.unit_bani / 100).toLocaleString('ro-RO', { minimumFractionDigits: 2 }) + ' lei'}</dd></div>}
       </dl>
-      {splits.length > 1 && <section>
+      {splits.length + remote.length > 1 && <section>
         <h3>Împărțire pe gestiuni</h3>
         <ul className="lots-splits">{splits.map(row => <li key={row.store_id}>
           <span>{stores.get(row.store_id) ?? 'Gestiune'}</span><strong>{quantityLabel(row.quantity)} {unit}</strong>
+        </li>)}{remote.map(row => <li key={row.store_id}>
+          <span>{row.label}</span><strong>{quantityLabel(row.quantity)} {unit}</strong>
         </li>)}</ul>
       </section>}
       {!!transit.length && <section>
@@ -56,7 +59,7 @@ export function LotHistory({ balance, data, close }: { balance: LotBalance, data
         {movements.length ? <ol className="lots-movements">{movements.map((row, i) => <li key={row.recorded_at + ':' + i}>
           <div><strong>{movementNames[row.kind] ?? row.kind}</strong><small>{timeLabel(row.recorded_at)} · {row.actor_name || 'Autor necunoscut'}</small>
             {allStores && <small>{stores.get(row.store_id) ?? 'Gestiune'}</small>}
-            {row.reason && <small>{row.reason}</small>}{row.ref && <small>Referință · {row.ref}</small>}
+            {row.reason && <small>{row.reason}</small>}{row.ref && !row.reason.includes(row.ref) && <small>Referință · {row.ref}</small>}
           </div>
           <div className="lots-move-amount"><strong>{row.delta > 0 ? '+' : ''}{quantityLabel(row.delta)} {unit}</strong>
             <small>Sold {quantityLabel(row.balance)} {unit}</small></div>
