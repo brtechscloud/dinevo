@@ -112,7 +112,7 @@ Oaspetele poate chema personalul înainte de a primi PIN-ul. Cererea urmează `p
 
 ### Stoc și raportare
 
-Un produs dezactivat manual rămâne indisponibil indiferent de stoc. Pentru produsele cu rețetă și `auto_stock`, [verificarea stocului](supabase/migrations/20261215192000_availability.sql) limitează porțiile. La acceptare, PostgreSQL blochează ingredientele într-o ordine stabilă și însumează necesarul tuturor liniilor. Un deficit la un ingredient controlat anulează întreaga acceptare. Produsele gestionate exclusiv manual pot înregistra deficit.
+Un produs dezactivat manual rămâne indisponibil. `auto_stock` controlează afișarea după disponibilitatea unei porții. Modul manual permite afișarea la stoc redus, dar exclude situația în care porția ar depinde de stoc expirat. La acceptare, [consumul FEFO](supabase/migrations/20261216130000_fefo.sql) blochează ingredientele în ordine stabilă și însumează necesarul tuturor liniilor. Un deficit anulează întreaga tranzacție pentru orice produs cu rețetă. Costul liniei se calculează din cantitățile și prețurile loturilor folosite. Dacă lipsește un cost, rezultatul rămâne necunoscut.
 
 ### Facturi pe firmă și stoc pe locație
 
@@ -125,15 +125,23 @@ Un produs dezactivat manual rămâne indisponibil indiferent de stoc. Pentru pro
 
 Un client care preia facturi verifică întâi `company_intake`. Proprietarul poate aloca factura prin `allocate_company_bill`. Personalul autorizat confirmă recepția la destinație prin `confirm_bill_receipt` sau prin compatibilul `confirm_bill_delivery`. În lipsa unei confirmări se recitește lista livrărilor înainte de orice nouă scriere.
 
+### Identitatea lotului și garanțiile de stoc
+
+[Registrul](supabase/migrations/20261216100000_lots.sql) separă identitatea intrării (`stock_lots`) de soldul local (`lot_balances`). La o [recepție pe factură repartizată](supabase/migrations/20261216110000_lot_receipts.sql), cheia este perechea NIR și linie. Codul tipărit se poate repeta. Un [transfer](supabase/migrations/20261216120000_lot_transfers.sql) păstrează ID-ul lotului și mapează ingredientul de la destinație. Marfa expediată se numără o singură dată în tranzit.
+
+Funcția internă `post_lot` actualizează soldul și revizia, scrie mișcarea și menține totalurile în aceeași tranzacție. Un trigger refuză divergența dintre soldul gestiunii și suma loturilor. [Inventarul și pierderile](supabase/migrations/20261216140000_lot_counts.sql) verifică gestiunea, cantitatea, revizia și cheia de cerere. Retrimiterea aceluiași conținut de către același operator este idempotentă.
+
+[Proiecția pentru interfață](supabase/migrations/20261216160000_lot_workspace.sql) cere drept de stoc și verifică separat dreptul la costuri. Soldurile aceluiași lot din alte locații sunt filtrate din nou după accesul la fiecare locație. [Raportarea](supabase/migrations/20261216150000_lot_reporting.sql) separă stocul fizic, cantitatea expirată, marfa în tranzit și consumul.
+
 ### Recepții, transferuri și aprovizionare
 
 [Registrul recepțiilor](supabase/migrations/20261216010000_receiving_ledger.sql) păstrează diferențele și mutările de cantități separat de alocarea inițială. [Documentul NIR](supabase/migrations/20261216010100_receipt_documents.sql) păstrează numărul, data, lotul și expirarea la confirmare. [Acțiunile de recepție](supabase/migrations/20261216010200_receiving_actions.sql) înregistrează diferențe, închideri, transferuri ale restului și retururi. Documentul storno se înregistrează manual sau se precompletează dintr-o [notă de credit UBL 381](src/features/inventory/invoices/creditNote.ts) în RON, în XML sau ZIP. Înainte de confirmare se verifică referința, furnizorul, corespondența liniilor și valoarea netă. Semnătura nu este validată. Numai returul fizic scade stocul.
 
 [Gestiunile](supabase/migrations/20261216020000_stock_stores.sql) separă bucătăria și barul și permit un depozit central opțional. [Transferurile](supabase/migrations/20261216020100_stock_transfers.sql) înregistrează expedierea, primirea, refuzul sau stornarea, cu stocul în tranzit atribuit sursei până la primire. Transferurile între locații cer aceeași firmă. Reluarea unei cereri identice folosește cheia inițială.
 
-[Aprovizionarea](supabase/migrations/20261216030000_procurement.sql) păstrează furnizorii, comenzile și legătura lor cu livrările. Prețurile sunt vizibile cu permisiunea de costuri. Necesarul acoperă pragul plus șapte zile de consum mediu din ultimele 30 de zile. Din această valoare se scad stocul curent și cantitățile așteptate. Pentru fiecare ingredient dintr-o comandă asociată unei livrări se ia maximul celor două resturi, astfel încât marfa comună să fie numărată o singură dată. `ingredient_usage` păstrează consumul pe ingredient și linie de comandă la momentul acceptării. Mișcările istorice fără clasificare nu sunt reconstruite. Comanda poate fi tipărită sau pregătită într-un client de e-mail, unde utilizatorul inițiază trimiterea.
+[Aprovizionarea](supabase/migrations/20261216030000_procurement.sql) păstrează furnizorii, comenzile și legătura lor cu livrările. Prețurile sunt vizibile cu permisiunea de costuri. Necesarul acoperă pragul plus șapte zile de consum mediu din ultimele 30 de zile. Din această valoare se scad stocul utilizabil și cantitățile așteptate. Pentru fiecare ingredient dintr-o comandă asociată unei livrări se ia maximul celor două resturi, astfel încât marfa comună să fie numărată o singură dată. `ingredient_usage` păstrează consumul pe ingredient și linie de comandă la momentul acceptării. Mișcările istorice fără clasificare nu sunt reconstruite. Comanda poate fi tipărită sau pregătită într-un client de e-mail, unde utilizatorul inițiază trimiterea.
 
-[Înregistrarea pierderilor](supabase/migrations/20261216040000_stock_losses.sql) scade stocul cu o cantitate și un motiv. [Centralizatorul](supabase/migrations/20261216040100_operations_overview.sql) compară locațiile autorizate pentru rapoarte pe același interval. Stocul curent și marfa în tranzit sunt numărate o singură dată. Costurile necunoscute rămân distincte de zero, iar marja cere acces atât la costuri, cât și la date financiare.
+Fiecare pierdere se înregistrează pe lot cu autor și motiv. [Centralizatorul](supabase/migrations/20261216040100_operations_overview.sql) compară locațiile autorizate pentru rapoarte pe același interval. Stocul curent și marfa în tranzit sunt numărate o singură dată. Costurile necunoscute rămân distincte de zero, iar marja cere acces atât la costuri, cât și la date financiare.
 
 Rapoartele folosesc vizite închise și ziua locală. Marja include doar produsele cu rețetă și cost cunoscut la acceptare. Exportul POS folosește data închiderii, iar exportul PMS data plății pe cameră. Livrările importate intră direct în fluxul de pregătire și consum.
 

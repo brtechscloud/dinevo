@@ -85,12 +85,24 @@ Sunt acceptate JPEG, PNG, WebP, HEIC, HEIF și AVIF, în limita formatelor pe ca
 
 ## Gestiune și facturi
 
-- În **Ingrediente → Corectează stocul**, introdu soldul numărat și motivul. Pentru o recepție manuală, înregistrează comanda în **Aprovizionare** și confirmă primirea.
+- În **Ingrediente → Modifică pragul**, setează cantitatea minimă pentru aprovizionare. Pentru ajustări de cantitate folosește **Inventar fizic**. Pentru o recepție manuală, înregistrează comanda în **Aprovizionare** și confirmă primirea.
 - În **Facturi → Încarcă factura**, alege un fișier UTF-8 în lei, de cel mult 2 MiB și 100 de linii. [Exemplul CSV](examples/reception.csv) folosește separatorul punct și virgulă. Sunt acceptate și virgula sau tabul. Coloanele sunt `furnizor`, `numar`, `data` (AAAA-LL-ZZ), `ingredient`, `unitate`, `cantitate`, `pret_unitar` fără TVA și opțional `moneda` (RON).
 - Pentru RO e-Factura încarcă un XML UBL `Invoice` în RON, tip 380, sau un ZIP de cel mult 10 MiB cu o singură factură. [Exemplul XML minimal](examples/reception.xml) este pentru o locație fără firmă. Se folosește valoarea netă a liniei, iar în lipsa ei prețul raportat la cantitatea de bază. PDF-urile, fotografiile și notele de credit nu sunt acceptate.
 - Gramele și mililitrii se convertesc în kg și litri. Pentru ambalaje, verifică raportul dintre cantitate și prețul pe unitate. Un ingredient nou creat în previzualizare rămâne în gestiune cu stoc zero dacă anulezi recepția.
 - La o locație fără firmă confirmă direct recepția cu o singură linie per ingredient. Istoricul acestor recepții rămâne disponibil și după asocierea firmei.
-- În **Rețete**, alocă ingredientele per porție și activează **Verifică automat stocul**. Dacă un ingredient e insuficient, produsul apare epuizat. Actualizarea meniului public are loc la revenirea în filă sau în aproximativ 15 secunde. Debifarea manuală are prioritate. Fără rețetă, disponibilitatea rămâne manuală. Un produs gestionat manual cu rețetă poate înregistra deficit.
+- În **Rețete**, alocă ingredientele per porție și activează **Verifică automat stocul**. Dacă un ingredient e insuficient, produsul apare epuizat. Actualizarea meniului public are loc la revenirea în filă sau în aproximativ 15 secunde. Debifarea manuală are prioritate. Fără rețetă, disponibilitatea rămâne manuală. La acceptare, toate rețetele cer stoc utilizabil pentru întreaga comandă, inclusiv în modul manual.
+
+### Loturi, expirări și inventar fizic
+
+1. În **Gestiune → Facturi**, alege gestiunea de destinație la recepție. Copiază codul și data expirării de pe ambalaj. Pentru loturi diferite ale aceluiași articol, confirmă separat cantitățile primite. Lasă datele necunoscute necompletate.
+2. În **Gestiune → Loturi**, caută după ingredient, cod, furnizor sau document. Alege gestiunea și termenul, ori completează **Expiră până la**. Filtrul de două zile include ziua curentă. Bifează **Include loturile fără stoc** pentru a verifica un retur sau un consum care a închis lotul.
+3. Deschide **Istoric**. Verifică sursa, soldurile pe gestiuni și autorul fiecărei operațiuni. Dacă două recepții au același cod de lot, identifică intrarea după NIR și ID-ul scurt afișat și în transferuri. Dacă lotul s-a împărțit între locații, poți vedea soldurile din locațiile în care ai acces la stoc. Pentru costuri ai nevoie de permisiunea corespunzătoare.
+4. În **Transferuri**, alege lotul exact sau lasă selecția automată. FEFO folosește mai întâi lotul cu termenul cel mai apropiat. La egalitate are prioritate data recepției, iar loturile fără termen cunoscut sunt ultimele. Verifică fizic marfa fără termen. Lotul rămâne utilizabil inclusiv în ziua expirării, după ora României. Marfa expirată rămâne în evidență până la scoaterea din stoc.
+5. Pentru o pierdere, apasă **Pierdere** pe rândul lotului. Introdu cantitatea și motivul, verifică soldul rezultat și confirmă. Pentru o restituire către furnizor, folosește returul de pe NIR-ul inițial.
+6. Pentru o numărătoare, deschide **Ingrediente → Inventar fizic** sau **Inventar** pe lot. Selectează gestiunea, introdu cantitățile măsurate și motivul. Zero înseamnă că nu ai găsit stoc. O linie goală rămâne neschimbată. **Adaugă lot găsit** înregistrează marfa fără sold cunoscut. Verifică diferențele și confirmă cel mult 100 de linii odată.
+7. Dacă a intervenit o mișcare, apasă **Recitește stocul și mișcările**. Verifică din nou cantitatea fizică, acceptă stocul recitit și refă previzualizarea. Dacă lipsește doar răspunsul la confirmare, folosește **Reîncearcă aceeași cerere**.
+
+**Disponibil pentru servire** include numai stocul neexpirat din bucătărie și bar. Marfa din depozitul central sau în tranzit devine utilizabilă după primirea într-o gestiune de servire. [Rezultatele verificărilor și limitele](trasabilitate-loturi.md) explică și soldurile migrate.
 
 ### O singură factură pentru mai multe puncte de lucru
 
@@ -127,7 +139,7 @@ Folosește două locații ale aceleiași firme și date fictive. Alege locația 
 
 1. În **Transferuri**, verifică **Stoc pe gestiuni**. Cu acces la stoc și o firmă asociată locației, poți crea un depozit central. Transferurile între bucătărie și bar funcționează și fără el.
 2. În **Transfer nou**, alege sursa, destinația și ingredientul. De exemplu, expediază 0,5 kg de cafea din depozit la bar. Ingredientul trebuie să existe la destinație cu același nume și aceeași unitate. Apasă **Expediază transferul**.
-3. Expedierea scade stocul sursei. În locația destinatară, alege **Confirmă primirea** pentru intrarea în stoc. **Refuză** cere motiv și returnează cantitatea sursei. Un transfer primit poate fi stornat cu motiv dacă ai acces la ambele locații și există stoc suficient la destinație.
+3. Expedierea scade stocul sursei. În locația destinatară, alege **Confirmă primirea** pentru intrarea în stoc. **Refuză** cere motiv și returnează cantitatea sursei. Un transfer primit poate fi stornat cu motiv dacă ai acces la ambele locații și există suficient stoc din fiecare lot primit la destinație.
 4. În **Istoric transferuri**, identifică referința comună și deschide **Jurnal** pentru stare, dată și responsabil. Lista include toate transferurile în tranzit și ultimele 200 încheiate. Dacă lipsește confirmarea expedierii, reîncearcă aceeași cerere din formular. Transferurile între locații sunt limitate la aceeași firmă.
 
 ### 3. Roluri și permisiuni
@@ -139,7 +151,7 @@ Folosește două locații ale aceleiași firme și date fictive. Alege locația 
 ### 4. Aprovizionare
 
 1. În **Gestiune → Aprovizionare → Furnizori**, adaugă denumirea, contactul, e-mailul, condițiile și ingredientele furnizate. Poți dezactiva un furnizor din editor.
-2. Consultă **Necesar sugerat**. Calculul adaugă la prag consumul estimat pentru 7 zile din consumul înregistrat în ultimele 30 de zile și scade stocul și livrările deschise. Evidența veche neclasificată nu intră în calcul.
+2. Consultă **Necesar sugerat**. Calculul adaugă la prag consumul estimat pentru 7 zile din consumul înregistrat în ultimele 30 de zile și scade stocul utilizabil și livrările deschise. Evidența veche neclasificată nu intră în calcul.
 3. Alege **Selectează** sau adaugă manual ingredientul. Alege furnizorul și data, ajustează cantitățile, apoi folosește **Verifică comanda → Aprobă și creează comanda**. Prețurile sunt opționale și cer acces la costuri.
 4. Din **Document**, poți tipări comanda sau deschide clientul de e-mail cu textul pregătit. Trimiterea se face explicit în clientul de e-mail. După importul facturii, asociaz-o comenzii înainte de prima recepție și confirmă marfa în **Facturi**.
 5. În **Istoric prețuri**, urmărește prețul pe ingredient și furnizor, data și motivul. O creștere față de prețul anterior comparabil este semnalată în lei. Istoricul necesită acces la costuri.
@@ -147,8 +159,8 @@ Folosește două locații ale aceleiași firme și date fictive. Alege locația 
 ### 5. Centralizator
 
 1. Deschide **Centralizator** cu un cont care are acces la rapoarte. Alege firma și perioada de 1, 7, 30 sau 90 de zile. Compară locațiile pe același interval.
-2. Deschide o locație pentru stoc pe gestiuni, consum și pierderi. Gestionarul cu acces la stoc poate înregistra pierderea și din **Gestiune → Ingrediente → Înregistrează pierdere**, fără acces la rapoarte. Introdu ingredientul, cantitatea și motivul, de exemplu 0,250 kg de produs expirat. Pierderea scade stocul de servire.
-3. Încasările și costurile folosesc vizitele închise în perioada aleasă, după ora României. Consumul și pierderile folosesc data mișcării. Stocul este curent și se evaluează la ultimul cost disponibil. Tabelul fizic separă stocul de marfa în tranzit, fără a o adăuga de două ori.
+2. Deschide o locație pentru stoc pe gestiuni, consum și pierderi. Gestionarul cu acces la stoc poate înregistra pierderea și din **Gestiune → Ingrediente → Înregistrează pierdere**, fără acces la rapoarte. Alege gestiunea și lotul, apoi introdu cantitatea și motivul, de exemplu 0,250 kg de produs expirat. Pierderea scade soldul lotului din gestiunea selectată.
+3. Încasările și costurile folosesc vizitele închise în perioada aleasă, după ora României. Consumul și pierderile folosesc data mișcării. Stocul curent se evaluează la costul fiecărui lot. Centralizatorul separă cantitățile expirate de cele care expiră azi sau în următoarele șapte zile. Tabelul fizic separă stocul de marfa în tranzit, fără a o adăuga de două ori.
 4. Marja afișată scade costul ingredientelor din valoarea produselor. Pentru porțiile fără cost cunoscut, marja este parțială. Valorile fără acces sau fără date suficiente rămân distincte de zero. Mișcările vechi fără clasificare nu apar la consum.
 
 ## O tură în aplicație

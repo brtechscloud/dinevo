@@ -16,7 +16,7 @@ A guest can call a waiter without starting an order. To order, they join the cur
 | --- | --- | --- |
 | ![Guest selects table 5 on the restaurant plan](docs/images/booking.jpg) | ![A 16 lei cappuccino is pending and the bill is zero](docs/images/request.jpg) | ![The accepted cappuccino is queued and the bill is 16 lei](docs/images/accepted.jpg) |
 
-The two order screenshots show the same request. Acceptance creates the kitchen tickets, records ingredient use and adds the items to the bill in one PostgreSQL transaction. If a required ingredient has run out for a stock-controlled item, the whole transaction rolls back. [Review the order transition](supabase/migrations/20261215194000_confirmation.sql) and [the inventory trigger](supabase/migrations/20261216040000_stock_losses.sql).
+The two order screenshots show the same request. Acceptance creates the kitchen tickets, records ingredient use and adds the items to the bill in one PostgreSQL transaction. If the kitchen and bar cannot cover the combined recipe requirements with usable stock, PostgreSQL rolls back the entire order. [Review the order transition](supabase/migrations/20261215194000_confirmation.sql) and [the FEFO inventory trigger](supabase/migrations/20261216130000_fefo.sql).
 
 ## What each role can do
 
@@ -51,6 +51,14 @@ The [sample CSV](docs/examples/reception.csv) contains five litres of milk and t
 </details>
 
 <a id="pornire-locală"></a>
+### Following a lot through service
+
+In **Gestiune → Loturi**, a stock keeper can trace a supplier receipt through transfers, consumption, returns, losses and physical counts. The [lot ledger](supabase/migrations/20261216100000_lots.sql) keeps the same lot identity across locations, even when each venue has a different ingredient ID. Quantities in transit stay out of service until the receiving store confirms delivery.
+
+The FEFO allocator uses the earliest expiry first. It skips expired lots and central storage, then falls back to undated stock. Each order item records the cost of the quantities actually consumed. A [physical count](supabase/migrations/20261216140000_lot_counts.sql) checks each selected balance revision before committing. A dispatch followed by a rejection invalidates the count even if the quantity is back where it started.
+
+[Operator walkthrough](docs/operations.md#loturi-expirări-și-inventar-fizic) · [Local verification and limits](docs/trasabilitate-loturi.md)
+
 ## Run locally
 
 Use Node.js 24, npm and Docker with Linux containers. Start Docker and run these commands from the repository root.
@@ -75,7 +83,7 @@ Use fictional data on a trusted network. Local email confirmation is off. Docker
 
 An organization can run several legal entities. Link two locations to one company in **Locații → Firme** using the fictional buyer ID `12345678`. In **Gestiune → Facturi**, import the [sample supplier invoice](docs/examples/spv-invoice.xml) and split the two litres of milk between the locations. Confirm only what each one receives. The outstanding quantity stays on the invoice and each stock ledger records its own intake.
 
-[Allocation](supabase/migrations/20261215205000_company_bills.sql) validates the buyer, destinations and line totals. [Receipt](supabase/migrations/20261216010100_receipt_documents.sql) locks the delivery, checks prior receipts and posts the stock movements atomically. Duplicate invoice numbers from the same supplier are rejected within the company.
+[Allocation](supabase/migrations/20261215205000_company_bills.sql) validates the buyer, destinations and line totals. [Receipt](supabase/migrations/20261216110000_lot_receipts.sql) locks the delivery, checks prior receipts and posts the stock movements atomically. Duplicate invoice numbers from the same supplier are rejected within the company.
 
 More walkthroughs cover [concurrent edits](docs/operations.md#două-file-editează-același-meniu), [phone preview](docs/operations.md#telefon-în-rețeaua-locală), [visual reservations](docs/operations.md#plan-și-rezervări) and [invoice imports](docs/operations.md#gestiune-și-facturi).
 

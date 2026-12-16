@@ -67,7 +67,7 @@ Am verificat migrarea de la 31 la 42 de versiuni și instalarea de la zero. În 
 
 ### Limite cunoscute
 
-- Lotul și data expirării se păstrează pe NIR. Consumul, transferurile și pierderile folosesc soldul ingredientului. Urmărirea până la lotul consumat rămâne [parțială](../proof-of-usecase/gestiune/ges-10-loturi.md).
+- [Registrul loturilor](trasabilitate-loturi.md) urmărește acum transferurile, consumul, pierderile și inventarul fizic. Soldurile istorice fără proveniență demonstrabilă rămân distincte.
 - Necesarul folosește consumul structurat înregistrat după migrare. Documentele mai vechi nu sunt reconstruite din textul liber al mișcărilor.
 - Comanda poate fi tipărită sau pregătită pentru e-mail. Trimiterea se confirmă în clientul de e-mail. Nu am trimis mesaje externe, nu am accesat SPV live și nu am verificat semnături fiscale.
 - Am verificat afișarea documentelor și a comenzilor de tipărire. Tipărirea fizică și folosirea unui telefon real rămân de încercat.
