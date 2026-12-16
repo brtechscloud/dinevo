@@ -149,9 +149,9 @@ export function OrderEditor({
       ) : (
         <div>
           <p>
-            Confirmă {draft.length} linii pentru {selected?.name}, livrare {day}.
+            Confirmă {draft.length === 1 ? 'o linie' : draft.length + ' linii'} pentru {selected?.name}, livrare {day}.
           </p>
-          <button disabled={busy} onClick={() => void run(place)}>
+          <button type="button" className="primary" disabled={busy} onClick={() => void run(place)}>
             Aprobă și creează comanda
           </button>
         </div>

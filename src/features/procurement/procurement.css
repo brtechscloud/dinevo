@@ -1,6 +1,25 @@
 .procurement {
   display: grid;
   gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.procurement :is(input, select, fieldset, label, .procurement-row, .procurement-document) {
+  min-width: 0;
+  max-width: 100%;
+}
+.procurement button:not(.primary, .dv-secondary) {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--dv-divider, var(--line));
+  border-radius: var(--control-radius);
+  color: var(--dv-action);
+}
+.procurement button:disabled {
+  opacity: 0.55;
+}
+.procurement h3 {
+  margin: var(--space-2) 0 0;
 }
 .procurement label {
   display: grid;
@@ -35,11 +54,11 @@
   font: inherit;
 }
 @media print {
-  body * {
+  body:has(.procurement-document) * {
     visibility: hidden;
   }
-  .procurement-document,
-  .procurement-document * {
+  body .procurement-document,
+  body .procurement-document * {
     visibility: visible;
   }
   .procurement-document {
