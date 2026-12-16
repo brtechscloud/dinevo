@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BedDouble, Download, Plus, ReceiptText } from 'lucide-react'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { can } from '../../shared/permissions'
 import { asLei } from '../menu/model'
 import { readDay, type IntegrationDay } from './api'
 import { clock, download, states, today, zone } from './model'
@@ -8,11 +9,12 @@ import { DeliveryDialog } from './DeliveryDialog'
 import './integrations.css'
 
 export function Integrations(props: WorkspaceProps) {
-  if (props.board.role !== 'admin') return null
-  return <Transfers key={props.slug} {...props} />
+  if (!can(props.board, 'integrations')) return null
+  return <Transfers key={props.slug + ':' + can(props.board, 'finance')} {...props} />
 }
 
 function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
+  const financial = can(board, 'finance')
   const [day, setDay] = useState(today)
   const [data, setData] = useState<IntegrationDay>()
   const [error, setError] = useState('')
@@ -22,7 +24,7 @@ function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
     .sort((a, b) => Number(b.kind === 'bar') - Number(a.kind === 'bar'))
 
   useEffect(() => {
-    if (!day) return
+    if (!financial || !day) return
     const request = new AbortController()
     readDay(slug, day, request.signal).then(result => {
       if (request.signal.aborted) return
@@ -34,7 +36,7 @@ function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
       setError('Nu am putut citi datele zilei.')
     })
     return () => request.abort()
-  }, [day, slug, revision])
+  }, [day, slug, revision, financial])
 
   function chooseDay(value: string) {
     if (day !== value) setData(undefined)
@@ -45,9 +47,9 @@ function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
 
   return <div className="dv-section dv-transfers">
     <div className="dv-tools dv-transfers-header">
-      <label>Ziua operațiunilor
+      {financial && <label>Ziua operațiunilor
         <input type="date" value={day} max={today()} onChange={event => chooseDay(event.target.value)} />
-      </label>
+      </label>}
       <button className="primary" disabled={!points.length} onClick={() => setDialog(true)}>
         <Plus aria-hidden /> Livrare nouă
       </button>
@@ -58,7 +60,7 @@ function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
       <p className="error" role="alert">{error}</p>
       <button className="text-button" onClick={refresh}>Reîncarcă</button>
     </div>}
-    {!data && !error && <p role="status">{day ? 'Se încarcă operațiunile…' : 'Alege o zi.'}</p>}
+    {financial && !data && !error && <p role="status">{day ? 'Se încarcă operațiunile…' : 'Alege o zi.'}</p>}
     {data && <>
       <section className="dv-surface dv-section">
         <h2>Livrări</h2>
