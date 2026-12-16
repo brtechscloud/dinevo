@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { resolveTransfer } from './api'
-import { date, format, labels, type Decision, type Transfer } from './model'
+import { date, format, labels, lotLabel, type Decision, type Transfer } from './model'
 
 export function TransferHistory({
   slug,
@@ -51,9 +51,18 @@ export function TransferHistory({
           </span>
           <small title={t.id}>Transfer #{t.id.slice(0, 8).toUpperCase()}</small>
           {t.lines.map((l, i) => (
-            <span key={i}>
-              {l.name} · {format(l.quantity)} {l.unit}
-            </span>
+            <div key={i}>
+              <span>{l.name} · {format(l.quantity)} {l.unit}</span>
+              <ul>
+                {l.lots.map((lot) => (
+                  <li key={lot.lot_id}>
+                    {lotLabel(lot)} · {format(lot.quantity)} {l.unit}
+                    {!lot.lot_code && ' · ' + lot.lot_id.slice(0, 6)}
+                    {lot.legacy && ' · transfer anterior evidenței pe loturi'}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
           <details>
             <summary>Jurnal</summary>

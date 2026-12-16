@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { dispatchTransfer, UncertainDispatch } from './api'
-import { format, storeLabel, type DraftLine, type Workspace } from './model'
+import { format, lotLabel, storeLabel, type DraftLine, type Workspace } from './model'
 
 export function TransferForm({
   slug,
@@ -15,7 +15,7 @@ export function TransferForm({
 }) {
   const [source, setSource] = useState('')
   const [destination, setDestination] = useState('')
-  const [lines, setLines] = useState<DraftLine[]>([{ ingredient: '', quantity: '' }])
+  const [lines, setLines] = useState<DraftLine[]>([{ ingredient: '', quantity: '', lot: '' }])
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
   const [busy, setBusy] = useState(false)
   const [uncertain, setUncertain] = useState(false)
@@ -38,7 +38,7 @@ export function TransferForm({
       await dispatchTransfer(slug, source, destination, lines, requestId)
       setUncertain(false)
       changed()
-      setLines([{ ingredient: '', quantity: '' }])
+      setLines([{ ingredient: '', quantity: '', lot: '' }])
       setDestination('')
       saved()
     } catch (e) {
@@ -74,7 +74,7 @@ export function TransferForm({
               changed()
               setSource(e.target.value)
               setDestination('')
-              setLines([{ ingredient: '', quantity: '' }])
+              setLines([{ ingredient: '', quantity: '', lot: '' }])
             }}
           >
             <option value="">Alege sursa</option>
@@ -112,7 +112,7 @@ export function TransferForm({
               <select
                 required
                 value={l.ingredient}
-                onChange={(e) => updateLine(i, { ingredient: e.target.value })}
+                onChange={(e) => updateLine(i, { ingredient: e.target.value, lot: '' })}
               >
                 <option value="">Alege ingredientul</option>
                 {choices.map((b) => (
@@ -120,6 +120,25 @@ export function TransferForm({
                     {b.name} · {format(b.quantity)} {b.unit}
                   </option>
                 ))}
+              </select>
+            </label>
+            <label>
+              Lot
+              <select
+                disabled={!l.ingredient}
+                value={l.lot}
+                onChange={(e) => updateLine(i, { lot: e.target.value })}
+              >
+                <option value="">Automat · expiră primul</option>
+                {data.lots
+                  .filter((lot) => lot.store_id === source && lot.ingredient_id === l.ingredient && !lot.expired)
+                  .map((lot) => (
+                    <option key={lot.lot_id} value={lot.lot_id}>
+                      {lotLabel(lot)} · {format(lot.quantity)}{' '}
+                      {choices.find((b) => b.ingredient_id === l.ingredient)?.unit}
+                      {!lot.lot_code && ' · ' + lot.lot_id.slice(0, 6)}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>
@@ -151,7 +170,7 @@ export function TransferForm({
           disabled={lines.length >= 100}
           onClick={() => {
             changed()
-            setLines([...lines, { ingredient: '', quantity: '' }])
+            setLines([...lines, { ingredient: '', quantity: '', lot: '' }])
           }}
         >
           Adaugă ingredient

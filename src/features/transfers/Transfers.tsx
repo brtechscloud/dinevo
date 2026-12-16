@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { WorkspaceProps } from '../../shared/workspace'
 import { createCentralStore, readTransfers } from './api'
-import { format, type Workspace } from './model'
+import { format, lotLabel, type Workspace } from './model'
 import { TransferForm } from './TransferForm'
 import { TransferHistory } from './TransferHistory'
 
@@ -79,6 +79,14 @@ function TransferPanel({ slug, board, revision, refresh }: WorkspaceProps) {
                   .map((b) => (
                     <p key={b.ingredient_id}>
                       {b.name} · {format(b.quantity)} {b.unit}
+                      {data.lots.filter((lot) => lot.store_id === s.id && lot.ingredient_id === b.ingredient_id)
+                        .map((lot) => (
+                          <small key={lot.lot_id}>
+                            {lotLabel(lot)} · {format(lot.quantity)} {b.unit}
+                            {!lot.lot_code && ' · ' + lot.lot_id.slice(0, 6)}
+                            {lot.expired && ' · Expirat'}
+                          </small>
+                        ))}
                     </p>
                   ))}
                 {!data.balances.some((b) => b.store_id === s.id && b.quantity !== 0) && (

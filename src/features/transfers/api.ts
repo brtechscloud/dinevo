@@ -1,14 +1,14 @@
 import { db } from '../../shared/api/supabase'
-import { parseLines, type Decision, type DraftLine, type Workspace } from './model'
+import { isWorkspace, parseLines, type Decision, type DraftLine } from './model'
 
 export async function readTransfers(slug: string, signal: AbortSignal) {
   const { data, error } = await db
     .rpc('transfer_workspace', { venue_slug: slug })
     .abortSignal(signal)
-  if (error || !data || typeof data !== 'object' || Array.isArray(data)) {
+  if (error || !isWorkspace(data)) {
     throw new Error('Nu am putut încărca transferurile. Verifică accesul și conexiunea.')
   }
-  return data as unknown as Workspace
+  return data
 }
 export async function dispatchTransfer(
   slug: string,
