@@ -379,6 +379,26 @@ export type Database = {
         Returns: undefined
       }
       point_gallery: { Args: { point_ref: string; venue_slug: string }; Returns: Json }
+      post_lot_count: {
+        Args: {
+          lines: Json
+          reason: string
+          request_id: string
+          store_id: string
+          venue_slug: string
+        }
+        Returns: undefined
+      }
+      post_lot_loss: {
+        Args: {
+          lines: Json
+          reason: string
+          request_id: string
+          store_id: string
+          venue_slug: string
+        }
+        Returns: undefined
+      }
       preview_staff_invite: { Args: { invite_code: string }; Returns: Json }
       procurement_overview: { Args: { venue_slug: string }; Returns: Json }
       propose_reservation: {
