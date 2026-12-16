@@ -71,4 +71,6 @@ Publish only dist/ and verify the URLs. Leave DNS and repo visibility unchanged.
 
 Payments are recorded manually. The [e-invoicing connector](docs/operations.md#conectarea-la-spv) is local only and unverified against live ANAF accounts.
 
-The [original revision](https://github.com/brtechscloud/qr-menu/tree/16ebae7f8267516426f8e0ea8e63ea2d5dbf02eb) carries the [upstream MIT license](LICENSE.upstream).
+## License
+
+All project code is [MIT licensed](LICENSE). The Dinevo name, logos and brand artwork remain with brtechscloud. See [brand use and third-party credits](BRAND.md) and the [original MIT notice](LICENSE.upstream).
