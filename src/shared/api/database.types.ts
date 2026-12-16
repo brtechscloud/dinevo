@@ -273,6 +273,7 @@ export type Database = {
       create_role_staff_link: { Args: { staff_role: string; venue_slug: string }; Returns: Json }
       create_staff_invite: { Args: { venue_slug: string }; Returns: string }
       create_staff_link: { Args: { venue_slug: string }; Returns: Json }
+      create_stock_store: { Args: { store_name: string; venue_slug: string }; Returns: undefined }
       customer_history: {
         Args: { customer_ref: string; page_index: number; venue_slug: string }
         Returns: {
@@ -312,6 +313,16 @@ export type Database = {
       delete_product: {
         Args: { expected_revision: string; product_id: string }
         Returns: undefined
+      }
+      dispatch_stock_transfer: {
+        Args: {
+          destination_store: string
+          lines: Json
+          request_id: string
+          source_store: string
+          venue_slug: string
+        }
+        Returns: string
       }
       fiscal_companies: { Args: Record<PropertyKey, never>; Returns: Json }
       guest_order_state: { Args: { guest_key: string }; Returns: Json }
@@ -453,6 +464,10 @@ export type Database = {
       }
       resolve_purchase: {
         Args: { purchase_id: string; receive: boolean; venue_slug: string }
+        Returns: undefined
+      }
+      resolve_stock_transfer: {
+        Args: { action: string; reason?: string; transfer_id: string; venue_slug: string }
         Returns: undefined
       }
       return_bill_receipt: {
@@ -601,6 +616,7 @@ export type Database = {
       staff_invites: { Args: { venue_slug: string }; Returns: Json }
       stock_overview: { Args: { venue_slug: string }; Returns: Json }
       team_access: { Args: { venue_slug: string }; Returns: Json }
+      transfer_workspace: { Args: { venue_slug: string }; Returns: Json }
       venue_insights: { Args: { span_days: number; venue_slug: string }; Returns: Json }
       venue_layout: { Args: { venue_slug: string }; Returns: Json }
       visit_bill: { Args: { visit_id: string }; Returns: Json }
