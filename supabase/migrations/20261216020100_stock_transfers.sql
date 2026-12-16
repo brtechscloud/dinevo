@@ -202,8 +202,8 @@ begin
   'id',t.id,'source_store',t.source_store,'destination_store',t.destination_store,
   'status',t.status,'created_at',t.created_at,'reason',t.reason,
   'source_venue',ss.venue,'destination_venue',ds.venue,
-  'source_label',(select m.name||' � '||ss.name from public.menus m where m.id=ss.venue),
-  'destination_label',(select m.name||' � '||ds.name from public.menus m where m.id=ds.venue),
+  'source_label',(select m.name||' · '||ss.name from public.menus m where m.id=ss.venue),
+  'destination_label',(select m.name||' · '||ds.name from public.menus m where m.id=ds.venue),
   'can_reverse',qr_service.can_venue(ss.venue,'transfer'),
   'lines',coalesce((select jsonb_agg(jsonb_build_object('name',i.name,'unit',i.unit,'quantity',l.quantity) order by i.name)
    from qr_service.stock_transfer_lines l join qr_service.ingredients i on i.id=l.source_ingredient where l.transfer_id=t.id),'[]'),
