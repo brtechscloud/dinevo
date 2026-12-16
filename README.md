@@ -2,9 +2,9 @@
 
 Dinevo connects reservations, QR orders and inventory across restaurants, bars and hotels. Staff can follow a table from booking to payment. Owners can trace the milk in a cappuccino back to the supplier.
 
-[Guest demo](https://qr-menu-community.able-coot-3003.chatgpt.site/m/miez) · [Run locally](#run-locally) · [Use Codex or Claude Code](#use-codex-or-claude-code) · [Deploy](docs/deployment.md)
+[Guest demo](https://dinevo.pages.dev/m/miez) · [Owner](https://dinevo.pages.dev/admin) · [Staff](https://dinevo.pages.dev/servire) · [Run locally](#run-locally) · [Use Codex or Claude Code](#use-codex-or-claude-code) · [Deploy](docs/deployment.md)
 
-The demo shows an earlier release. The full app runs locally in Romanian.
+The app is in Romanian. Explore the fictional Miez café without signing in. Use sample data on the hosted demo.
 
 ## A cappuccino at table 2
 
