@@ -127,7 +127,7 @@ begin
   if $3 is null then raise invalid_parameter_value; end if;
   perform qr_service.check_staff_change(v, null, $2, $3);
   insert into qr_service.role_permissions(venue, staff_role, permissions) values (v, $2, $3)
-    on conflict (venue, staff_role) do update set permissions = excluded.permissions;
+    on conflict on constraint role_permissions_pkey do update set permissions = excluded.permissions;
   perform qr_service.touch(v);
 end;
 $$;

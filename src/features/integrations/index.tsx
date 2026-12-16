@@ -15,6 +15,7 @@ export function Integrations(props: WorkspaceProps) {
 
 function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
   const financial = can(board, 'finance')
+  const canImport = can(board, 'service')
   const [day, setDay] = useState(today)
   const [data, setData] = useState<IntegrationDay>()
   const [error, setError] = useState('')
@@ -50,11 +51,12 @@ function Transfers({ slug, board, refresh, revision }: WorkspaceProps) {
       {financial && <label>Ziua operațiunilor
         <input type="date" value={day} max={today()} onChange={event => chooseDay(event.target.value)} />
       </label>}
-      <button className="primary" disabled={!points.length} onClick={() => setDialog(true)}>
+      {canImport && <button className="primary" disabled={!points.length} onClick={() => setDialog(true)}>
         <Plus aria-hidden /> Livrare nouă
-      </button>
+      </button>}
     </div>
-    {!points.length && <p>Pentru o livrare ai nevoie de o masă liberă sau de un punct liber la bar.</p>}
+    {!canImport && !financial && <p>Importul cere acces la servire. Exporturile cer acces la date financiare.</p>}
+    {canImport && !points.length && <p>Pentru o livrare ai nevoie de o masă liberă sau de un punct liber la bar.</p>}
     {notice && <p className="dv-transfers-confirmed" role="status">{notice}</p>}
     {error && <div className="dv-tools">
       <p className="error" role="alert">{error}</p>
