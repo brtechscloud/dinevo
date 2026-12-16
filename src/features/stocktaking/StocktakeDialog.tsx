@@ -2,9 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { newId } from '../../shared/id'
 import type { LotWorkspace } from '../../shared/api/lots'
-import { IconButton } from '../../shared/ui/IconButton'
 import type { CountLine } from './api'
-import { delta, lotName, parseQuantity, PostingDialog, quantity } from './PostingDialog'
+import { delta, initialStore, lotName, parseQuantity, PostingDialog, quantity } from './PostingDialog'
 import { usePosting, type PostingState } from './usePosting'
 
 export type StocktakingProps = {
@@ -16,11 +15,12 @@ type Found = { key: string, store: string, ingredient: string, code: string, exp
 function CountEditor({ data, state, storeId, lotId, ingredientId }: {
   data: LotWorkspace, state: PostingState
 } & Pick<StocktakingProps, 'storeId' | 'lotId' | 'ingredientId'>) {
-  const [selected, setSelected] = useState(storeId ?? data.balances.find(b => b.lot_id === lotId)?.store_id ?? '')
+  const [selected, setSelected] = useState(() => initialStore(data, storeId, lotId, ingredientId))
   const [counts, setCounts] = useState<Record<string, string>>({})
   const [found, setFound] = useState<Found[]>([])
   const [reason, setReason] = useState('')
-  const [search, setSearch] = useState(ingredientId ? data.ingredients.find(i => i.id === ingredientId)?.name ?? '' : '')
+  const [search, setSearch] = useState(() => data.balances.find(b => b.lot_id === lotId)?.lot_code
+    ?? data.ingredients.find(i => i.id === ingredientId)?.name ?? '')
   const [error, setError] = useState('')
   const store = data.stores.find(item => item.id === selected)?.id ?? data.stores[0]?.id ?? ''
   const balances = data.balances.filter(item => item.store_id === store)

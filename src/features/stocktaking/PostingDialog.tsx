@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { LotBalance, LotWorkspace } from '../../shared/api/lots'
 import { Dialog } from '../../shared/ui/Dialog'
 import type { Posting } from './api'
 import type { PostingState } from './usePosting'
 import './stocktaking.css'
 
+const timestamp = new Intl.DateTimeFormat('ro-RO', {
+  dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Bucharest'
+})
 const number = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 3 })
 export const quantity = (value: number) => number.format(value)
 export const delta = (value: number) => (value > 0 ? '+' : '') + quantity(value)
@@ -20,8 +23,15 @@ export function ingredientName(data: LotWorkspace, id: string) {
   return data.ingredients.find(item => item.id === id)?.name ?? 'Ingredient'
 }
 
-export function lotName(item: Pick<LotBalance, 'lot_code' | 'expires_on'>) {
-  return [item.lot_code ? 'Lot ' + item.lot_code : 'Lot fără cod', item.expires_on && 'Exp. ' + item.expires_on]
+export function initialStore(data: LotWorkspace, store?: string, lot?: string, ingredient?: string) {
+  return store ?? data.balances.find(b => b.lot_id === lot)?.store_id
+    ?? data.balances.find(b => b.ingredient_id === ingredient && b.quantity > 0)?.store_id
+    ?? data.stores.find(s => s.kind === 'kitchen')?.id ?? data.stores[0]?.id ?? ''
+}
+
+export function lotName(item: LotBalance) {
+  return [item.lot_code ? 'Lot ' + item.lot_code : 'Lot fără cod', item.expires_on && 'Exp. ' + item.expires_on.split('-').reverse().join('.'),
+    item.document?.split(' · ')[0] ?? item.lot_id.slice(0, 8)]
     .filter(Boolean).join(' · ')
 }
 
@@ -51,13 +61,14 @@ function Changes({ state, data }: { state: PostingState, data: LotWorkspace }) {
       const item = after ?? before
       if (!item) return null
       const store = data.stores.find(s => s.id === item.store_id)?.name ?? 'Gestiune'
+      const movementCount = Math.max(0, (after?.revision ?? 0) - (before?.revision ?? 0))
       const movements = data.movements.filter(m => m.store_id === item.store_id && m.lot_id === item.lot_id)
-        .sort((a, b) => b.recorded_at.localeCompare(a.recorded_at)).slice(0, 3)
+        .slice(0, movementCount)
       return <li key={index}>
         <strong>{store} · {ingredientName(data, item.ingredient_id)} · {lotName(item)}</strong>
         <span>{before ? quantity(before.quantity) : 'Lot nou'} → {after ? quantity(after.quantity) : 'Indisponibil'}
           {after && ' · Rev. ' + after.revision}</span>
-        {movements.map((m, n) => <small key={n}>{m.recorded_at} · {delta(m.delta)} · {m.reason}</small>)}
+        {movements.map((m, n) => <small key={n}>{timestamp.format(new Date(m.recorded_at))} · {delta(m.delta)} · {m.reason}</small>)}
       </li>
     })}</ul> : <p>Nu apar diferențe de sold în ultima citire. Verifică din nou datele introduse.</p>}
     <button className="primary" onClick={state.acceptChanges}>Acceptă stocul recitit</button>
@@ -68,6 +79,12 @@ export function PostingDialog({ title, close, state, permission, children }: {
   title: string, close: () => void, state: PostingState, permission: 'stock', children: ReactNode
 }) {
   const { workspace, phase, entry, error, reading } = state
+  const heading = useRef<HTMLHeadingElement>(null)
+  const previous = useRef(phase)
+  useLayoutEffect(() => {
+    if (previous.current !== phase && phase !== 'posting') heading.current?.focus()
+    previous.current = phase
+  }, [phase])
   const allowed = workspace?.permissions?.[permission] !== false
   function dismiss() {
     if (phase === 'posting' || reading) return
@@ -75,7 +92,7 @@ export function PostingDialog({ title, close, state, permission, children }: {
     close()
   }
   return <Dialog close={dismiss}>
-    <h2 id="dialog-title">{title}</h2>
+    <h2 id="dialog-title" ref={heading} tabIndex={-1}>{title}</h2>
     {!workspace && (error ? <><p className="error" role="alert">{error}</p>
       <button className="dv-secondary" disabled={reading} onClick={state.reread}>Reîncearcă citirea</button></>
       : <p role="status">Se încarcă loturile…</p>)}

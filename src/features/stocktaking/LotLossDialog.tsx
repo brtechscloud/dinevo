@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { newId } from '../../shared/id'
 import type { LotWorkspace } from '../../shared/api/lots'
-import { delta, lotName, parseQuantity, PostingDialog, quantity } from './PostingDialog'
+import { delta, initialStore, lotName, parseQuantity, PostingDialog, quantity } from './PostingDialog'
 import type { PostingState } from './usePosting'
 import { usePosting } from './usePosting'
 import type { StocktakingProps } from './StocktakeDialog'
@@ -9,12 +9,11 @@ import type { StocktakingProps } from './StocktakeDialog'
 function LossEditor({ data, state, storeId, lotId, ingredientId }: {
   data: LotWorkspace, state: PostingState
 } & Pick<StocktakingProps, 'storeId' | 'lotId' | 'ingredientId'>) {
-  const [selectedStore, setStore] = useState(storeId ?? data.balances.find(b => b.lot_id === lotId)?.store_id ?? data.stores[0]?.id ?? '')
+  const [selectedStore, setStore] = useState(() => initialStore(data, storeId, lotId, ingredientId))
   const [selectedLot, setLot] = useState(() => {
-    const initialStore = storeId ?? data.balances.find(b => b.lot_id === lotId)?.store_id ?? data.stores[0]?.id
-    const initialLots = data.balances.filter(b => b.store_id === initialStore && b.quantity > 0)
+    const initialLots = data.balances.filter(b => b.store_id === selectedStore && b.quantity > 0)
     return initialLots.find(b => b.lot_id === lotId)?.lot_id
-      ?? initialLots.find(b => b.ingredient_id === ingredientId)?.lot_id ?? initialLots[0]?.lot_id ?? ''
+      ?? initialLots.find(b => b.ingredient_id === ingredientId)?.lot_id ?? ''
   })
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
