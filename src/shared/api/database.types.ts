@@ -376,6 +376,7 @@ export type Database = {
       }
       point_gallery: { Args: { point_ref: string; venue_slug: string }; Returns: Json }
       preview_staff_invite: { Args: { invite_code: string }; Returns: Json }
+      procurement_overview: { Args: { venue_slug: string }; Returns: Json }
       propose_reservation: {
         Args: { expected_revision: number; point_id: string; reservation_id: string }
         Returns: undefined
@@ -615,6 +616,33 @@ export type Database = {
       }
       staff_invites: { Args: { venue_slug: string }; Returns: Json }
       stock_overview: { Args: { venue_slug: string }; Returns: Json }
+      supplier_save: {
+        Args: {
+          contact_email: string
+          contact_name: string
+          enabled: boolean
+          ingredient_ids: string[]
+          payment_terms: string
+          supplier_id: string
+          supplier_name: string
+          venue_slug: string
+        }
+        Returns: string
+      }
+      supply_link: {
+        Args: { delivery_id: string; purchase_id: string; venue_slug: string }
+        Returns: undefined
+      }
+      supply_order: {
+        Args: {
+          delivery_date: string
+          lines: Json
+          request_id: string
+          supplier_id: string
+          venue_slug: string
+        }
+        Returns: string
+      }
       team_access: { Args: { venue_slug: string }; Returns: Json }
       transfer_workspace: { Args: { venue_slug: string }; Returns: Json }
       venue_insights: { Args: { span_days: number; venue_slug: string }; Returns: Json }
