@@ -206,7 +206,12 @@ export type Database = {
         Returns: undefined
       }
       assign_visit: { Args: { member_id?: string; visit_id: string }; Returns: undefined }
+      bill_receipt_document: { Args: { receipt_id: string; venue_slug: string }; Returns: Json }
       clear_visit_cart: { Args: { visit_id: string }; Returns: undefined }
+      close_bill_delivery: {
+        Args: { delivery_id: string; reason: string; request_id: string; venue_slug: string }
+        Returns: string
+      }
       close_visit: { Args: { visit_id: string }; Returns: undefined }
       company_intake: { Args: { venue_slug: string }; Returns: Json }
       configure_point: {
@@ -236,6 +241,16 @@ export type Database = {
       }
       confirm_bill_delivery: {
         Args: { delivery_id: string; lines: Json; request_id: string; venue_slug: string }
+        Returns: string
+      }
+      confirm_bill_receipt: {
+        Args: {
+          delivery_id: string
+          lines: Json
+          received_on: string
+          request_id: string
+          venue_slug: string
+        }
         Returns: string
       }
       count_stock: {
@@ -321,6 +336,17 @@ export type Database = {
           product_id: string
         }[]
       }
+      move_bill_delivery: {
+        Args: {
+          delivery_id: string
+          destination_slug: string
+          lines: Json
+          reason: string
+          request_id: string
+          venue_slug: string
+        }
+        Returns: string
+      }
       move_category: {
         Args: { category_id: string; direction: number; expected_revision: string }
         Returns: undefined
@@ -350,6 +376,17 @@ export type Database = {
           lines: Json
           request_id: string
           supplier_name: string
+          venue_slug: string
+        }
+        Returns: string
+      }
+      record_bill_storno: {
+        Args: {
+          amount_bani: number
+          bill_id: string
+          lines: Json
+          reference: string
+          request_id: string
           venue_slug: string
         }
         Returns: string
@@ -410,9 +447,23 @@ export type Database = {
       }
       reservation_status: { Args: { guest_key: string }; Returns: Json }
       reservations: { Args: { business_day: string; venue_slug: string }; Returns: Json }
+      resolve_bill_delivery: {
+        Args: { delivery_id: string; lines: Json; request_id: string; venue_slug: string }
+        Returns: string
+      }
       resolve_purchase: {
         Args: { purchase_id: string; receive: boolean; venue_slug: string }
         Returns: undefined
+      }
+      return_bill_receipt: {
+        Args: {
+          lines: Json
+          reason: string
+          receipt_id: string
+          request_id: string
+          venue_slug: string
+        }
+        Returns: string
       }
       revoke_staff_invite: { Args: { invite_id: string; venue_slug: string }; Returns: undefined }
       save_category: {
