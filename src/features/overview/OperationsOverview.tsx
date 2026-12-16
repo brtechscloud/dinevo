@@ -20,6 +20,10 @@ const date = new Intl.DateTimeFormat('ro-RO', {
   timeZone: 'Europe/Bucharest',
 })
 
+function counted(count: number, singular: string, plural: string) {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
 function total(
   locations: Location[],
   field: 'revenue_bani' | 'stock_value_bani' | 'consumption_value_bani' | 'loss_value_bani',
@@ -65,9 +69,10 @@ function Summary({ locations }: { locations: Location[] }) {
   return (
     <section aria-label="Total locații selectate" className="ov-summary">
       <div className="ov-heading">
-        <h2>Total locații</h2>
+        <h2>Total selectat</h2>
         <span>
-          {locations.length} locații · {metrics.reduce((n, m) => n + m.visits, 0)} vizite închise
+          {counted(locations.length, 'locație', 'locații')} ·{' '}
+          {counted(metrics.reduce((n, m) => n + m.visits, 0), 'vizită închisă', 'vizite închise')}
         </span>
       </div>
       <dl className="ov-cards">
@@ -80,8 +85,8 @@ function Summary({ locations }: { locations: Location[] }) {
       </dl>
       {canCountMissing && missing > 0 && (
         <p className="ov-note">
-          {missing} porții fără cost cunoscut. Costul și marja parțială includ doar porțiile cu cost
-          înregistrat.
+          {counted(missing, 'porție', 'porții')} fără cost cunoscut. Valorile parțiale includ doar
+          porțiile cu cost înregistrat.
         </p>
       )}
       <p className="ov-note">
@@ -154,7 +159,7 @@ function LocationDetails({ location, openLoss }: { location: Location; openLoss:
       </dl>
       {!!m.missing_cost_portions && (
         <p className="ov-note">
-          {m.missing_cost_portions} porții fără cost cunoscut. Costul și marja afișate sunt
+          {counted(m.missing_cost_portions, 'porție', 'porții')} fără cost cunoscut. Costul și marja afișate sunt
           parțiale.
         </p>
       )}
@@ -283,7 +288,7 @@ function Comparison({
                   <small>{location.company_name ?? 'Fără firmă asociată'}</small>
                 </div>
                 <div className="ov-visits">
-                  <span>{m.visits} vizite</span>
+                  <span>{counted(m.visits, 'vizită', 'vizite')}</span>
                   <span className="ov-track" aria-hidden="true">
                     <i style={{ width: `${(m.visits / maxVisits) * 100}%` }} />
                   </span>
