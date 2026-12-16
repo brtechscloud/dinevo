@@ -175,6 +175,8 @@ Folosește două locații ale aceleiași firme și date fictive. Alege locația 
 
 ## Configurare pentru un proiect Supabase separat
 
+Pentru o lansare, urmează [ghidul de găzduire](deployment.md). Verifică separat [ce conține depozitul](../SECURITY.md) înainte de o eventuală publicare a surselor.
+
 Folosește un proiect dedicat cu migrările din [supabase/migrations](../supabase/migrations) aplicate în ordine. Dacă proiectul are deja modificări manuale, reconciliază istoricul înainte de sincronizare. Expune doar schema `public` prin PostgREST.
 
 1. Copiază [.env.example](../.env.example) în `.env.local` și completează `VITE_SUPABASE_URL` și `VITE_SUPABASE_PUBLISHABLE_KEY` cu adresa proiectului și cheia publicabilă. Toate valorile `VITE_*` folosite de interfață sunt vizibile în browser.
