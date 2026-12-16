@@ -32,10 +32,13 @@ body:has(.account) { background: white }
   object-fit: contain;
   object-position: center bottom;
 }
-.auth-form {
+.auth-form, .auth-form > form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
+}
+.auth-form {
   width: min(100%, 25rem);
   margin: auto;
   padding-block: 1.5rem;
@@ -56,8 +59,10 @@ body:has(.account) { background: white }
   padding-top: 1rem;
 }
 .auth-links .back { font-size: .875rem; min-height: 3rem }
-.password-field { display: grid; gap: .4rem; min-width: 0 }
-.password { position: relative; display: flex; align-items: center }
+.password-field { display: grid; align-items: center; grid-template-columns: auto 1fr; gap: .4rem; min-width: 0 }
+.password-field > .text-button { grid-area: 1 / 2; justify-self: end; min-height: 2rem; font-size: .875rem }
+.auth-form button.back { min-height: 2.75rem }
+.password { grid-column: 1 / -1; min-width: 0; position: relative; display: flex; align-items: center }
 .password input[type] { padding-right: 3rem }
 .password button { position: absolute; right: var(--space-1) }
 .auth-form .switch { text-align: center; font-size: var(--type-control) }
@@ -71,5 +76,5 @@ body:has(.account) { background: white }
 }
 @media (max-width: 360px) {
   .auth-form .platform-brand { margin-bottom: 1rem }
-  .auth-links { justify-content: center; gap: 0 }
+  .auth-links { justify-content: center; gap: 0 1rem }
 }

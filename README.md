@@ -36,7 +36,7 @@ The [launcher](scripts/start-local.mjs) starts Supabase and updates the local da
 
 **Try it.** Create a venue under **Owner**. Open **Meniu → Vezi meniul** in a private window. Edit the cappuccino price under **Owner** and reload the guest window. Same QR, new price. [Try concurrent edits](docs/operations.md#două-file-editează-același-meniu).
 
-The [local setup](docs/operations.md#pornire-locală) binds the API and PostgreSQL to `127.0.0.1`. Use fictional data. Local email confirmation is off.
+The [local setup](docs/operations.md#pornire-locală) binds the API and PostgreSQL to `127.0.0.1`. Use fictional data. Signup confirmation is off locally. [Password reset](docs/operations.md#resetarea-parolei) emails go to [Mailpit](http://127.0.0.1:45324).
 
 ## Use Codex or Claude Code
 

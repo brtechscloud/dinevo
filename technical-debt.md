@@ -6,18 +6,18 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 
 <!-- cases:start -->
 
-**149 funcționalități în 7 domenii.**
+**150 funcționalități în 7 domenii.**
 
 | Domeniu | Funcțional local | Parțial | Propus | Total |
 | --- | ---: | ---: | ---: | ---: |
-| [Conturi, echipă și ture](#echipa) | 6 | 0 | 6 | 12 |
+| [Conturi, echipă și ture](#echipa) | 7 | 0 | 6 | 13 |
 | [Meniu și experiența clientului](#meniu) | 7 | 1 | 20 | 28 |
 | [Rezervări și servire în sală](#sala) | 3 | 1 | 20 | 24 |
 | [Comenzi, preparare și livrare](#comenzi) | 0 | 0 | 25 | 25 |
 | [Încasări și contabilitate](#incasari) | 0 | 0 | 22 | 22 |
 | [Gestiune, aprovizionare și producție](#gestiune) | 12 | 2 | 9 | 23 |
 | [Management, rapoarte și automatizări](#management) | 1 | 0 | 14 | 15 |
-| **Total** | 29 | 4 | 116 | 149 |
+| **Total** | 30 | 4 | 116 | 150 |
 
 <a id="echipa"></a>
 
@@ -37,6 +37,7 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | ECH-10 | [Predarea turei](proof-of-usecase/echipa/ech-10-predare.md) | Responsabilul transmite turei următoare mesele active, incidentele și sarcinile rămase deschise. | Propus |
 | ECH-11 | [Verificări de deschidere și închidere](proof-of-usecase/echipa/ech-11-verificari.md) | Responsabilul distribuie sarcinile de deschidere și verifică finalizarea lor înaintea servirii. | Propus |
 | ECH-12 | [Propunere de ture cu AI](proof-of-usecase/echipa/ech-12-plan-ai.md) | Managerul primește un program propus pe baza disponibilității și cererii estimate. | Propus |
+| ECH-13 | [Am uitat parola](proof-of-usecase/echipa/ech-13-resetare-parola.md) | Utilizatorul solicită un link prin e-mail, schimbă parola și reintră în cont. | Funcțional local |
 
 <a id="meniu"></a>
 

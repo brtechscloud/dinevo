@@ -50,6 +50,7 @@ Publish **only `dist/`** to the approved Pages project using [Direct Upload](htt
 ## 4. Verify and promote
 
 - Open `/m/miez`, `/admin` and `/servire` directly over HTTPS. Refresh each route.
+- Allow Auth redirects to `/admin`, `/servire` and `/m/**` on the intended HTTPS origin. Keep the Supabase recovery template's verification link (`{{ .ConfirmationURL }}`). In staging, request “Am uitat parola” with a test account, follow the email, set a password and sign in again. Check that the same link cannot be used twice.
 - In staging, create a venue, sign in, change a price and reload its public QR link. Check that the sample menu stays unchanged and the team sees live updates.
 - Verify that anonymous users and a second owner cannot change that venue. Confirm that a staff account without cost access cannot retrieve costs.
 - Review the [publication checklist](../SECURITY.md), confirm the production target and get approval. Repeat the preview, migration and build with production settings. Check the live URLs without writing test data to production.

@@ -3,9 +3,11 @@ import { Problem, Waiting } from '../../shared/ui/Feedback'
 import { AuthForm } from './AuthForm'
 import { signOut } from './api'
 import { useSession, useOwnerMenu } from './useAccount'
+import { menuPath } from './paths'
 import './auth.css'
 
 export { useSession, signOut as logout }
+export { ResetPassword } from './ResetPassword'
 
 type Props = { children: (slug: string, logout: () => void) => ReactNode }
 
@@ -32,8 +34,7 @@ export function SessionGate({ children, returnTo }: SessionGateProps) {
   const [failed, setFailed] = useState(false)
   const logout = useCallback(() => { signOut().catch(() => setFailed(true)) }, [])
   // Only public menu paths can override the default user flow, including for e-mail confirmation.
-  const target = returnTo && /^\/m\/[a-z0-9-]+(?:\?point=[A-Za-z0-9_-]+)?$/.test(returnTo)
-    ? returnTo : '/servire'
+  const target = menuPath(returnTo) ?? '/servire'
   const redirect = !!session && target !== '/servire' && target !== location.pathname + location.search
   useEffect(() => {
     if (redirect) location.replace(target)

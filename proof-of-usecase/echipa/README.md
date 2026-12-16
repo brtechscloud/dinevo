@@ -18,5 +18,6 @@
 | ECH-10 | [Predarea turei](ech-10-predare.md) | Responsabilul transmite turei următoare mesele active, incidentele și sarcinile rămase deschise. | Propus |
 | ECH-11 | [Verificări de deschidere și închidere](ech-11-verificari.md) | Responsabilul distribuie sarcinile de deschidere și verifică finalizarea lor înaintea servirii. | Propus |
 | ECH-12 | [Propunere de ture cu AI](ech-12-plan-ai.md) | Managerul primește un program propus pe baza disponibilității și cererii estimate. | Propus |
+| ECH-13 | [Am uitat parola](ech-13-resetare-parola.md) | Utilizatorul solicită un link prin e-mail, schimbă parola și reintră în cont. | Funcțional local |
 
 <!-- cases:end -->

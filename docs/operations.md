@@ -23,6 +23,15 @@ Folosește un context Docker local. Pe Windows, scriptul compilează un adaptor 
 
 Folosește date fictive. În [configurația locală](../supabase/config.jsonc), confirmarea prin e-mail este dezactivată.
 
+## Resetarea parolei
+
+1. În [Servire](http://127.0.0.1:5178/servire), alege „Am uitat parola”. În [Administrare](http://127.0.0.1:5178/admin), alege întâi „Intră în cont”.
+2. Introdu adresa unui cont fictiv existent și apasă „Trimite linkul”. Mesajul afișat este același și pentru o adresă necunoscută.
+3. Deschide ultimul mesaj „Reset your password” din [Mailpit](http://127.0.0.1:45324). Mesajele locale rămân pe calculator. Linkul este de unică folosință.
+4. Verifică adresa afișată. Scrie de două ori parola nouă, de minimum 10 caractere. Apasă „Salvează parola”, apoi „Intră în cont”.
+
+Sesiunea de recuperare există doar în memoria filei care a deschis linkul. Dacă închizi fila sau reîncarci formularul înainte de salvare, cere alt link.
+
 ## Încearcă meniul în două ferestre
 
 1. În `/admin`, creează un cont cu numele localului, o adresă de e-mail și o parolă de cel puțin 10 caractere. Pornești cu o copie a meniului fictiv Miez, cu trei categorii și opt produse.
