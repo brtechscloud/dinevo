@@ -32,5 +32,6 @@ export type InboxProps = {
   onDisconnect: () => void
   onRefresh: (days: number) => void
   onReview: (message: Message) => void
+  onOpen?: (message: Message) => void
   onRetry: () => void
 }

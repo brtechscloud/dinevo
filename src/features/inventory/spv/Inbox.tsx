@@ -78,9 +78,9 @@ function Received({ created }: Pick<Message, 'created'>) {
   </time>
 }
 
-type ReviewProps = Pick<InboxProps, 'busy' | 'onReview'>
+type ReviewProps = Pick<InboxProps, 'busy' | 'onReview' | 'onOpen'>
 
-function MessageRow({ message, busy, onReview }: ReviewProps & { message: Message }) {
+function MessageRow({ message, busy, onReview, onOpen }: ReviewProps & { message: Message }) {
   const { supplierCif, details, id, receipt } = message
   return <li>
     <div>
@@ -93,7 +93,9 @@ function MessageRow({ message, busy, onReview }: ReviewProps & { message: Messag
     </div>
     {receipt ? <div className="spv-recorded">
       <CircleCheck aria-hidden />
-      <span>Repartizată · {receipt.invoice_number}<small>{receipt.location_name}</small></span>
+      <span>Repartizată · {receipt.invoice_number}<small>{receipt.location_name}</small>
+        {onOpen && <button className="text-button" type="button" onClick={() => onOpen(message)}>Vezi factura</button>}
+      </span>
     </div> : <button className="dv-secondary" type="button" onClick={() => onReview(message)} disabled={busy}
       aria-label={'Verifică factura din mesajul ' + id}>Verifică factura<ArrowRight aria-hidden /></button>}
   </li>
@@ -165,7 +167,7 @@ export function Inbox(props: InboxProps) {
     </div>}
     {notice && <p className="inv-saved" role="status">{notice}</p>}
     {connected && messages && (messages.length
-      ? <Messages key={connection.cif} {...{ messages, busy, onReview }} />
+      ? <Messages key={connection.cif} {...{ messages, busy, onReview }} onOpen={props.onOpen} />
       : !error && !busy && <p className="spv-status" role="status"><MailOpen aria-hidden />Nicio factură primită în perioada selectată.</p>)}
   </section>
 }

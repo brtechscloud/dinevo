@@ -28,7 +28,7 @@ async function extractXml(entry: FileEntry) {
   }
 }
 
-async function documents(file: File) {
+export async function documents(file: File) {
   if (!file.size || file.size > 10 * MiB) throw new ArchiveError('Alege o arhivă ZIP de cel mult 10 MB.')
   const reader = new ZipReader(new BlobReader(file), { useWebWorkers: false, strictness: 'strict' })
   const files: string[] = []

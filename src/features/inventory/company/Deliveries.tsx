@@ -1,72 +1,47 @@
-import { useState } from 'react'
-import { ArrowUpRight, ChevronDown, PackageCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, ChevronDown, FileText, PackageCheck } from 'lucide-react'
 import { date, money, qty } from '../model'
+import { ActionDialog, type Action } from './ActionDialog'
 import { DeliveryDialog, remaining } from './DeliveryDialog'
-import type { DeliveriesProps, Delivery } from './types'
+import { ReceiptPrint } from './ReceiptPrint'
+import type { BillReceipt, DeliveriesProps, Delivery } from './types'
 import './deliveries.css'
 
-function isPending(delivery: Delivery) {
-  return delivery.lines.some(line => remaining(line) > 0)
-}
+function isPending(delivery: Delivery) { return delivery.lines.some(line => remaining(line) > 0) }
 
-function summary(delivery: Delivery, complete: boolean) {
-  const lines = complete ? delivery.lines : delivery.lines.filter(line => remaining(line) > 0)
+function summary(delivery: Delivery) {
+  const lines = delivery.lines.filter(line => remaining(line) > 0)
   if (lines.length !== 1) return lines.length + ' articole'
   const item = lines[0]
-  return qty(complete ? item.received : remaining(item)) + ' ' + item.unit + ' · ' + item.name
+  return qty(remaining(item)) + ' ' + item.unit + ' · ' + item.name
 }
 
-function Breakdown({ delivery }: { delivery: Delivery }) {
+function Breakdown({ delivery, costs }: { delivery: Delivery, costs: boolean }) {
   const names = new Map(delivery.lines.map(line => [line.line, line]))
   return <div className="delivery-breakdown">
     <table aria-label={'Cantități pentru factura ' + delivery.number}>
-      <thead><tr><th>Ingredient</th><th>Alocat</th><th>Primit</th><th>Rămas</th></tr></thead>
+      <thead><tr><th>Articol</th><th>Alocat</th><th>Primit</th><th>Închis</th><th>Rămas</th></tr></thead>
       <tbody>{delivery.lines.map(line => <tr key={line.line}>
-        <th scope="row">{line.name}<small>{money(line.unit_bani)}/{line.unit}</small></th>
-        <td>{qty(line.quantity)} {line.unit}</td>
-        <td>{qty(line.received)} {line.unit}</td>
-        <td>{qty(remaining(line))} {line.unit}</td>
+        <th scope="row">{line.name}{costs && typeof line.unit_bani === 'number' && <small>{money(line.unit_bani)}/{line.unit}</small>}</th>
+        <td>{qty(line.quantity)} {line.unit}</td><td>{qty(line.received)} {line.unit}</td>
+        <td>{qty(line.closed ?? 0)} {line.unit}</td><td>{qty(remaining(line))} {line.unit}</td>
       </tr>)}</tbody>
     </table>
-    {delivery.receipts.map((receipt, index) => <small key={index}>
-      <time dateTime={receipt.created_at}>{date(receipt.created_at)}</time>
-      {' · '}{receipt.lines.map(row => {
-        const item = names.get(row.line)
-        return item && item.name + ' ' + qty(row.quantity) + ' ' + item.unit
-      }).filter(Boolean).join(', ')}
-    </small>)}
+    {(delivery.resolutions ?? []).map(row => <small key={row.id}>{date(row.created_at)} · {row.lines.map(part =>
+      (names.get(part.line)?.name ?? 'Articol') + ' ' + qty(part.quantity) + ' · ' +
+      ({ missing: 'Lipsă', damaged: 'Deteriorat', refused: 'Refuzat' }[part.kind] ?? part.kind) + ' · ' + part.reason
+    ).join('; ')}</small>)}
+    {(delivery.transfers ?? []).map(row => <small key={row.id}>{date(row.created_at)} · Transfer {row.from_slug} → {row.to_slug} · {row.reason}</small>)}
   </div>
 }
 
-function DeliveryRow({ delivery, local, open }: { delivery: Delivery, local: boolean, open?: () => void }) {
-  const { number, supplier, venue } = delivery
-  const complete = !isPending(delivery)
-  return <li className="delivery-row">
-    <details>
-      <summary>
-        <ChevronDown aria-hidden />
-        <span>
-          <strong>{venue}</strong>
-          {local && <small>Locația curentă</small>}
-        </span>
-        <span className="delivery-amount">
-          <small>{complete ? 'Recepționat integral' : delivery.receipts.length ? 'Rămas de primit' : 'De primit'}</small>
-          {summary(delivery, complete)}
-        </span>
-      </summary>
-      <Breakdown delivery={delivery} />
-    </details>
-    {!local && !complete ? <a href={'/servire/' + encodeURIComponent(delivery.slug) + '#stoc?tab=facturi'}>
-      Deschide {venue} <ArrowUpRight aria-hidden />
-    </a> : open && <button type="button" className="dv-secondary" onClick={open}
-      aria-label={'Recepționează marfa din factura ' + number + ' de la ' + supplier}>
-      <PackageCheck aria-hidden /> Recepționează
-    </button>}
-  </li>
-}
+type Modal = { type: 'receive', delivery: Delivery } | { type: 'print', receipt: BillReceipt, delivery: Delivery }
+  | { type: 'action', action: Action, receipt?: BillReceipt, delivery: Delivery }
 
-// A bill stays in the queue until every assigned location has finished receiving it.
-function groupByBill(deliveries: Delivery[], slug: string) {
+export function Deliveries({ slug, deliveries, openId, onClose, ingredients, onCreate, locations, owner, canReceive,
+  canViewCosts, permissions, onSaved }: DeliveriesProps) {
+  const [modal, setModal] = useState<Modal>()
+  const target = useRef<HTMLElement | null>(null)
   const groups = new Map<string, Delivery[]>()
   for (const delivery of deliveries) {
     const group = groups.get(delivery.bill_id) ?? []
@@ -74,40 +49,77 @@ function groupByBill(deliveries: Delivery[], slug: string) {
     else group.push(delivery)
     groups.set(delivery.bill_id, group)
   }
-  return [...groups.values()]
-}
+  const bills = [...groups.values()]
+  const pending = bills.filter(group => group.some(isPending))
+  const complete = bills.filter(group => !group.some(isPending))
+  const focusBill = openId ? deliveries.find(d => d.id === openId || d.bill_id === openId)?.bill_id : undefined
+  useEffect(() => {
+    if (focusBill) target.current?.scrollIntoView({ block: 'nearest' })
+  }, [focusBill])
 
-export function Deliveries({ slug, deliveries, openId, onClose, ...actions }: DeliveriesProps) {
-  const [selected, select] = useState<string>()
-  const groups = groupByBill(deliveries, slug)
-  const pending = groups.filter(group => group.some(isPending))
-  const complete = groups.filter(group => !group.some(isPending))
-  const current = deliveries.find(delivery => delivery.slug === slug && delivery.id === (selected ?? openId))
-
-  function close() {
-    select(undefined)
-    onClose()
+  function close() { setModal(undefined); onClose() }
+  function showAction(delivery: Delivery, action: Action, receipt?: BillReceipt) { setModal({ type: 'action', delivery, action, receipt }) }
+  function row(delivery: Delivery) {
+    const local = delivery.slug === slug
+    const complete = !isPending(delivery)
+    return <li className="delivery-row" key={delivery.id}>
+      <details open={focusBill === delivery.bill_id && local || undefined}>
+        <summary><ChevronDown aria-hidden /><span><strong>{delivery.venue}</strong>{local && <small>Locația curentă</small>}</span>
+          <span className="delivery-amount"><small>{complete ? 'Închis' : 'Rămas de primit'}</small>{complete ? 'Finalizat' : summary(delivery)}</span>
+        </summary>
+        <Breakdown delivery={delivery} costs={canViewCosts && permissions.costs} />
+        {local && !!delivery.receipts.length && <div className="delivery-receipts">
+          <h4>Note de recepție</h4>
+          {delivery.receipts.map(receipt => <div key={receipt.id} className="delivery-receipt">
+            <span>NIR {receipt.number} · {receipt.received_on?.split('-').reverse().join('.') || date(receipt.created_at)}</span>
+            <button type="button" className="text-button" onClick={() => setModal({ type: 'print', delivery, receipt })}><FileText aria-hidden />Vezi nota</button>
+            {canReceive && permissions.receive && receipt.lines.some(line => line.quantity > (line.returned ?? 0)) &&
+              <button type="button" className="text-button" onClick={() => showAction(delivery, 'return', receipt)}>Retur</button>}
+            {receipt.lines.some(line => (line.returned ?? 0) > 0) && <small>Retur înregistrat</small>}
+          </div>)}
+        </div>}
+      </details>
+      {!local && !complete && owner ? <a href={'/servire/' + encodeURIComponent(delivery.slug) + '#stoc?tab=facturi'}>
+        Deschide {delivery.venue} <ArrowUpRight aria-hidden />
+      </a> : <div className="delivery-actions">
+        {local && !complete && canReceive && permissions.receive && <button type="button" className="dv-secondary"
+          onClick={() => setModal({ type: 'receive', delivery })} aria-label={'Recepționează factura ' + delivery.number}>
+          <PackageCheck aria-hidden />Recepționează
+        </button>}
+        {local && !complete && permissions.receive && canReceive && <>
+          <button type="button" className="text-button" onClick={() => showAction(delivery, 'resolve')}>Diferență</button>
+          <button type="button" className="text-button" onClick={() => showAction(delivery, 'close')}>Închide restul</button>
+        </>}
+        {local && !complete && permissions.transfer && <button type="button" className="text-button"
+          onClick={() => showAction(delivery, 'move')}>Transferă restul</button>}
+        {local && owner && permissions.finance && <button type="button" className="text-button"
+          onClick={() => showAction(delivery, 'storno')}>Storno</button>}
+      </div>}
+    </li>
   }
-
-  function documentRows(group: Delivery[]) {
+  function bill(group: Delivery[]) {
     const { supplier, number, issued_on, bill_id, message_id } = group[0]
-    return <article className="delivery-bill" key={bill_id}>
-      <div>
-        <h4>{supplier} · Factura {number}</h4>
+    return <article className="delivery-bill" key={bill_id} ref={bill_id === focusBill ? target : undefined}>
+      <div><h4>{supplier} · Factura {number}</h4>
         <small>{issued_on.split('-').reverse().join('.')}{message_id && ' · Mesaj SPV ' + message_id}</small>
       </div>
-      <ul>{group.map(item => <DeliveryRow key={item.id} delivery={item} local={item.slug === slug}
-        open={item.slug === slug && isPending(item) ? () => select(item.id) : undefined} />)}</ul>
+      <ul>{group.map(row)}</ul>
+      {owner && permissions.finance && (group[0].storno ?? []).map((record, index) => <small key={index}>
+        Storno {record.reference} · {money(record.amount_bani)} · {date(record.created_at)}
+      </small>)}
     </article>
   }
 
   return <section className="delivery-queue" aria-label="Recepții pe locație">
     <h3>Facturi de recepționat · {pending.length}</h3>
-    {pending.length ? pending.map(documentRows) : <small>Nu ai livrări în așteptare.</small>}
-    {complete.length > 0 && <details className="delivery-history">
-      <summary><ChevronDown aria-hidden /> Facturi recepționate · {complete.length}</summary>
-      {complete.map(documentRows)}
+    {pending.length ? pending.map(bill) : <small>Nu ai livrări în așteptare.</small>}
+    {complete.length > 0 && <details className="delivery-history" open={!!focusBill && complete.some(group => group[0].bill_id === focusBill) || undefined}>
+      <summary><ChevronDown aria-hidden /> Facturi încheiate · {complete.length}</summary>{complete.map(bill)}
     </details>}
-    {current && <DeliveryDialog key={current.id} delivery={current} close={close} {...actions} />}
+    {modal?.type === 'receive' && <DeliveryDialog key={modal.delivery.id} {...{ slug, ingredients, onCreate, owner, onSaved }}
+      canViewCosts={canViewCosts && permissions.costs} delivery={deliveries.find(d => d.id === modal.delivery.id) ?? modal.delivery} close={close} />}
+    {modal?.type === 'print' && <ReceiptPrint slug={slug} id={modal.receipt.id} close={close} costs={canViewCosts && permissions.costs} />}
+    {modal?.type === 'action' && <ActionDialog {...{ slug, locations }} delivery={deliveries.find(d => d.id === modal.delivery.id) ?? modal.delivery}
+      action={modal.action} receipt={modal.receipt} close={close} saved={onSaved} />}
   </section>
 }

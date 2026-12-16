@@ -3,21 +3,26 @@ import type { Json } from '../../../shared/api/database.types'
 import { reviewHeader, type Draft } from '../invoices/parser'
 import { decimal } from '../model'
 import type { SpvSource } from '../spv/types'
-import type { Arrival, Buyer, Delivery, SplitLine } from './types'
+import type { Arrival, BillPart, Buyer, Delivery, Permissions, ReceiptDocument, Resolution, SplitLine } from './types'
 
-export type Intake = { company?: Buyer, deliveries: Delivery[] }
+export type Intake = { company?: Buyer, deliveries: Delivery[], permissions: Permissions }
 
 function isIntake(value: Json): value is Intake {
   if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.deliveries)) return false
   const company = value.company
-  return company === undefined || (!!company && typeof company === 'object' && !Array.isArray(company)
-    && typeof company.cif === 'string' && typeof company.name === 'string' && Array.isArray(company.locations))
+  const permissions = value.permissions
+  return !!permissions && typeof permissions === 'object' && !Array.isArray(permissions)
+    && ['receive', 'transfer', 'supply', 'costs', 'finance'].every(key => typeof permissions[key] === 'boolean')
+    && (company === undefined || (!!company && typeof company === 'object' && !Array.isArray(company)
+      && typeof company.cif === 'string' && typeof company.name === 'string' && Array.isArray(company.locations)))
 }
 
 export async function intake(slug: string, signal: AbortSignal) {
   const { data, error } = await db.rpc('company_intake', { venue_slug: slug }).abortSignal(signal)
   if (error || !isIntake(data)) throw new Error('Nu am putut verifica firma și livrările acestei locații.')
-  return data
+  return { ...data, deliveries: data.deliveries.map(delivery => ({ ...delivery,
+    bill_lines: delivery.bill_lines?.map((line, index) => ({ ...line, line: index }))
+  })) }
 }
 
 export function prepareBill(slug: string, company: Buyer, draft: Draft, rows: SplitLine[], source?: SpvSource) {
@@ -75,4 +80,55 @@ export async function confirmDelivery(slug: string, id: string, lines: Arrival[]
     venue_slug: slug, delivery_id: id, lines, request_id: requestId,
   })
   if (error || !data) throw new Error(failure(error?.code))
+}
+
+export async function receiveDelivery(slug: string, id: string, lines: Arrival[], receivedOn: string, requestId: string) {
+  const { data, error } = await db.rpc('confirm_bill_receipt', {
+    venue_slug: slug, delivery_id: id, lines, received_on: receivedOn, request_id: requestId,
+  })
+  if (error || !data) throw new Error(failure(error?.code))
+  return data
+}
+
+export async function resolveDelivery(slug: string, id: string, lines: Resolution[], requestId: string) {
+  const { data, error } = await db.rpc('resolve_bill_delivery', {
+    venue_slug: slug, delivery_id: id, lines, request_id: requestId,
+  })
+  if (error || !data) throw new Error(failure(error?.code))
+}
+
+export async function closeDelivery(slug: string, id: string, reason: string, requestId: string) {
+  const { data, error } = await db.rpc('close_bill_delivery', {
+    venue_slug: slug, delivery_id: id, reason, request_id: requestId,
+  })
+  if (error || !data) throw new Error(failure(error?.code))
+}
+
+export async function moveDelivery(slug: string, id: string, destination: string, lines: BillPart[], reason: string, requestId: string) {
+  const { data, error } = await db.rpc('move_bill_delivery', {
+    venue_slug: slug, delivery_id: id, destination_slug: destination, lines, reason, request_id: requestId,
+  })
+  if (error || !data) throw new Error(failure(error?.code))
+}
+
+export async function returnReceipt(slug: string, id: string, lines: BillPart[], reason: string, requestId: string) {
+  const { data, error } = await db.rpc('return_bill_receipt', {
+    venue_slug: slug, receipt_id: id, lines, reason, request_id: requestId,
+  })
+  if (error || !data) throw new Error(failure(error?.code))
+}
+
+export async function recordStorno(slug: string, id: string, reference: string, amount: number, lines: BillPart[], requestId: string) {
+  const { data, error } = await db.rpc('record_bill_storno', {
+    venue_slug: slug, bill_id: id, reference, amount_bani: amount, lines, request_id: requestId,
+  })
+  if (error || !data) throw new Error(failure(error?.code))
+}
+
+export async function receiptDocument(slug: string, id: string, signal: AbortSignal) {
+  const { data, error } = await db.rpc('bill_receipt_document', { venue_slug: slug, receipt_id: id }).abortSignal(signal)
+  if (error || !data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.lines)) {
+    throw new Error('Nu am putut încărca nota de recepție.')
+  }
+  return data as unknown as ReceiptDocument
 }

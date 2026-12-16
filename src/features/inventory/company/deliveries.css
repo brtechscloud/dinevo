@@ -108,3 +108,12 @@
   .delivery-fields { grid-template-columns: minmax(0, 1fr) }
   .delivery-form .dv-tools { gap: var(--space-1) }
 }
+.delivery-actions, .delivery-receipt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) }
+.delivery-actions { justify-content: end; align-self: start }
+.delivery-receipts { display: grid; gap: var(--space-2); padding-block: var(--space-3) }
+.delivery-receipt { border-top: 1px solid var(--dv-divider); padding-block: var(--space-1) }
+.delivery-row { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem) }
+@media (max-width: 66rem) {
+  .delivery-row { grid-template-columns: minmax(0, 1fr) }
+  .delivery-actions { justify-content: start }
+}

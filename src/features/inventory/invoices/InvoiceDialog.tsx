@@ -3,7 +3,7 @@ import { Dialog } from '../../../shared/ui/Dialog'
 import { receiveInvoice } from '../api'
 import { Allocation } from '../company/Allocation'
 import { allocate, prepareBill } from '../company/api'
-import type { Buyer, SplitLine } from '../company/types'
+import type { Buyer, Delivery, SplitLine } from '../company/types'
 import { money, totalCost, type Ingredient, type IngredientIndex } from '../model'
 import { useRequestId } from '../useRequestId'
 import { csvHeader } from './csv'
@@ -25,6 +25,8 @@ type Props = ReceiptActions & {
   company?: Buyer
   allocated: (id: string, local: boolean) => void
   incoming?: { draft: Draft, source: SpvSource }
+  deliveries?: Delivery[]
+  openExisting: (billId: string) => void
 }
 
 const template = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csvHeader + '\r\n')
@@ -59,6 +61,11 @@ export function InvoiceDialog(props: Props) {
   const invoice = result?.invoice
   const bill = result?.bill
   const local = bill?.allocations.some(destination => destination.slug === slug) ?? false
+  const normalize = (text: string) => text.trim().toLocaleLowerCase('ro').replace(/\s+/g, ' ')
+  const matches = draft ? [...new Set((props.deliveries ?? []).filter(item =>
+    normalize(item.number) === normalize(draft.number) && (normalize(item.supplier) === normalize(draft.supplier)
+      || (!!draft.supplierCif && draft.supplierCif === item.supplier_cif))
+  ).map(item => item.bill_id))] : []
 
   async function create(name: string, unit: Ingredient['unit']) {
     setBusy(true)
@@ -126,6 +133,10 @@ export function InvoiceDialog(props: Props) {
       {busy && <p role="status">Se citește factura…</p>}
       {error && <p role="alert" className="error">{error}</p>}
     </div> : <form onSubmit={submit} className="edit-form inv-invoice">
+      {matches.length === 1 && <div role="status" className="delivery-changed">
+        <p>Există deja o factură cu acest furnizor și număr.</p>
+        <button type="button" className="dv-secondary" onClick={() => props.openExisting(matches[0])}>Vezi factura existentă</button>
+      </div>}
       <fieldset disabled={busy || preview} className="inv-fields">
         <div>
           {company ? <strong>{company.name} · CIF {company.cif}</strong> : venue && <strong>Recepție la {venue}</strong>}
@@ -170,7 +181,7 @@ export function InvoiceDialog(props: Props) {
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       {preview ? <button className="dv-secondary" type="button" onClick={close}>Închide</button> :
-        <button className="primary" disabled={(!invoice && !bill) || !confirmed || busy}>
+        <button className="primary" disabled={(!invoice && !bill) || !confirmed || busy || matches.length === 1}>
           {busy ? 'Se înregistrează…' : submitLabel}
         </button>}
     </form>}

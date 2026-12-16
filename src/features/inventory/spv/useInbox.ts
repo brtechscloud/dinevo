@@ -11,7 +11,7 @@ function authorizationNotice() {
 }
 
 type Selection = Awaited<ReturnType<typeof api.review>>
-export function useInbox(slug: string, ingredients: IngredientIndex, clear: () => void) {
+export function useInbox(slug: string, ingredients: IngredientIndex, clear: () => void, enabled = true) {
   const [connection, setConnection] = useState<Connection>()
   const [messages, setMessages] = useState<Message[]>()
   const [busy, setBusy] = useState(true)
@@ -51,10 +51,11 @@ export function useInbox(slug: string, ingredients: IngredientIndex, clear: () =
   }
 
   useEffect(() => {
+    if (!enabled) return
     if (location.hash.includes('&spv=')) history.replaceState(null, '', '#stoc?tab=facturi')
     reload()
     return () => current.current?.abort()
-  }, [slug])
+  }, [slug, enabled])
 
   function refresh(days: number) {
     if (!connection?.cif) return

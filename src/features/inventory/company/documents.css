@@ -1,0 +1,14 @@
+.receipt-print { display: grid; gap: var(--space-2); overflow-wrap: anywhere }
+.receipt-print h3 { margin: 0 }
+.receipt-table { overflow-x: auto }
+.receipt-table table { width: 100%; border-collapse: collapse; text-align: left }
+.receipt-table th, .receipt-table td { border-bottom: 1px solid var(--dv-divider); padding: var(--space-2) }
+.receipt-signature { margin-top: var(--space-4) }
+@media print {
+  body * { visibility: hidden }
+  .receipt-print, .receipt-print * { visibility: visible }
+  .receipt-print { position: absolute; top: 0; left: 0; width: 100%; color: #000; background: #fff }
+  dialog:has(.receipt-print) { position: static; overflow: visible; max-height: none; max-width: none; width: auto; border: 0 }
+  dialog:has(.receipt-print)::backdrop { display: none }
+  .receipt-table { overflow: visible }
+}
