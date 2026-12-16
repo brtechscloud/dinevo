@@ -1,0 +1,54 @@
+.procurement {
+  display: grid;
+  gap: var(--space-3);
+}
+.procurement label {
+  display: grid;
+  gap: var(--space-1);
+}
+.procurement form,
+.procurement fieldset {
+  display: grid;
+  gap: var(--space-2);
+}
+.procurement-row,
+.procurement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.procurement-row {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.procurement-row small,
+.procurement p small {
+  display: block;
+  color: var(--subtle);
+}
+.procurement summary {
+  cursor: pointer;
+}
+.procurement-document pre {
+  white-space: pre-wrap;
+  font: inherit;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .procurement-document,
+  .procurement-document * {
+    visibility: visible;
+  }
+  .procurement-document {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .procurement-actions {
+    display: none;
+  }
+}
