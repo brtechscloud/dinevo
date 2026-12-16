@@ -29,6 +29,7 @@ export function LotHistory({ balance, data, close }: { balance: LotBalance, data
     <div className="lots-history">
       <p><strong>{ingredient?.name ?? 'Ingredient'}</strong> · {stores.get(balance.store_id) ?? 'Gestiune'}</p>
       <dl className="lots-facts">
+        <div><dt>ID lot</dt><dd>#{balance.lot_id.slice(0, 8)}</dd></div>
         <div><dt>Expirare</dt><dd>{dateLabel(balance.expires_on)}</dd></div>
         <div><dt>Recepționat</dt><dd>{dateLabel(balance.received_on)}</dd></div>
         <div><dt>Origine</dt><dd>{originLabel(balance.origin)}</dd></div>

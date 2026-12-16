@@ -31,7 +31,7 @@ export function initialStore(data: LotWorkspace, store?: string, lot?: string, i
 
 export function lotName(item: LotBalance) {
   return [item.lot_code ? 'Lot ' + item.lot_code : 'Lot fără cod', item.expires_on && 'Exp. ' + item.expires_on.split('-').reverse().join('.'),
-    item.document?.split(' · ')[0] ?? item.lot_id.slice(0, 8)]
+    item.document?.split(' · ')[0], '#' + item.lot_id.slice(0, 8)]
     .filter(Boolean).join(' · ')
 }
 

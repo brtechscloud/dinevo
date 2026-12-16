@@ -73,7 +73,7 @@ function LotsPanel({ slug, revision, refresh }: Props) {
     if (status === 'empty' && !includeEmpty && filter !== 'empty') return false
     if (filter === 'alerts' ? status !== 'expired' && status !== 'soon' : filter !== 'all' && status !== filter) return false
     return !query || normalize([maps.ingredients.get(row.ingredient_id)?.name, maps.stores.get(row.store_id),
-      row.lot_code, row.document, row.supplier].filter(Boolean).join(' ')).includes(query)
+      row.lot_code, '#' + row.lot_id, row.document, row.supplier].filter(Boolean).join(' ')).includes(query)
   }).sort((a, b) => fefo(a, b) ||
     (maps.ingredients.get(a.ingredient_id)?.name ?? '').localeCompare(maps.ingredients.get(b.ingredient_id)?.name ?? '', 'ro')
     || (maps.stores.get(a.store_id) ?? '').localeCompare(maps.stores.get(b.store_id) ?? '', 'ro')) : []

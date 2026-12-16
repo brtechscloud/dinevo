@@ -19,14 +19,14 @@ function CountEditor({ data, state, storeId, lotId, ingredientId }: {
   const [counts, setCounts] = useState<Record<string, string>>({})
   const [found, setFound] = useState<Found[]>([])
   const [reason, setReason] = useState('')
-  const [search, setSearch] = useState(() => data.balances.find(b => b.lot_id === lotId)?.lot_code
-    ?? data.ingredients.find(i => i.id === ingredientId)?.name ?? '')
+  const [search, setSearch] = useState(() => lotId ? '#' + lotId.slice(0, 8)
+    : data.ingredients.find(i => i.id === ingredientId)?.name ?? '')
   const [error, setError] = useState('')
   const store = data.stores.find(item => item.id === selected)?.id ?? data.stores[0]?.id ?? ''
   const balances = data.balances.filter(item => item.store_id === store)
   const visible = balances.filter(item => {
     const name = data.ingredients.find(i => i.id === item.ingredient_id)?.name ?? ''
-    return (name + ' ' + (item.lot_code ?? '')).toLocaleLowerCase('ro-RO').includes(search.trim().toLocaleLowerCase('ro-RO'))
+    return (name + ' ' + (item.lot_code ?? '') + ' #' + item.lot_id).toLocaleLowerCase('ro-RO').includes(search.trim().toLocaleLowerCase('ro-RO'))
   })
   const newRows = found.filter(item => item.store === store)
   const key = (lot: string) => store + ':' + lot

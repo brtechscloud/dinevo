@@ -57,7 +57,7 @@ export function TransferHistory({
                 {l.lots.map((lot) => (
                   <li key={lot.lot_id}>
                     {lotLabel(lot)} · {format(lot.quantity)} {l.unit}
-                    {!lot.lot_code && ' · ' + lot.lot_id.slice(0, 6)}
+                    {' · #' + lot.lot_id.slice(0, 8)}
                     {lot.legacy && ' · transfer anterior evidenței pe loturi'}
                   </li>
                 ))}

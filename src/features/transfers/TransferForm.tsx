@@ -136,7 +136,7 @@ export function TransferForm({
                     <option key={lot.lot_id} value={lot.lot_id}>
                       {lotLabel(lot)} · {format(lot.quantity)}{' '}
                       {choices.find((b) => b.ingredient_id === l.ingredient)?.unit}
-                      {!lot.lot_code && ' · ' + lot.lot_id.slice(0, 6)}
+                      {' · #' + lot.lot_id.slice(0, 8)}
                     </option>
                   ))}
               </select>
