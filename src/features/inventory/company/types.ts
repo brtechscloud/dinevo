@@ -54,9 +54,9 @@ export type Delivery = {
   message_id: string | null
   lines: DeliveryLine[]
   receipts: BillReceipt[]
-  resolutions?: { id: string, created_at: string, lines: Resolution[] }[]
+  resolutions?: { id: string, created_at: string, lines: (BillPart & { kind: ResolutionKind | 'closed', reason: string })[] }[]
   transfers?: { id: string, reason: string, created_at: string, from_slug: string, to_slug: string, lines: BillPart[] }[]
-  returns?: { receipt_id: string, reason: string, created_at: string, lines: BillPart[] }[]
+  returns?: { id: string, receipt_id: string, reason: string, created_at: string, lines: BillPart[] }[]
   storno?: { reference: string, amount_bani: number, created_at: string, lines: BillPart[] }[]
   bill_lines?: (BillPart & { name: string, unit: Ingredient['unit'], unit_bani: number })[]
 }

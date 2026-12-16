@@ -4,7 +4,7 @@ import { date, money, qty } from '../model'
 import { ActionDialog, type Action } from './ActionDialog'
 import { DeliveryDialog, remaining } from './DeliveryDialog'
 import { ReceiptPrint } from './ReceiptPrint'
-import type { BillReceipt, DeliveriesProps, Delivery } from './types'
+import type { BillPart, BillReceipt, Branch, DeliveriesProps, Delivery } from './types'
 import './deliveries.css'
 
 function isPending(delivery: Delivery) { return delivery.lines.some(line => remaining(line) > 0) }
@@ -16,8 +16,15 @@ function summary(delivery: Delivery) {
   return qty(remaining(item)) + ' ' + item.unit + ' · ' + item.name
 }
 
-function Breakdown({ delivery, costs }: { delivery: Delivery, costs: boolean }) {
+function Breakdown({ delivery, costs, locations }: { delivery: Delivery, costs: boolean, locations: Branch[] }) {
   const names = new Map(delivery.lines.map(line => [line.line, line]))
+  const place = (slug: string) => locations.find(item => item.slug === slug)?.name ?? 'Altă locație'
+  function quantities(lines: BillPart[]) {
+    return lines.map(part => {
+      const item = names.get(part.line)
+      return (item?.name ?? 'Articol') + ' · ' + qty(part.quantity) + ' ' + (item?.unit ?? '')
+    }).join(', ')
+  }
   return <div className="delivery-breakdown">
     <table aria-label={'Cantități pentru factura ' + delivery.number}>
       <thead><tr><th>Articol</th><th>Alocat</th><th>Primit</th><th>Închis</th><th>Rămas</th></tr></thead>
@@ -29,9 +36,14 @@ function Breakdown({ delivery, costs }: { delivery: Delivery, costs: boolean }) 
     </table>
     {(delivery.resolutions ?? []).map(row => <small key={row.id}>{date(row.created_at)} · {row.lines.map(part =>
       (names.get(part.line)?.name ?? 'Articol') + ' ' + qty(part.quantity) + ' · ' +
-      ({ missing: 'Lipsă', damaged: 'Deteriorat', refused: 'Refuzat' }[part.kind] ?? part.kind) + ' · ' + part.reason
+      ({ missing: 'Lipsă', damaged: 'Deteriorat', refused: 'Refuzat', closed: 'Diferență închisă' }[part.kind]) + ' · ' + part.reason
     ).join('; ')}</small>)}
-    {(delivery.transfers ?? []).map(row => <small key={row.id}>{date(row.created_at)} · Transfer {row.from_slug} → {row.to_slug} · {row.reason}</small>)}
+    {delivery.transfers?.map(row => <small key={row.id}>
+      {date(row.created_at)} · {place(row.from_slug)} → {place(row.to_slug)} · {quantities(row.lines)} · {row.reason}
+    </small>)}
+    {delivery.returns?.map(row => <small key={row.id}>
+      {date(row.created_at)} · Retur din NIR {delivery.receipts.find(r => r.id === row.receipt_id)?.number} · {quantities(row.lines)} · {row.reason}
+    </small>)}
   </div>
 }
 
@@ -67,7 +79,7 @@ export function Deliveries({ slug, deliveries, openId, onClose, ingredients, onC
         <summary><ChevronDown aria-hidden /><span><strong>{delivery.venue}</strong>{local && <small>Locația curentă</small>}</span>
           <span className="delivery-amount"><small>{complete ? 'Închis' : 'Rămas de primit'}</small>{complete ? 'Finalizat' : summary(delivery)}</span>
         </summary>
-        <Breakdown delivery={delivery} costs={canViewCosts && permissions.costs} />
+        <Breakdown delivery={delivery} locations={locations} costs={canViewCosts && permissions.costs} />
         {local && !!delivery.receipts.length && <div className="delivery-receipts">
           <h4>Note de recepție</h4>
           {delivery.receipts.map(receipt => <div key={receipt.id} className="delivery-receipt">
@@ -90,7 +102,7 @@ export function Deliveries({ slug, deliveries, openId, onClose, ingredients, onC
           <button type="button" className="text-button" onClick={() => showAction(delivery, 'resolve')}>Diferență</button>
           <button type="button" className="text-button" onClick={() => showAction(delivery, 'close')}>Închide restul</button>
         </>}
-        {local && !complete && permissions.transfer && <button type="button" className="text-button"
+        {local && !complete && permissions.transfer && locations.some(place => place.slug !== slug) && <button type="button" className="text-button"
           onClick={() => showAction(delivery, 'move')}>Transferă restul</button>}
         {local && owner && permissions.finance && <button type="button" className="text-button"
           onClick={() => showAction(delivery, 'storno')}>Storno</button>}
