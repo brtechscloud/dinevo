@@ -131,7 +131,7 @@ export function Deliveries({ slug, deliveries, openId, onClose, ingredients, onC
     {modal?.type === 'receive' && <DeliveryDialog key={modal.delivery.id} {...{ slug, ingredients, onCreate, owner, onSaved }}
       canViewCosts={canViewCosts && permissions.costs} delivery={deliveries.find(d => d.id === modal.delivery.id) ?? modal.delivery} close={close} />}
     {modal?.type === 'print' && <ReceiptPrint slug={slug} id={modal.receipt.id} close={close} costs={canViewCosts && permissions.costs} />}
-    {modal?.type === 'action' && <ActionDialog {...{ slug, locations }} delivery={deliveries.find(d => d.id === modal.delivery.id) ?? modal.delivery}
+    {modal?.type === 'action' && <ActionDialog {...{ slug, locations, ingredients }} delivery={deliveries.find(d => d.id === modal.delivery.id) ?? modal.delivery}
       action={modal.action} receipt={modal.receipt} close={close} saved={onSaved} />}
   </section>
 }

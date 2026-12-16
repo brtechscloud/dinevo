@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Dialog } from '../../../shared/ui/Dialog'
-import { decimal, money, qty } from '../model'
+import { decimal, money, qty, type IngredientIndex } from '../model'
 import { useRequestId } from '../useRequestId'
 import { closeDelivery, moveDelivery, recordStorno, resolveDelivery, returnReceipt } from './api'
 import { remaining } from './DeliveryDialog'
@@ -9,9 +9,9 @@ import type { BillPart, BillReceipt, Branch, Delivery, ResolutionKind } from './
 export type Action = 'resolve' | 'close' | 'move' | 'return' | 'storno'
 type Props = {
   slug: string, delivery: Delivery, action: Action, receipt?: BillReceipt, locations: Branch[],
-  close: () => void, saved: (message: string) => void
+  ingredients: IngredientIndex, close: () => void, saved: (message: string) => void
 }
-type Available = BillPart & { name: string, unit: string, unit_bani?: number }
+type Available = BillPart & { name: string, unit: string, unit_bani?: number, stock?: number }
 
 const titles: Record<Action, string> = {
   resolve: 'Înregistrează o diferență', close: 'Închide restul de primit',
@@ -24,9 +24,10 @@ const messages: Record<Action, string> = {
   storno: 'Storno a fost înregistrat în evidența financiară.'
 }
 
-function available({ delivery, action, receipt }: Pick<Props, 'delivery' | 'action' | 'receipt'>): Available[] {
+function available({ delivery, action, receipt, ingredients }: Props): Available[] {
   if (action === 'return') return (receipt?.lines ?? []).map(line => ({
-    ...line, quantity: Math.max(0, Math.round((line.quantity - (line.returned ?? 0)) * 1000) / 1000),
+    ...line, stock: ingredients.get(line.ingredient_id)?.stock,
+    quantity: Math.max(0, Math.round((line.quantity - (line.returned ?? 0)) * 1000) / 1000),
     name: delivery.lines.find(item => item.line === line.line)?.name ?? 'Articol'
   })).filter(line => line.quantity > 0)
   if (action === 'storno') return (delivery.bill_lines ?? []).map(line => ({
@@ -43,6 +44,7 @@ function selected(rows: Available[], values: Record<number, string>) {
     try { quantity = decimal(values[row.line]?.trim() || '0') }
     catch { return { issue: row.name + ' · Verifică numărul de zecimale.' } }
     if (!quantity) continue
+    if (row.stock != null && quantity > row.stock) return { issue: row.name + ' · Stoc disponibil pentru retur ' + qty(row.stock) + ' ' + row.unit + '.' }
     if (Math.round(quantity * 1000) > Math.round(row.quantity * 1000)) return { issue: row.name + ' · Cantitatea depășește restul disponibil.' }
     lines.push({ line: row.line, quantity })
   }
@@ -151,9 +153,10 @@ export function ActionDialog(props: Props) {
           onChange={e => { setReference(e.target.value); reset() }} /></label>}
         {action !== 'close' && <>
           <div className="dv-tools"><button type="button" className="dv-secondary" onClick={() => {
-            setValues(Object.fromEntries(rows.map(row => [row.line, qty(row.quantity)]))); reset()
+            setValues(Object.fromEntries(rows.map(row => [row.line, qty(Math.max(0, Math.min(row.stock ?? row.quantity, row.quantity)))]))); reset()
           }}>Completează tot restul</button></div>
           {rows.map(row => <label key={row.line}>{row.name} · max. {qty(row.quantity)} {row.unit}
+            {row.stock != null && <small>Stoc local · {qty(row.stock)} {row.unit}</small>}
             <input inputMode="decimal" placeholder="0" value={values[row.line] ?? ''} onChange={e => {
               setValues(current => ({ ...current, [row.line]: e.target.value })); reset()
             }} />
