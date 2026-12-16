@@ -4,7 +4,7 @@
 
 ## Pornire locală
 
-Ai nevoie de Node.js 24, npm și Docker configurat pentru containere Linux. Pornește Docker, apoi rulează comenzile din rădăcina depozitului.
+Ai nevoie de Node.js 24, npm și Docker Engine 28+ configurat pentru containere Linux. Pornește Docker, apoi rulează comenzile din rădăcina depozitului.
 
 ```sh
 npm ci
@@ -17,8 +17,11 @@ La prima pornire, [scriptul local](../scripts/start-local.mjs) descarcă imagini
 
 **Pentru oprire**, apasă Ctrl+C în terminalul aplicației și rulează `npm run stop` pentru containere. Datele locale se păstrează.
 
-> [!IMPORTANT]
-> Folosește o rețea de încredere și date fictive. În [configurația locală](../supabase/config.jsonc), confirmarea prin e-mail este dezactivată. Docker Desktop poate publica porturile pentru Auth și REST (`45321`) și PostgreSQL (`45322`) pe toate interfețele, chiar dacă previzualizarea pe telefon este oprită.
+[Pornirea prin npm](../scripts/loopback/start.mjs) leagă API-ul de `127.0.0.1:45321` și PostgreSQL de `127.0.0.1:45322`. La prima rulare după actualizare, scriptul repornește containerele vechi care publicau porturi pe alte interfețe. Volumul bazei rămâne pe disc. Dacă adresele efective diferă, scriptul oprește serviciile proiectului. Verifică prin `docker port supabase_kong_qr-menu` și `docker port supabase_db_qr-menu`.
+
+Folosește un context Docker local. Pe Windows, scriptul compilează un adaptor temporar cu `csc.exe` din .NET Framework 4.x. Pe Linux și macOS folosește `sh`. Adaptorul este activ doar pentru pornirea Supabase. Comanda directă `supabase start` ocolește această protecție.
+
+Folosește date fictive. În [configurația locală](../supabase/config.jsonc), confirmarea prin e-mail este dezactivată.
 
 ## Încearcă meniul în două ferestre
 

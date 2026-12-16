@@ -20,7 +20,7 @@ A guest orders a **16 lei** cappuccino. The bill stays at **0** until staff acce
 
 ## Run locally
 
-Start Docker with Linux containers. Use Node.js 24 and npm from the repository root.
+Start Docker Engine 28+ with Linux containers. Use Node.js 24 and npm from the repository root.
 
 ```sh
 npm ci
@@ -36,7 +36,7 @@ The [launcher](scripts/start-local.mjs) starts Supabase and updates the local da
 
 **Try it.** Create a venue under **Owner**. Open **Meniu → Vezi meniul** in a private window. Edit the cappuccino price under **Owner** and reload the guest window. Same QR, new price. [Try concurrent edits](docs/operations.md#două-file-editează-același-meniu).
 
-Use fictional data on a trusted network. Local email confirmation is off and Docker can expose ports `45321` and `45322` beyond this machine.
+The [local setup](docs/operations.md#pornire-locală) binds the API and PostgreSQL to `127.0.0.1`. Use fictional data. Local email confirmation is off.
 
 ## Use Codex or Claude Code
 
