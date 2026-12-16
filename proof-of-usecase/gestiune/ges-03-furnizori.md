@@ -4,16 +4,18 @@ Responsabilul de achiziții păstrează produsele, contactele și condițiile de
 
 **Actor** — Responsabil de achiziții
 
-**Stare** — Propus
+**Stare** — Funcțional local
 
-## Scenariu propus
+Condițiile și zilele de livrare sunt text liber. Dezactivarea oprește comenzile noi și păstrează istoricul.
+
+## Scenariu
 
 Vlad înregistrează furnizorul fictiv Moara Verde, care livrează făină marți și joi, în saci de 5 kg.
 
 ## Criterii de acceptare
 
-- [ ] La alegerea furnizorului, Vlad vede datele de contact, articolele disponibile și zilele de livrare.
-- [ ] După dezactivare, furnizorul rămâne vizibil în recepțiile istorice, dar dispare din lista pentru comenzi noi.
+- [x] La alegerea furnizorului, Vlad vede datele de contact, articolele disponibile și zilele de livrare.
+- [x] După dezactivare, furnizorul rămâne vizibil în recepțiile istorice, dar dispare din lista pentru comenzi noi.
 
 **Reper** — [Expressoft · Gestiune și inventar](https://expressoft.ro/gestiune-si-inventar/).
 

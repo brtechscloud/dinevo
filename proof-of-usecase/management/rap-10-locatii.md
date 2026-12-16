@@ -4,7 +4,9 @@ Proprietarul compară indicatorii restaurantelor pe care le administrează dintr
 
 **Actor** — Proprietar
 
-**Stare** — Propus
+**Stare** — Funcțional local
+
+Centralizatorul compară locațiile autorizate pe același interval. Firma se poate filtra, iar costurile și încasările au permisiuni distincte.
 
 ## Scenariu
 

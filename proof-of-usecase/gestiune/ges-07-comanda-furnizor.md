@@ -4,9 +4,11 @@ Responsabilul de achiziții aprobă și transmite furnizorului cantitățile nec
 
 **Actor** — Responsabil de achiziții
 
-**Stare** — Propus
+**Stare** — Parțial
 
-## Scenariu propus
+Aprobarea creează o singură comandă și permite tipărirea sau deschiderea unui e-mail completat. Livrarea mesajului și confirmarea primirii de către furnizor rămân în afara aplicației.
+
+## Scenariu
 
 Vlad pregătește pentru Moara Verde o comandă de patru saci de făină cu livrare joi la Miez.
 

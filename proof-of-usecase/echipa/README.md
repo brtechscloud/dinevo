@@ -11,7 +11,7 @@
 | ECH-03 | [Invitarea unui ospătar](ech-03-invitatie.md) | Administratorul invită un angajat în echipă printr-un cod de unică folosință. | Funcțional local |
 | ECH-04 | [Roluri per local](ech-04-roluri.md) | Utilizatorul schimbă localul activ și primește permisiunile asociate fiecărui rol. | Funcțional local |
 | ECH-05 | [Revocarea accesului](ech-05-revocare.md) | Administratorul retrage accesul unui angajat și eliberează automat solicitările preluate de acesta. | Funcțional local |
-| ECH-06 | [Drepturi pe post](ech-06-posturi.md) | Managerul configurează ce poate consulta și modifica fiecare post din restaurant. | Parțial |
+| ECH-06 | [Drepturi pe post](ech-06-posturi.md) | Managerul configurează ce poate consulta și modifica fiecare post din restaurant. | Funcțional local |
 | ECH-07 | [Planificarea turelor](ech-07-ture.md) | Managerul alocă oamenii pe ture și verifică acoperirea fiecărei zone din restaurant. | Propus |
 | ECH-08 | [Pontaj și pauze](ech-08-pontaj.md) | Angajatul înregistrează începutul turei, pauzele și ora plecării din local. | Propus |
 | ECH-09 | [Cereri de concediu](ech-09-absente.md) | Angajatul solicită zile libere, iar managerul verifică turele afectate înaintea aprobării. | Propus |

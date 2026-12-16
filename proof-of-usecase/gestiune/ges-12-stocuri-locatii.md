@@ -4,16 +4,18 @@ Administratorul verifică stocurile pe fiecare locație și depozit la care are 
 
 **Actor** — Administrator
 
-**Stare** — Propus
+**Stare** — Funcțional local
 
-## Scenariu propus
+Centralizatorul include doar locațiile autorizate pentru rapoarte. Soldurile cer acces la stoc, iar valorile cer și acces la costuri.
+
+## Scenariu
 
 Miez are două locații. La Centru se găsesc 4 kg de cafea în depozit și 1 kg la bar. La Parc sunt 3 kg.
 
 ## Criterii de acceptare
 
-- [ ] Administratorul ambelor locații vede 5 kg la Centru, 3 kg la Parc și 8 kg în total.
-- [ ] Un gestionar cu acces doar la Centru vede 5 kg. Nici totalul, nici căutarea nu dezvăluie cantitățile de la Parc.
+- [x] Administratorul ambelor locații vede 5 kg la Centru, 3 kg la Parc și 8 kg în total.
+- [x] Un gestionar cu acces doar la Centru vede 5 kg. Nici totalul, nici căutarea nu dezvăluie cantitățile de la Parc.
 
 **Reper** — [Expressoft · Gestiune și inventar](https://expressoft.ro/gestiune-si-inventar/).
 

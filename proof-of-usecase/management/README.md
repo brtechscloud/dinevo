@@ -15,7 +15,7 @@
 | RAP-07 | [Timpi de preparare](rap-07-bucatarie.md) | Bucătarul șef compară durata preparării pe stații și identifică întârzierile din orele aglomerate. | Propus |
 | RAP-08 | [Rotația meselor](rap-08-ocupare.md) | Gazda analizează durata vizitelor și gradul de ocupare pentru fiecare zonă a restaurantului. | Propus |
 | RAP-09 | [Costul turelor](rap-09-cost-ture.md) | Managerul compară costul orelor lucrate cu vânzările realizate în același interval. | Propus |
-| RAP-10 | [Comparație între localuri](rap-10-locatii.md) | Proprietarul compară indicatorii restaurantelor pe care le administrează dintr-un singur cont. | Propus |
+| RAP-10 | [Comparație între localuri](rap-10-locatii.md) | Proprietarul compară indicatorii restaurantelor pe care le administrează dintr-un singur cont. | Funcțional local |
 | RAP-11 | [Rezultatul operațional](rap-11-rezultat.md) | Administratorul urmărește efectul costurilor cu marfa, personalul și chiria asupra rezultatului lunar. | Propus |
 | RAP-12 | [Asistent AI pentru rapoarte](rap-12-intrebari-ai.md) | Managerul întreabă despre vânzări în limbaj natural și verifică datele folosite în răspuns. | Propus |
 | RAP-13 | [Asistent AI pentru catalog](rap-13-catalog-ai.md) | Administratorul descrie modificările de meniu și aprobă diferențele propuse înaintea publicării. | Propus |

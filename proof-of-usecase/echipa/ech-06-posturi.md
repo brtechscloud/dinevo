@@ -4,9 +4,9 @@ Managerul configurează ce poate consulta și modifica fiecare post din restaura
 
 **Actor** — Manager
 
-**Stare** — Parțial
+**Stare** — Funcțional local
 
-Aplicația distinge administratorul de ospătar în fiecare local. Configurarea permisiunilor pentru posturi noi rămâne de implementat.
+Proprietarul configurează șapte roluri în fiecare local. Un manager cu acces la echipă poate atribui colegilor drepturi în limitele propriei delegări. Permisiunile individuale pot înlocui șablonul postului.
 
 ## Scenariu
 

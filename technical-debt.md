@@ -10,14 +10,14 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 
 | Domeniu | Funcțional local | Parțial | Propus | Total |
 | --- | ---: | ---: | ---: | ---: |
-| [Conturi, echipă și ture](#echipa) | 5 | 1 | 6 | 12 |
+| [Conturi, echipă și ture](#echipa) | 6 | 0 | 6 | 12 |
 | [Meniu și experiența clientului](#meniu) | 7 | 1 | 20 | 28 |
 | [Rezervări și servire în sală](#sala) | 3 | 1 | 20 | 24 |
 | [Comenzi, preparare și livrare](#comenzi) | 0 | 0 | 25 | 25 |
 | [Încasări și contabilitate](#incasari) | 0 | 0 | 22 | 22 |
-| [Gestiune, aprovizionare și producție](#gestiune) | 0 | 0 | 23 | 23 |
-| [Management, rapoarte și automatizări](#management) | 0 | 0 | 15 | 15 |
-| **Total** | 15 | 3 | 131 | 149 |
+| [Gestiune, aprovizionare și producție](#gestiune) | 8 | 4 | 11 | 23 |
+| [Management, rapoarte și automatizări](#management) | 1 | 0 | 14 | 15 |
+| **Total** | 25 | 6 | 118 | 149 |
 
 <a id="echipa"></a>
 
@@ -30,7 +30,7 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | ECH-03 | [Invitarea unui ospătar](proof-of-usecase/echipa/ech-03-invitatie.md) | Administratorul invită un angajat în echipă printr-un cod de unică folosință. | Funcțional local |
 | ECH-04 | [Roluri per local](proof-of-usecase/echipa/ech-04-roluri.md) | Utilizatorul schimbă localul activ și primește permisiunile asociate fiecărui rol. | Funcțional local |
 | ECH-05 | [Revocarea accesului](proof-of-usecase/echipa/ech-05-revocare.md) | Administratorul retrage accesul unui angajat și eliberează automat solicitările preluate de acesta. | Funcțional local |
-| ECH-06 | [Drepturi pe post](proof-of-usecase/echipa/ech-06-posturi.md) | Managerul configurează ce poate consulta și modifica fiecare post din restaurant. | Parțial |
+| ECH-06 | [Drepturi pe post](proof-of-usecase/echipa/ech-06-posturi.md) | Managerul configurează ce poate consulta și modifica fiecare post din restaurant. | Funcțional local |
 | ECH-07 | [Planificarea turelor](proof-of-usecase/echipa/ech-07-ture.md) | Managerul alocă oamenii pe ture și verifică acoperirea fiecărei zone din restaurant. | Propus |
 | ECH-08 | [Pontaj și pauze](proof-of-usecase/echipa/ech-08-pontaj.md) | Angajatul înregistrează începutul turei, pauzele și ora plecării din local. | Propus |
 | ECH-09 | [Cereri de concediu](proof-of-usecase/echipa/ech-09-absente.md) | Angajatul solicită zile libere, iar managerul verifică turele afectate înaintea aprobării. | Propus |
@@ -173,27 +173,27 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | --- | --- | --- | --- |
 | GES-01 | [Catalog de ingrediente](proof-of-usecase/gestiune/ges-01-ingrediente.md) | Gestionarul definește ingredientele și unitățile folosite în stocuri, recepții și rețete. | Propus |
 | GES-02 | [Conversia ambalajelor](proof-of-usecase/gestiune/ges-02-ambalaje.md) | Gestionarul convertește cantitățile din ambalajele furnizorilor în unitățile folosite de bucătărie. | Propus |
-| GES-03 | [Fișa furnizorului](proof-of-usecase/gestiune/ges-03-furnizori.md) | Responsabilul de achiziții păstrează produsele, contactele și condițiile de livrare ale fiecărui furnizor. | Propus |
-| GES-04 | [Prețuri de achiziție](proof-of-usecase/gestiune/ges-04-preturi-achizitie.md) | Responsabilul de achiziții compară ultimul cost unitar al ingredientului la fiecare furnizor. | Propus |
+| GES-03 | [Fișa furnizorului](proof-of-usecase/gestiune/ges-03-furnizori.md) | Responsabilul de achiziții păstrează produsele, contactele și condițiile de livrare ale fiecărui furnizor. | Funcțional local |
+| GES-04 | [Prețuri de achiziție](proof-of-usecase/gestiune/ges-04-preturi-achizitie.md) | Responsabilul de achiziții compară ultimul cost unitar al ingredientului la fiecare furnizor. | Funcțional local |
 | GES-05 | [Praguri de stoc](proof-of-usecase/gestiune/ges-05-praguri.md) | Gestionarul primește alerte când stocul unui ingredient atinge limita stabilită pentru depozit. | Propus |
-| GES-06 | [Propuneri de aprovizionare](proof-of-usecase/gestiune/ges-06-aprovizionare.md) | Aplicația propune cantitățile de cumpărat ținând cont de stoc și livrările confirmate. | Propus |
-| GES-07 | [Comandă către furnizor](proof-of-usecase/gestiune/ges-07-comanda-furnizor.md) | Responsabilul de achiziții aprobă și transmite furnizorului cantitățile necesare pentru data aleasă. | Propus |
-| GES-08 | [Recepția mărfii](proof-of-usecase/gestiune/ges-08-receptie.md) | Gestionarul compară marfa livrată cu cea comandată și înregistrează numai cantitățile acceptate. | Propus |
-| GES-09 | [Notă de recepție precompletată](proof-of-usecase/gestiune/ges-09-nir.md) | Aplicația preia liniile facturii furnizorului și pregătește nota de recepție pentru verificare. | Propus |
-| GES-10 | [Trasabilitatea loturilor](proof-of-usecase/gestiune/ges-10-loturi.md) | Gestionarul urmărește fiecare lot de la recepție până la consum sau transfer. | Propus |
+| GES-06 | [Propuneri de aprovizionare](proof-of-usecase/gestiune/ges-06-aprovizionare.md) | Aplicația propune cantitățile de cumpărat ținând cont de stoc și livrările confirmate. | Funcțional local |
+| GES-07 | [Comandă către furnizor](proof-of-usecase/gestiune/ges-07-comanda-furnizor.md) | Responsabilul de achiziții aprobă și transmite furnizorului cantitățile necesare pentru data aleasă. | Parțial |
+| GES-08 | [Recepția mărfii](proof-of-usecase/gestiune/ges-08-receptie.md) | Gestionarul compară marfa livrată cu cea comandată și înregistrează numai cantitățile acceptate. | Funcțional local |
+| GES-09 | [Notă de recepție precompletată](proof-of-usecase/gestiune/ges-09-nir.md) | Aplicația preia liniile facturii furnizorului și pregătește nota de recepție pentru verificare. | Funcțional local |
+| GES-10 | [Trasabilitatea loturilor](proof-of-usecase/gestiune/ges-10-loturi.md) | Gestionarul urmărește fiecare lot de la recepție până la consum sau transfer. | Parțial |
 | GES-11 | [Termene de valabilitate](proof-of-usecase/gestiune/ges-11-valabilitate.md) | Gestionarul identifică loturile care se apropie de expirare și verifică stocul rămas. | Propus |
-| GES-12 | [Stocuri pe locații](proof-of-usecase/gestiune/ges-12-stocuri-locatii.md) | Administratorul verifică stocurile pe fiecare locație și depozit la care are acces. | Propus |
-| GES-13 | [Transfer între depozite](proof-of-usecase/gestiune/ges-13-transfer.md) | Gestionarul mută marfa între depozite și verifică soldurile ambelor gestiuni după transfer. | Propus |
-| GES-14 | [Fișa de magazie](proof-of-usecase/gestiune/ges-14-fisa-magazie.md) | Gestionarul verifică intrările, ieșirile și soldul unui ingredient în ordinea operațiunilor. | Propus |
+| GES-12 | [Stocuri pe locații](proof-of-usecase/gestiune/ges-12-stocuri-locatii.md) | Administratorul verifică stocurile pe fiecare locație și depozit la care are acces. | Funcțional local |
+| GES-13 | [Transfer între depozite](proof-of-usecase/gestiune/ges-13-transfer.md) | Gestionarul mută marfa între depozite și verifică soldurile ambelor gestiuni după transfer. | Funcțional local |
+| GES-14 | [Fișa de magazie](proof-of-usecase/gestiune/ges-14-fisa-magazie.md) | Gestionarul verifică intrările, ieșirile și soldul unui ingredient în ordinea operațiunilor. | Parțial |
 | GES-15 | [Rețetar pe porții](proof-of-usecase/gestiune/ges-15-retetar.md) | Bucătarul stabilește ingredientele și cantitățile necesare pentru un număr precis de porții. | Propus |
 | GES-16 | [Cost de producție pe porție](proof-of-usecase/gestiune/ges-16-cost-productie.md) | Administratorul calculează costul ingredientelor pentru fiecare porție pe baza rețetei și prețurilor de achiziție. | Propus |
 | GES-17 | [Necesar de materii prime](proof-of-usecase/gestiune/ges-17-necesar-productie.md) | Bucătarul calculează cantitățile lipsă înainte de a porni producția pentru tura următoare. | Propus |
 | GES-18 | [Producție de semipreparate](proof-of-usecase/gestiune/ges-18-semipreparate.md) | Bucătarul transformă ingredientele consumate în stoc de semipreparate utilizabile în alte rețete. | Propus |
 | GES-19 | [Randament de producție](proof-of-usecase/gestiune/ges-19-randament.md) | Bucătarul compară cantitatea obținută efectiv cu randamentul prevăzut în rețeta de producție. | Propus |
 | GES-20 | [Consum automat din rețetă](proof-of-usecase/gestiune/ges-20-consum-automat.md) | Aplicația scade din stoc ingredientele aferente porțiilor vândute după confirmarea plății integrale. | Propus |
-| GES-21 | [Pierderi și risipă](proof-of-usecase/gestiune/ges-21-pierderi.md) | Gestionarul înregistrează cantitatea pierdută, lotul afectat și motivul scoaterii din stoc. | Propus |
+| GES-21 | [Pierderi și risipă](proof-of-usecase/gestiune/ges-21-pierderi.md) | Gestionarul înregistrează cantitatea pierdută, lotul afectat și motivul scoaterii din stoc. | Parțial |
 | GES-22 | [Inventar fizic](proof-of-usecase/gestiune/ges-22-inventar.md) | Gestionarul compară cantitățile numărate cu soldurile înregistrate și verifică diferențele înaintea ajustării. | Propus |
-| GES-23 | [Retur către furnizor](proof-of-usecase/gestiune/ges-23-retur-furnizor.md) | Gestionarul returnează marfa necorespunzătoare și leagă cantitatea restituită de recepția inițială. | Propus |
+| GES-23 | [Retur către furnizor](proof-of-usecase/gestiune/ges-23-retur-furnizor.md) | Gestionarul returnează marfa necorespunzătoare și leagă cantitatea restituită de recepția inițială. | Funcțional local |
 
 <a id="management"></a>
 
@@ -210,7 +210,7 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | RAP-07 | [Timpi de preparare](proof-of-usecase/management/rap-07-bucatarie.md) | Bucătarul șef compară durata preparării pe stații și identifică întârzierile din orele aglomerate. | Propus |
 | RAP-08 | [Rotația meselor](proof-of-usecase/management/rap-08-ocupare.md) | Gazda analizează durata vizitelor și gradul de ocupare pentru fiecare zonă a restaurantului. | Propus |
 | RAP-09 | [Costul turelor](proof-of-usecase/management/rap-09-cost-ture.md) | Managerul compară costul orelor lucrate cu vânzările realizate în același interval. | Propus |
-| RAP-10 | [Comparație între localuri](proof-of-usecase/management/rap-10-locatii.md) | Proprietarul compară indicatorii restaurantelor pe care le administrează dintr-un singur cont. | Propus |
+| RAP-10 | [Comparație între localuri](proof-of-usecase/management/rap-10-locatii.md) | Proprietarul compară indicatorii restaurantelor pe care le administrează dintr-un singur cont. | Funcțional local |
 | RAP-11 | [Rezultatul operațional](proof-of-usecase/management/rap-11-rezultat.md) | Administratorul urmărește efectul costurilor cu marfa, personalul și chiria asupra rezultatului lunar. | Propus |
 | RAP-12 | [Asistent AI pentru rapoarte](proof-of-usecase/management/rap-12-intrebari-ai.md) | Managerul întreabă despre vânzări în limbaj natural și verifică datele folosite în răspuns. | Propus |
 | RAP-13 | [Asistent AI pentru catalog](proof-of-usecase/management/rap-13-catalog-ai.md) | Administratorul descrie modificările de meniu și aprobă diferențele propuse înaintea publicării. | Propus |

@@ -4,9 +4,11 @@ Gestionarul urmărește fiecare lot de la recepție până la consum sau transfe
 
 **Actor** — Gestionar
 
-**Stare** — Propus
+**Stare** — Parțial
 
-## Scenariu propus
+NIR-ul păstrează lotul și data expirării. Transferurile și consumul operează pe ingredient și gestiune. Soldul fiecărui lot rămâne de implementat.
+
+## Scenariu
 
 La bar există două loturi de cafea. Ana transferă 300 g din lotul A7 către terasa Miez. Inițial, lotul avea 1 kg.
 
