@@ -337,6 +337,7 @@ export type Database = {
         Returns: string
       }
       kitchen_orders: { Args: { venue_slug: string }; Returns: Json }
+      lot_workspace: { Args: { venue_slug: string }; Returns: Json }
       media_for_edit: { Args: { target_id: string; target_kind: string }; Returns: Json }
       media_image: { Args: { media_id: string }; Returns: string }
       media_thumbnails: { Args: { target_kind: string; venue_slug: string }; Returns: Json }
