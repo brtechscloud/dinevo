@@ -30,6 +30,10 @@
 .ov-note {
   line-height: 1.5;
 }
+.ov-expiry-warning {
+  color: var(--dv-danger, var(--danger));
+  font-weight: 700;
+}
 .ov-filters {
   display: flex;
   flex-wrap: wrap;

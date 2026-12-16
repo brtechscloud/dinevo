@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { LossDialog } from './LossDialog'
 import type { WorkspaceProps } from '../../shared/workspace'
+import { LotLossDialog } from '../stocktaking'
 import { readOperations } from './api'
 import {
   groupedStock,
@@ -52,6 +52,9 @@ function Summary({ locations }: { locations: Location[] }) {
   const missing = locations.reduce((n, l) => n + (l.metrics.missing_cost_portions ?? 0), 0)
   const metrics = locations.map((l) => l.metrics)
   const canCountMissing = metrics.every((m) => m.access.costs)
+  const stockMetrics = metrics.filter((m) => m.access.stock)
+  const expired = stockMetrics.reduce((n, m) => n + (m.expiry?.expired_lots ?? 0), 0)
+  const expiring = stockMetrics.reduce((n, m) => n + (m.expiry?.expiring_lots ?? 0), 0)
   const cards = [
     ['Încasări fără bacșiș', total(locations, 'revenue_bani')],
     ['Valoare stoc', total(locations, 'stock_value_bani')],
@@ -83,6 +86,15 @@ function Summary({ locations }: { locations: Location[] }) {
           </div>
         ))}
       </dl>
+      {!!stockMetrics.length && (
+        <p className="ov-note">
+          <span className={expired ? 'ov-expiry-warning' : undefined}>
+            {counted(expired, 'lot expirat', 'loturi expirate')}
+          </span>{' '}·{' '}
+          {counted(expiring, 'lot care expiră azi sau în următoarele 7 zile', 'loturi care expiră azi sau în următoarele 7 zile')}
+          {stockMetrics.length < metrics.length && ' · Doar locațiile cu acces la stoc.'}
+        </p>
+      )}
       {canCountMissing && missing > 0 && (
         <p className="ov-note">
           {counted(missing, 'porție', 'porții')} fără cost cunoscut. Valorile parțiale includ doar
@@ -173,6 +185,14 @@ function LocationDetails({ location, openLoss }: { location: Location; openLoss:
               </button>
             )}
           </div>
+          {m.expiry && (
+            <p className="ov-note">
+              <span className={m.expiry.expired_lots ? 'ov-expiry-warning' : undefined}>
+                {counted(m.expiry.expired_lots, 'lot expirat', 'loturi expirate')}
+              </span>{' '}·{' '}
+              {counted(m.expiry.expiring_lots, 'lot care expiră azi sau în următoarele 7 zile', 'loturi care expiră azi sau în următoarele 7 zile')}
+            </p>
+          )}
           {m.stock_rows?.length ? (
             <div className="ov-scroll">
               <table className="ov-table">
@@ -181,6 +201,8 @@ function LocationDetails({ location, openLoss }: { location: Location; openLoss:
                     <th>Ingredient</th>
                     <th>Depozit</th>
                     <th>Cantitate</th>
+                    <th>Expirat</th>
+                    <th>Expiră azi sau în 7 zile</th>
                     <th>Valoare</th>
                   </tr>
                 </thead>
@@ -192,6 +214,8 @@ function LocationDetails({ location, openLoss }: { location: Location; openLoss:
                       <td>
                         {quantity(milli(row.quantity))} {row.unit}
                       </td>
+                      <td>{quantity(milli(row.expired_quantity))} {row.unit}</td>
+                      <td>{quantity(milli(row.expiring_quantity))} {row.unit}</td>
                       <td>{m.access.costs ? money(row.value_bani) : 'Fără acces'}</td>
                     </tr>
                   ))}
@@ -427,18 +451,17 @@ function OverviewPanel({
             <PhysicalStock locations={data.locations} />
             <p className="ov-note">
               Încasările și costurile folosesc vizitele închise în perioada aleasă, după ora
-              României. Consumul și pierderile folosesc data mișcării. Stocul este cel curent,
-              evaluat la ultimul cost unitar disponibil. Mișcările vechi fără clasificare nu apar la
-              consum.
+              României. Consumul și pierderile folosesc data mișcării. Stocul fizic include loturile
+              expirate și marfa în tranzit, evaluate la costul lotului. Stocul expirat, central și în
+              tranzit este exclus din stocul disponibil pentru servire.
             </p>
           </>
         ) : (
           <p>Nu există locații accesibile pentru firma selectată.</p>
         ))}
       {lossLocation && (
-        <LossDialog
+        <LotLossDialog
           slug={lossLocation.slug}
-          ingredients={lossLocation.metrics.ingredients ?? []}
           close={() => setLossLocation(undefined)}
           saved={saved}
         />

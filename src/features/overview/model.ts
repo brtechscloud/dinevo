@@ -10,6 +10,8 @@ export type StockRow = {
   grouping_name: string
   unit: Unit
   quantity: string
+  expired_quantity: string
+  expiring_quantity: string
   value_bani: Amount
 }
 export type Consumption = {
@@ -30,6 +32,7 @@ export type Loss = {
 }
 export type Metrics = {
   access: { stock: boolean; costs: boolean; finance: boolean }
+  expiry: { expired_lots: number; expiring_lots: number } | null
   visits: number
   portions: number
   revenue_bani: Amount
