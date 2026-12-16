@@ -368,6 +368,10 @@ export type Database = {
       }
       my_menu_slug: { Args: Record<PropertyKey, never>; Returns: string }
       open_visit: { Args: { guests_count: number; point_id: string }; Returns: string }
+      operations_overview: {
+        Args: { company_id?: string; span_days?: number; venue_slug: string }
+        Returns: Json
+      }
       order_options: { Args: { venue_slug: string }; Returns: Json }
       pending_orders: { Args: { venue_slug: string }; Returns: Json }
       place_order: {
@@ -410,6 +414,16 @@ export type Database = {
           request_id: string
           tip_bani: number
           visit_id: string
+        }
+        Returns: undefined
+      }
+      record_stock_loss: {
+        Args: {
+          ingredient_id: string
+          quantity: number
+          reason: string
+          request_id: string
+          venue_slug: string
         }
         Returns: undefined
       }
