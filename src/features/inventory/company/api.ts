@@ -108,7 +108,14 @@ export async function returnReceipt(slug: string, id: string, lines: BillPart[],
   const { data, error } = await db.rpc('return_bill_receipt', {
     venue_slug: slug, receipt_id: id, lines, reason, request_id: requestId,
   })
-  if (error?.code === 'PT409') throw new Error('Stoc insuficient pentru retur. Verifică soldul actual al ingredientelor.')
+  if (error?.code === 'PT409') {
+    if (error.message === 'Lotul recepției nu este identificat.') {
+      throw new Error('Soldul acestei recepții vechi nu poate fi atribuit unui lot. Verifică inventarul înainte de retur.')
+    }
+    const balance = error.details && /^\d+(\.\d+)?$/.test(error.details)
+      ? ' Sold local pe lot · ' + Number(error.details).toLocaleString('ro-RO') + '.' : ''
+    throw new Error('Cantitatea depășește stocul lotului recepționat.' + balance)
+  }
   if (error || !data) throw new Error(failure(error?.code))
 }
 

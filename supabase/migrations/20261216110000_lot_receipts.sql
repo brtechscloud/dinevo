@@ -202,7 +202,10 @@ begin
         'Retur furnizor · NIR ' || r.nir_number || ' · ' || btrim(reason));
       needed := needed - least(needed, balance.quantity);
     end loop;
-    if needed > 0 then raise exception 'Stoc insuficient în lotul recepției.' using errcode = 'PT409'; end if;
+    if needed > 0 then
+      raise exception 'Stoc insuficient în lotul recepției.' using errcode = 'PT409',
+        detail = (part.quantity - needed)::text;
+    end if;
   end loop;
   perform qr_service.touch_bill(b);
   return saved;
