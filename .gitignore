@@ -7,3 +7,10 @@ dist/
 supabase/.branches/
 supabase/.temp/
 *.log
+
+# Local signing credentials and database backups
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
