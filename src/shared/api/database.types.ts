@@ -255,6 +255,7 @@ export type Database = {
         Args: { lines: Json; supplier_name: string; venue_slug: string }
         Returns: undefined
       }
+      create_role_staff_link: { Args: { staff_role: string; venue_slug: string }; Returns: Json }
       create_staff_invite: { Args: { venue_slug: string }; Returns: string }
       create_staff_link: { Args: { venue_slug: string }; Returns: Json }
       customer_history: {
@@ -520,11 +521,19 @@ export type Database = {
         Args: { lines: Json; product_id: string; venue_slug: string }
         Returns: undefined
       }
+      set_role_permissions: {
+        Args: { permissions: string[]; staff_role: string; venue_slug: string }
+        Returns: undefined
+      }
       set_routing: {
         Args: { modifiers: Json; product_id: string; station_name: string }
         Returns: undefined
       }
       set_shift: { Args: { member_id: string; working: boolean }; Returns: undefined }
+      set_staff_access: {
+        Args: { member_id: string; permissions?: string[]; staff_role: string; venue_slug: string }
+        Returns: undefined
+      }
       set_visit_size: {
         Args: { expected_count: number; guests_count: number; visit_id: string }
         Returns: undefined
@@ -540,6 +549,7 @@ export type Database = {
       }
       staff_invites: { Args: { venue_slug: string }; Returns: Json }
       stock_overview: { Args: { venue_slug: string }; Returns: Json }
+      team_access: { Args: { venue_slug: string }; Returns: Json }
       venue_insights: { Args: { span_days: number; venue_slug: string }; Returns: Json }
       venue_layout: { Args: { venue_slug: string }; Returns: Json }
       visit_bill: { Args: { visit_id: string }; Returns: Json }
