@@ -24,5 +24,5 @@
   "analytics": { "enabled": false },
   "edge_runtime": { "enabled": false },
   "studio": { "enabled": false },
-  "local_smtp": { "enabled": false }
+  "local_smtp": { "enabled": true, "port": 45324 }
 }

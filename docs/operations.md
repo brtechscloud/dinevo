@@ -17,7 +17,7 @@ La prima pornire, [scriptul local](../scripts/start-local.mjs) descarcă imagini
 
 **Pentru oprire**, apasă Ctrl+C în terminalul aplicației și rulează `npm run stop` pentru containere. Datele locale se păstrează.
 
-[Pornirea prin npm](../scripts/loopback/start.mjs) leagă API-ul de `127.0.0.1:45321` și PostgreSQL de `127.0.0.1:45322`. La prima rulare după actualizare, scriptul repornește containerele vechi care publicau porturi pe alte interfețe. Volumul bazei rămâne pe disc. Dacă adresele efective diferă, scriptul oprește serviciile proiectului. Verifică prin `docker port supabase_kong_qr-menu` și `docker port supabase_db_qr-menu`.
+[Pornirea prin npm](../scripts/loopback/start.mjs) leagă API-ul de `127.0.0.1:45321`, PostgreSQL de `127.0.0.1:45322` și interfața Mailpit de `127.0.0.1:45324`. Porturile SMTP și POP3 nu sunt publicate pe gazdă. La prima rulare după actualizare, scriptul repornește containerele dacă lipsește Mailpit sau porturile publicate diferă. Volumul bazei rămâne pe disc. Dacă adresele efective diferă, scriptul oprește serviciile proiectului. Verifică prin `docker port supabase_kong_qr-menu`, `docker port supabase_db_qr-menu` și `docker port supabase_inbucket_qr-menu`.
 
 Folosește un context Docker local. Pe Windows, scriptul compilează un adaptor temporar cu `csc.exe` din .NET Framework 4.x. Pe Linux și macOS folosește `sh`. Adaptorul este activ doar pentru pornirea Supabase. Comanda directă `supabase start` ocolește această protecție.
 

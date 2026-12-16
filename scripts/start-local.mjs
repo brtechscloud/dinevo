@@ -2,7 +2,7 @@ import { isIPv4 } from 'node:net'
 import { build, createServer, preview } from 'vite'
 import { startSupabase, supabase } from './loopback/start.mjs'
 
-let hint = 'Verifică dacă Docker rulează local și dacă sunt disponibile porturile 45321 și 45322. Sunt permise doar legături pe 127.0.0.1.'
+let hint = 'Verifică dacă Docker rulează local și dacă sunt disponibile porturile 45321, 45322 și 45324. Sunt permise doar legăturile pe 127.0.0.1.'
 try {
   console.log('Pornesc Supabase local. Prima pornire poate dura câteva minute.')
   startSupabase()

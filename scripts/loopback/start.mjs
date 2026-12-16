@@ -6,7 +6,7 @@ import { delimiter, join } from 'node:path'
 const cwd = new URL('../../', import.meta.url)
 const network = 'qr-menu-loopback'
 const project = 'qr-menu'
-const exclude = 'storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'
+const exclude = 'storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor'
 
 // Both start and status may print credentials. Never forward their output.
 function run(bin, args, env = process.env) {
@@ -60,6 +60,7 @@ function bindings() {
 
 const expected = [
   `/supabase_db_${project} 5432/tcp 127.0.0.1:45322`,
+  `/supabase_inbucket_${project} 8025/tcp 127.0.0.1:45324`,
   `/supabase_kong_${project} 8000/tcp 127.0.0.1:45321`,
 ]
 
@@ -68,8 +69,8 @@ export function startSupabase() {
   if (!/^(unix|npipe):\/\//.test(endpoint)) throw new Error('Este necesar un context Docker local.')
 
   const current = bindings()
-  if (current.some(port => !expected.includes(port))) {
-    // Replace legacy wildcard mappings. A normal stop retains the database volume.
+  if (current.length && current.join('\n') !== expected.join('\n')) {
+    // Replace legacy mappings or start a newly enabled service. A normal stop retains the database volume.
     supabase(['stop', '--project-id', project])
   }
 

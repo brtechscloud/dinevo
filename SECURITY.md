@@ -42,8 +42,9 @@ Use fictional data locally. Run `npm run local` with Docker Engine 28+ and a loc
 ```sh
 docker port supabase_kong_qr-menu
 docker port supabase_db_qr-menu
+docker port supabase_inbucket_qr-menu
 ```
 
-Expect only `127.0.0.1:45321` for the API and `127.0.0.1:45322` for PostgreSQL. If you see other addresses, run `npm run stop` and check the [local setup](docs/operations.md#pornire-locală). The optional [phone preview](docs/operations.md#telefon-în-rețeaua-locală) serves guest actions on port `5179`. Enable it only on a trusted network.
+Expect only `127.0.0.1:45321` for the API, `127.0.0.1:45322` for PostgreSQL and `127.0.0.1:45324` for the local Mailpit inbox. SMTP and POP3 are not published to the host. The inbox contains password-reset links. Keep it on loopback and use fictional accounts. If you see other addresses, run `npm run stop` and check the [local setup](docs/operations.md#pornire-locală). The optional [phone preview](docs/operations.md#telefon-în-rețeaua-locală) serves guest actions on port `5179`. Enable it only on a trusted network.
 
 For a hosted environment, follow the [deployment guide](docs/deployment.md). Treat menu URLs and browser configuration as public. Keep server secrets separate from the build. Publishing source, deploying a site and changing DNS each require their own decision.
