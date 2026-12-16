@@ -4,9 +4,9 @@ Gestionarul înregistrează cantitatea pierdută, lotul afectat și motivul scoa
 
 **Actor** — Gestionar
 
-**Stare** — Parțial
+**Stare** — Funcțional local
 
-Aplicația înregistrează motivul, cantitatea, autorul și costul cunoscut separat de consum. Pierderea se scade din stocul disponibil al ingredientului. Alegerea unui lot rămâne de implementat.
+În **Gestiune → Loturi → Pierdere**, gestionarul verifică soldul rezultat înainte de confirmare. Motivul, autorul și cantitatea rămân în istoric. Centralizatorul separă pierderile de consum.
 
 ## Scenariu
 
@@ -14,7 +14,7 @@ Ana constată că o sticlă de sirop de 750 ml din lotul S2 s-a spart. Înainte 
 
 ## Criterii de acceptare
 
-- [ ] Soldul lotului devine 2.250 ml. Fișa păstrează motivul „Ambalaj spart”, autorul și cantitatea, separat de consumul pentru preparate.
+- [x] Soldul lotului devine 2.250 ml. Fișa păstrează motivul „Ambalaj spart”, autorul și cantitatea, separat de consumul pentru preparate.
 - [x] Fără motiv completat, operațiunea rămâne nesalvată și soldul inițial se păstrează.
 
 **Reper** — [4Restaurants · Stocuri și aprovizionare](https://4restaurants.net/ro/servicii/stocuri-si-aprovizionare).

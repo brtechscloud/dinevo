@@ -6,7 +6,7 @@ Gestionarul returnează marfa necorespunzătoare și leagă cantitatea restituit
 
 **Stare** — Funcțional local
 
-Returul scade din stoc cel mult cantitatea nereturnată din nota de recepție și soldul disponibil. Mișcarea păstrează numărul notei și motivul.
+Returul scade din stoc cel mult cantitatea nereturnată din nota de recepție și soldul aceluiași lot în gestiunile locației. Mișcarea păstrează numărul notei și motivul.
 
 ## Scenariu
 

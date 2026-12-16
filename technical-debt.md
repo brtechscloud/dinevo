@@ -15,9 +15,9 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | [Rezervări și servire în sală](#sala) | 3 | 1 | 20 | 24 |
 | [Comenzi, preparare și livrare](#comenzi) | 0 | 0 | 25 | 25 |
 | [Încasări și contabilitate](#incasari) | 0 | 0 | 22 | 22 |
-| [Gestiune, aprovizionare și producție](#gestiune) | 8 | 4 | 11 | 23 |
+| [Gestiune, aprovizionare și producție](#gestiune) | 12 | 2 | 9 | 23 |
 | [Management, rapoarte și automatizări](#management) | 1 | 0 | 14 | 15 |
-| **Total** | 25 | 6 | 118 | 149 |
+| **Total** | 29 | 4 | 116 | 149 |
 
 <a id="echipa"></a>
 
@@ -180,8 +180,8 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | GES-07 | [Comandă către furnizor](proof-of-usecase/gestiune/ges-07-comanda-furnizor.md) | Responsabilul de achiziții aprobă și transmite furnizorului cantitățile necesare pentru data aleasă. | Parțial |
 | GES-08 | [Recepția mărfii](proof-of-usecase/gestiune/ges-08-receptie.md) | Gestionarul compară marfa livrată cu cea comandată și înregistrează numai cantitățile acceptate. | Funcțional local |
 | GES-09 | [Notă de recepție precompletată](proof-of-usecase/gestiune/ges-09-nir.md) | Aplicația preia liniile facturii furnizorului și pregătește nota de recepție pentru verificare. | Funcțional local |
-| GES-10 | [Trasabilitatea loturilor](proof-of-usecase/gestiune/ges-10-loturi.md) | Gestionarul urmărește fiecare lot de la recepție până la consum sau transfer. | Parțial |
-| GES-11 | [Termene de valabilitate](proof-of-usecase/gestiune/ges-11-valabilitate.md) | Gestionarul identifică loturile care se apropie de expirare și verifică stocul rămas. | Propus |
+| GES-10 | [Trasabilitatea loturilor](proof-of-usecase/gestiune/ges-10-loturi.md) | Gestionarul urmărește fiecare lot de la recepție până la consum sau transfer. | Funcțional local |
+| GES-11 | [Termene de valabilitate](proof-of-usecase/gestiune/ges-11-valabilitate.md) | Gestionarul identifică loturile care se apropie de expirare și verifică stocul rămas. | Funcțional local |
 | GES-12 | [Stocuri pe locații](proof-of-usecase/gestiune/ges-12-stocuri-locatii.md) | Administratorul verifică stocurile pe fiecare locație și depozit la care are acces. | Funcțional local |
 | GES-13 | [Transfer între depozite](proof-of-usecase/gestiune/ges-13-transfer.md) | Gestionarul mută marfa între depozite și verifică soldurile ambelor gestiuni după transfer. | Funcțional local |
 | GES-14 | [Fișa de magazie](proof-of-usecase/gestiune/ges-14-fisa-magazie.md) | Gestionarul verifică intrările, ieșirile și soldul unui ingredient în ordinea operațiunilor. | Parțial |
@@ -191,8 +191,8 @@ Fiecare rând deschide o fișă cu actorul, scenariul și criteriile de acceptar
 | GES-18 | [Producție de semipreparate](proof-of-usecase/gestiune/ges-18-semipreparate.md) | Bucătarul transformă ingredientele consumate în stoc de semipreparate utilizabile în alte rețete. | Propus |
 | GES-19 | [Randament de producție](proof-of-usecase/gestiune/ges-19-randament.md) | Bucătarul compară cantitatea obținută efectiv cu randamentul prevăzut în rețeta de producție. | Propus |
 | GES-20 | [Consum automat din rețetă](proof-of-usecase/gestiune/ges-20-consum-automat.md) | Aplicația scade din stoc ingredientele aferente porțiilor vândute după confirmarea plății integrale. | Propus |
-| GES-21 | [Pierderi și risipă](proof-of-usecase/gestiune/ges-21-pierderi.md) | Gestionarul înregistrează cantitatea pierdută, lotul afectat și motivul scoaterii din stoc. | Parțial |
-| GES-22 | [Inventar fizic](proof-of-usecase/gestiune/ges-22-inventar.md) | Gestionarul compară cantitățile numărate cu soldurile înregistrate și verifică diferențele înaintea ajustării. | Propus |
+| GES-21 | [Pierderi și risipă](proof-of-usecase/gestiune/ges-21-pierderi.md) | Gestionarul înregistrează cantitatea pierdută, lotul afectat și motivul scoaterii din stoc. | Funcțional local |
+| GES-22 | [Inventar fizic](proof-of-usecase/gestiune/ges-22-inventar.md) | Gestionarul compară cantitățile numărate cu soldurile înregistrate și verifică diferențele înaintea ajustării. | Funcțional local |
 | GES-23 | [Retur către furnizor](proof-of-usecase/gestiune/ges-23-retur-furnizor.md) | Gestionarul returnează marfa necorespunzătoare și leagă cantitatea restituită de recepția inițială. | Funcțional local |
 
 <a id="management"></a>

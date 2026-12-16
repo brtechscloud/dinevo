@@ -4,9 +4,9 @@ Gestionarul urmărește fiecare lot de la recepție până la consum sau transfe
 
 **Actor** — Gestionar
 
-**Stare** — Parțial
+**Stare** — Funcțional local
 
-NIR-ul păstrează lotul și data expirării. Transferurile și consumul operează pe ingredient și gestiune. Soldul fiecărui lot rămâne de implementat.
+[Gestiune → Loturi](../../docs/trasabilitate-loturi.md) afișează documentul de intrare și mișcările pe lot. Soldurile din alte locații apar numai pentru gestiunile la care operatorul are acces.
 
 ## Scenariu
 
@@ -14,8 +14,8 @@ La bar există două loturi de cafea. Ana transferă 300 g din lotul A7 către t
 
 ## Criterii de acceptare
 
-- [ ] Istoricul lotului A7 leagă recepția de transfer și arată 700 g la bar și 300 g pe terasă.
-- [ ] Dacă se solicită încă 800 g din A7 la bar, transferul este refuzat chiar dacă celălalt lot conține suficientă cafea.
+- [x] Istoricul lotului A7 leagă recepția de transfer și arată 700 g la bar și 300 g pe terasă.
+- [x] Dacă se solicită încă 800 g din A7 la bar, transferul este refuzat chiar dacă celălalt lot conține suficientă cafea.
 
 **Reper** — [Expressoft · Gestiunea loturilor și operațiuni de stoc](https://docs.expressoft.ro/intrebari-frecvente-master-cloud).
 
