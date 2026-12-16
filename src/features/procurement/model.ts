@@ -38,6 +38,7 @@ export type Delivery = {
   lines: { ingredient_id: string; quantity: number }[]
 }
 export type Data = {
+  location: string
   costs: boolean
   suppliers: Supplier[]
   ingredients: Item[]

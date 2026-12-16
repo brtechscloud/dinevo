@@ -9,7 +9,14 @@ export function PriceHistory({ data }: { data: Data }) {
       {data.costs &&
         data.ingredients.map((i) => {
           const history = prices(i.id)
-          const vendors = [...new Set(history.map((p) => p.supplier))]
+          const vendors = [
+            ...new Set([
+              ...history.map((p) => p.supplier),
+              ...data.suppliers
+                .filter((s) => s.active && s.ingredients.includes(i.id))
+                .map((s) => s.name),
+            ]),
+          ]
           return vendors.length ? (
             <div key={i.id}>
               <strong>
@@ -19,6 +26,7 @@ export function PriceHistory({ data }: { data: Data }) {
                 const entries = history.filter((p) => p.supplier === vendor)
                 const current = entries[0],
                   previous = entries[1]
+                if (!current) return <p key={vendor}>{vendor} · Preț necunoscut</p>
                 return (
                   <p key={vendor}>
                     {vendor} · {lei(current.unit_bani)} lei/{i.unit} · {date(current.recorded_at)}

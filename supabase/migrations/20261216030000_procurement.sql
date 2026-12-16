@@ -230,6 +230,7 @@ declare v uuid := qr_service.require_capability(venue_slug,'supply'); costs bool
 begin
   return jsonb_build_object(
     'costs',costs,
+    'location',(select concat_ws(' · ',m.name,nullif(btrim(m.address),'')) from public.menus m where m.id=v),
     'suppliers',coalesce((select jsonb_agg(to_jsonb(s)-'venue' || jsonb_build_object(
       'ingredients',coalesce((select jsonb_agg(ingredient) from qr_service.supplier_ingredients where supplier=s.id),'[]'))
       order by s.name) from qr_service.suppliers s where s.venue=v),'[]'),

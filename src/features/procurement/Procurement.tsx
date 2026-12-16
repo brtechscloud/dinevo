@@ -136,7 +136,7 @@ export function Procurement({
     return [
       'Comandă de aprovizionare ' + o.id,
       'Furnizor: ' + o.supplier,
-      'Locație: ' + slug,
+      'Locație de livrare · ' + data.location,
       'Livrare: ' + (o.delivery_date ? date(o.delivery_date + 'T12:00:00') : 'Nespecificată'),
       ...o.lines.map(
         (l) =>

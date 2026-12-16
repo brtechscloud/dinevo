@@ -21,6 +21,7 @@ export async function overview(slug: string): Promise<Data> {
     !data ||
     typeof data !== 'object' ||
     Array.isArray(data) ||
+    typeof data.location !== 'string' ||
     !['suppliers', 'ingredients', 'usage', 'prices', 'orders', 'deliveries'].every((k) =>
       Array.isArray(data[k]),
     )
