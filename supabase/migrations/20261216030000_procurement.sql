@@ -180,7 +180,11 @@ begin
     where d.id=delivery_id and d.venue=v and lower(btrim(b.supplier))=lower(btrim(supplier_name))
     for update of d;
   if not found then raise invalid_parameter_value; end if;
-  if exists(select from qr_service.bill_receipts where delivery=delivery_id) then raise serialization_failure; end if;
+  -- A new association must refer to an untouched delivery.
+  if not exists(select from qr_service.bill_progress(delivery_id) where remaining>0)
+    or exists(select from qr_service.bill_progress(delivery_id)
+      where received>0 or closed>0 or quantity<>original_quantity)
+  then raise serialization_failure; end if;
   update qr_service.purchase_details set delivery=delivery_id where purchase=purchase_id and delivery is null;
   if not found then raise serialization_failure; end if;
   perform qr_service.touch(v);
@@ -265,15 +269,24 @@ begin
         order by l.ingredient_id) from qr_service.purchase_lines l where l.purchase_id=p.id),'[]'))
       order by p.created_at desc) from qr_service.purchases p left join qr_service.purchase_details d on d.purchase=p.id
       where p.venue=v and (p.status='open' or p.created_at>now()-interval '90 days')),'[]'),
-    'deliveries',coalesce((select jsonb_agg(jsonb_build_object('id',d.id,'supplier',b.supplier,'number',b.number,
-      'lines',coalesce((select jsonb_agg(jsonb_build_object('ingredient_id',r.ingredient_id,'quantity',r.remaining))
-       from (select i.id as ingredient_id, greatest(0,a.quantity - coalesce((select sum(z.quantity)
-           from qr_service.bill_receipts t cross join lateral jsonb_to_recordset(t.lines) z(line integer,quantity numeric)
-           where t.delivery=d.id and z.line=a.line),0)) as remaining
-         from jsonb_to_recordset(d.lines) a(line integer,quantity numeric)
-         join qr_service.ingredients i on i.venue=v and lower(i.name)=lower(b.lines->a.line->>'name')
-           and i.unit=b.lines->a.line->>'unit') r),'[]')) order by b.created_at desc)
-       from qr_service.bill_deliveries d join qr_service.company_bills b on b.id=d.bill_id where d.venue=v),'[]')
+    'deliveries',coalesce((select jsonb_agg(jsonb_build_object(
+      'id',d.id,'supplier',b.supplier,'number',b.number,
+      'linkable',exists(select from qr_service.bill_progress(d.id) where remaining>0)
+        and not exists(select from qr_service.bill_progress(d.id)
+          where received>0 or closed>0 or quantity<>original_quantity)
+        and not exists(select from qr_service.purchase_details where delivery=d.id),
+      'lines',coalesce((select jsonb_agg(jsonb_build_object(
+        'ingredient_id',r.ingredient_id,'quantity',r.remaining)) from (
+          select i.id as ingredient_id, sum(greatest(0,a.remaining)) as remaining
+          from qr_service.bill_progress(d.id) a
+          join qr_service.ingredients i on i.venue=v and lower(i.name)=lower(b.lines->a.line->>'name')
+            and i.unit=b.lines->a.line->>'unit'
+          where a.remaining>0 group by i.id
+        ) r),'[]')
+    ) order by b.created_at desc)
+      from qr_service.bill_deliveries d join qr_service.company_bills b on b.id=d.bill_id
+      where d.venue=v and exists(select from qr_service.bill_progress(d.id) where remaining>0)
+    ),'[]')
   );
 end $$;
 
