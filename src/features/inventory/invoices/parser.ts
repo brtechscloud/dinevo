@@ -23,6 +23,9 @@ export type DraftLine = {
   unit: Ingredient['unit'] | ''
   quantity: string
   price: string
+  storeId?: string
+  lot?: string
+  expires?: string
 }
 export type Draft = Header & { lines: DraftLine[] }
 
@@ -112,7 +115,11 @@ export function reviewInvoice(draft: Draft, ingredients: IngredientIndex): Invoi
     try {
       const quantity = decimal(line.quantity)
       if (!quantity) throw new Error('Cantitatea trebuie să fie pozitivă.')
-      return { ingredient_id: item.id, quantity, unit_bani: decimal(line.price, true), unit: item.unit }
+      const entry = { ingredient_id: item.id, quantity, unit_bani: decimal(line.price, true), unit: item.unit,
+        ...(line.storeId ? { store_id: line.storeId } : {}),
+        ...(line.lot?.trim() ? { lot: line.lot.trim() } : {}),
+        ...(line.expires ? { expires_on: line.expires } : {}) }
+      return entry
     } catch (error) {
       throw new Error(hint + (error instanceof Error ? error.message : 'Verifică datele.'))
     }

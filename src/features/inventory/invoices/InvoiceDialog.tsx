@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Dialog } from '../../../shared/ui/Dialog'
 import { receiveInvoice } from '../api'
 import { Allocation } from '../company/Allocation'
+import { StoreNotice, useReceivingStores } from '../company/PlacementFields'
+import { today } from '../company/DeliveryDialog'
 import { allocate, prepareBill } from '../company/api'
 import type { Buyer, Delivery, SplitLine } from '../company/types'
 import { money, totalCost, type Ingredient, type IngredientIndex } from '../model'
@@ -49,6 +51,7 @@ function review(draft: Draft, rows: SplitLine[], props: Props) {
 
 export function InvoiceDialog(props: Props) {
   const { slug, ingredients, close, saved, createIngredient, venue, company, incoming, allocated } = props
+  const placement = useReceivingStores(slug, !company)
   const expectedCif = company?.cif
   const preview = incoming?.source.environment === 'test'
   const [rows, setRows] = useState(() => initialRows(slug, incoming?.draft))
@@ -98,7 +101,7 @@ export function InvoiceDialog(props: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || preview || !confirmed || (!invoice && !bill)) return
+    if (busy || placement.loading || preview || !confirmed || (!invoice && !bill)) return
     setBusy(true)
     setError('')
     try {
@@ -165,7 +168,8 @@ export function InvoiceDialog(props: Props) {
           }} />
         </> : <>
           <small>Verifică asocierile și elimină liniile care nu intră în stoc. Transformăm g în kg și ml în l. Prețurile nete se rotunjesc la bani.</small>
-          {draft.lines.map(line => <LineEditor key={line.index} line={line} ingredients={ingredients} create={create}
+          <StoreNotice {...placement} />
+          {draft.lines.map(line => <LineEditor key={line.index} line={line} ingredients={ingredients} create={create} stores={placement.stores} receivedOn={today()}
             change={value => edit({ ...draft, lines: draft.lines.map(row => row === line ? value : row) })}
             remove={() => edit({ ...draft, lines: draft.lines.filter(row => row !== line) })} />)}
         </>}
@@ -181,7 +185,7 @@ export function InvoiceDialog(props: Props) {
       </fieldset>
       {error && <p role="alert" className="error">{error}</p>}
       {preview ? <button className="dv-secondary" type="button" onClick={close}>Închide</button> :
-        <button className="primary" disabled={(!invoice && !bill) || !confirmed || busy || matches.length === 1}>
+        <button className="primary" disabled={(!invoice && !bill) || !confirmed || busy || placement.loading || matches.length === 1}>
           {busy ? 'Se înregistrează…' : submitLabel}
         </button>}
     </form>}

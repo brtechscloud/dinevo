@@ -33,9 +33,10 @@ export function ReceiptPrint({ slug, id, close, costs }: { slug: string, id: str
         <p>Furnizor · {document.supplier}{document.supplier_cif && ' · CIF ' + document.supplier_cif}</p>
         <p>Factura {document.invoice_number} · {document.issued_on.split('-').reverse().join('.')}</p>
         <div className="receipt-table"><table>
-          <thead><tr><th>Articol</th><th>Cantitate</th><th>Lot / expirare</th>{costs && document.total_bani != null && <th>Preț unitar</th>}</tr></thead>
+          <thead><tr><th>Articol</th><th>Cantitate</th><th>Depozit</th><th>Lot / expirare</th>{costs && document.total_bani != null && <th>Preț unitar</th>}</tr></thead>
           <tbody>{document.lines.map(line => <tr key={line.line}>
             <th scope="row">{line.name}</th><td>{qty(line.quantity)} {line.unit}</td>
+            <td>{line.store_name ?? 'Depozit neprecizat'}</td>
             <td>{line.lot || '—'}{line.expires_on && ' · ' + line.expires_on.split('-').reverse().join('.')}</td>
             {costs && document.total_bani != null && <td>{typeof line.unit_bani === 'number' ? money(line.unit_bani) : '—'}</td>}
           </tr>)}</tbody>

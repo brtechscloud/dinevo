@@ -3,16 +3,20 @@ import { Plus, X } from 'lucide-react'
 import { IconButton } from '../../../shared/ui/IconButton'
 import type { Ingredient, IngredientIndex } from '../model'
 import type { DraftLine } from './parser'
+import { PlacementFields } from '../company/PlacementFields'
+import type { ReceivingStore } from '../company/types'
 
 type Props = {
   line: DraftLine
+  stores: ReceivingStore[]
+  receivedOn: string
   ingredients: IngredientIndex
   create: (name: string, unit: Ingredient['unit']) => Promise<Ingredient>
   change: (line: DraftLine) => void
   remove: () => void
 }
 
-export function LineEditor({ line, ingredients, change, remove, create }: Props) {
+export function LineEditor({ line, ingredients, change, remove, create, stores, receivedOn }: Props) {
   const { source, index, ingredientId, unit } = line
   const [adding, setAdding] = useState(false)
   const label = (index + 1) + ' · ' + (source.name || 'Articol fără nume')
@@ -57,6 +61,10 @@ export function LineEditor({ line, ingredients, change, remove, create }: Props)
         <input required inputMode="decimal" value={line.price} maxLength={9}
           onChange={event => change({ ...line, price: event.target.value })} />
       </label>
+    </div>
+    <div className="inv-invoice-columns">
+      <PlacementFields storeId={line.storeId ?? ''} lot={line.lot ?? ''} expires={line.expires ?? ''}
+        referenceDate={receivedOn} stores={stores} change={patch => change({ ...line, ...patch })} />
     </div>
     {!ingredientId && (adding ? <NewIngredient line={line} create={create}
       cancel={() => setAdding(false)} added={item => match(item.id, item.unit)} />

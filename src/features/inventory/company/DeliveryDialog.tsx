@@ -4,6 +4,7 @@ import { Dialog } from '../../../shared/ui/Dialog'
 import { decimal, money, qty, totalCost, type Ingredient, type IngredientIndex, type Line } from '../model'
 import { useRequestId } from '../useRequestId'
 import { receiveDelivery } from './api'
+import { PlacementFields, StoreNotice, useReceivingStores } from './PlacementFields'
 import type { Arrival, DeliveriesProps, Delivery, DeliveryLine } from './types'
 
 type Props = Pick<DeliveriesProps, 'slug' | 'ingredients' | 'onCreate' | 'canViewCosts' | 'owner' | 'onSaved'> & {
@@ -11,7 +12,7 @@ type Props = Pick<DeliveriesProps, 'slug' | 'ingredients' | 'onCreate' | 'canVie
   close: () => void
 }
 
-type Row = { source: DeliveryLine, amount: string, ingredientId: string, lot: string, expires: string }
+type Row = { source: DeliveryLine, amount: string, ingredientId: string, storeId: string, lot: string, expires: string }
 
 export function remaining(line: DeliveryLine) {
   return Math.max(0, (Math.round(line.quantity * 1000) - Math.round(line.received * 1000)
@@ -29,7 +30,7 @@ function prepare(delivery: Delivery, ingredients: IngredientIndex): Row[] {
   const local = [...ingredients.values()]
   return delivery.lines.filter(line => remaining(line) > 0).map(source => {
     const matches = local.filter(i => i.unit === source.unit && normalize(i.name) === normalize(source.name))
-    return { source, amount: qty(remaining(source)), ingredientId: matches.length === 1 ? matches[0].id : '', lot: '', expires: '' }
+    return { source, amount: qty(remaining(source)), ingredientId: matches.length === 1 ? matches[0].id : '', storeId: '', lot: '', expires: '' }
   })
 }
 
@@ -37,14 +38,14 @@ function review(rows: Row[], ingredients: IngredientIndex, receivedOn: string, c
   const lines: Arrival[] = []
   const prices: Line[] = []
   if (!receivedOn) return { issue: 'Alege data recepției.' }
-  for (const { source, amount, ingredientId, lot, expires } of rows) {
+  for (const { source, amount, ingredientId, storeId, lot, expires } of rows) {
     let quantity: number
     try { quantity = decimal(amount.trim() || '0') }
     catch { return { issue: source.name + ' · Introdu o cantitate cu maximum trei zecimale.' } }
     if (!quantity) continue
     if (quantity > remaining(source)) return { issue: source.name + ' · Cantitatea depășește restul de primit.' }
     if (ingredients.get(ingredientId)?.unit !== source.unit) return { issue: source.name + ' · Alege ingredientul local.' }
-    lines.push({ line: source.line, ingredient_id: ingredientId, quantity, ...(lot.trim() ? { lot: lot.trim() } : {}),
+    lines.push({ line: source.line, ingredient_id: ingredientId, quantity, ...(storeId ? { store_id: storeId } : {}), ...(lot.trim() ? { lot: lot.trim() } : {}),
       ...(expires ? { expires_on: expires } : {}) })
     if (costs && typeof source.unit_bani === 'number') prices.push({ ingredient_id: ingredientId, quantity, unit_bani: source.unit_bani })
   }
@@ -79,6 +80,7 @@ function IngredientCreator({ source, create }: {
 }
 
 export function DeliveryDialog({ slug, delivery, ingredients, onCreate, canViewCosts, owner, onSaved, close }: Props) {
+  const placement = useReceivingStores(slug)
   const [original, setOriginal] = useState(delivery)
   const [rows, setRows] = useState(() => prepare(delivery, ingredients))
   const [added, setAdded] = useState<Ingredient[]>([])
@@ -107,7 +109,7 @@ export function DeliveryDialog({ slug, delivery, ingredients, onCreate, canViewC
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || !confirmed || changed || complete || !preview.lines) return
+    if (busy || placement.loading || !confirmed || changed || complete || !preview.lines) return
     setBusy(true); setError('')
     try {
       const id = requestId([delivery.id, original.lines, preview.lines, receivedOn])
@@ -137,6 +139,7 @@ export function DeliveryDialog({ slug, delivery, ingredients, onCreate, canViewC
           <button type="button" className="dv-secondary" onClick={() => edit(rows.map(row => ({ ...row, amount: qty(remaining(row.source)) })))}>Completează tot restul</button>
           <button type="button" className="text-button" onClick={() => edit(rows.map(row => ({ ...row, amount: '' })))}>Golește cantitățile</button>
         </div>
+        <StoreNotice {...placement} />
         {rows.map(row => {
           const { source, ingredientId, amount } = row
           const { name, unit, unit_bani, line, received } = source
@@ -150,8 +153,8 @@ export function DeliveryDialog({ slug, delivery, ingredients, onCreate, canViewC
               </select></label>
               <label>Primit acum ({unit})<input inputMode="decimal" placeholder="0" value={amount} onFocus={e => e.currentTarget.select()}
                 onChange={e => update(row, { amount: e.target.value })} /></label>
-              <label>Lot, opțional<input maxLength={80} value={row.lot} onChange={e => update(row, { lot: e.target.value })} /></label>
-              <label>Expirare, opțional<input type="date" value={row.expires} onChange={e => update(row, { expires: e.target.value })} /></label>
+              <PlacementFields storeId={row.storeId} lot={row.lot} expires={row.expires}
+                referenceDate={receivedOn} stores={placement.stores} change={patch => update(row, patch)} />
             </div>
             {owner && !ingredientId && <IngredientCreator source={source} create={name => create(row, name)} />}
           </section>
@@ -163,7 +166,7 @@ export function DeliveryDialog({ slug, delivery, ingredients, onCreate, canViewC
         </> : <p className="error" role="status">{preview.issue}</p>}
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" className="primary" disabled={busy || !confirmed || !preview.lines}>{busy ? 'Se salvează…' : 'Confirmă recepția'}</button>
+      <button type="submit" className="primary" disabled={busy || placement.loading || !confirmed || !preview.lines}>{busy ? 'Se salvează…' : 'Confirmă recepția'}</button>
     </form>}
   </Dialog>
 }

@@ -31,7 +31,7 @@ export type DeliveryLine = {
 }
 export type BillPart = { line: number, quantity: number }
 export type ReceiptPart = BillPart & {
-  ingredient_id: string, unit: Ingredient['unit'], unit_bani?: number, lot?: string, expires_on?: string, returned: number
+  ingredient_id: string, store_id?: string, store_name?: string, unit: Ingredient['unit'], unit_bani?: number, lot?: string, expires_on?: string, returned: number
 }
 export type BillReceipt = { id: string, number: string, received_on: string, created_at: string, lines: ReceiptPart[] }
 export type Permissions = { receive: boolean, transfer: boolean, supply: boolean, costs: boolean, finance: boolean }
@@ -60,7 +60,7 @@ export type Delivery = {
   storno?: { reference: string, amount_bani: number, created_at: string, lines: BillPart[] }[]
   bill_lines?: (BillPart & { name: string, unit: Ingredient['unit'], unit_bani: number })[]
 }
-export type Arrival = { line: number, ingredient_id: string, quantity: number, lot?: string, expires_on?: string }
+export type Arrival = { line: number, ingredient_id: string, quantity: number, store_id?: string, lot?: string, expires_on?: string }
 export type DeliveriesProps = {
   slug: string
   deliveries: Delivery[]
@@ -75,3 +75,6 @@ export type DeliveriesProps = {
   onCreate: (name: string, unit: Ingredient['unit']) => Promise<Ingredient>
   onSaved: (message: string) => void
 }
+
+export type ReceivingStore = { id: string, name: string, kind: 'kitchen' | 'bar' | 'central' }
+export type Placement = { store_id?: string, lot?: string, expires_on?: string }

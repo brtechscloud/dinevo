@@ -11,7 +11,7 @@ type Props = {
   slug: string, delivery: Delivery, action: Action, receipt?: BillReceipt, locations: Branch[],
   ingredients: IngredientIndex, close: () => void, saved: (message: string) => void
 }
-type Available = BillPart & { name: string, unit: string, unit_bani?: number, stock?: number }
+type Available = BillPart & { name: string, unit: string, unit_bani?: number, stock?: number, lot?: string, expires_on?: string, store_name?: string }
 
 const titles: Record<Action, string> = {
   resolve: 'Înregistrează o diferență', close: 'Închide restul de primit',
@@ -24,9 +24,9 @@ const messages: Record<Action, string> = {
   storno: 'Storno a fost înregistrat în evidența financiară.'
 }
 
-function available({ delivery, action, receipt, ingredients }: Props): Available[] {
+function available({ delivery, action, receipt }: Props): Available[] {
   if (action === 'return') return (receipt?.lines ?? []).map(line => ({
-    ...line, stock: ingredients.get(line.ingredient_id)?.stock,
+    ...line,
     quantity: Math.max(0, Math.round((line.quantity - (line.returned ?? 0)) * 1000) / 1000),
     name: delivery.lines.find(item => item.line === line.line)?.name ?? 'Articol'
   })).filter(line => line.quantity > 0)
@@ -135,7 +135,7 @@ export function ActionDialog(props: Props) {
     <form className="edit-form delivery-form" onSubmit={submit}>
       <fieldset className="inv-fields" disabled={busy}>
         {action === 'close' && <p>Se închide întregul rest de primit. Stocul rămâne neschimbat.</p>}
-        {action === 'return' && <p>Returul scade din stoc cantitățile primite pe această notă.</p>}
+        {action === 'return' && <p>Returul scade doar din lotul recepționat pe această notă. Cantitatea trebuie să fie disponibilă în depozitele locației.</p>}
         {action === 'storno' && <p>Storno înregistrează corecția financiară. Stocul se corectează separat prin retur.</p>}
         {action === 'storno' && <label>Încarcă nota storno, opțional (XML sau ZIP)
           <input type="file" accept=".xml,.zip" onChange={e => {
@@ -156,6 +156,9 @@ export function ActionDialog(props: Props) {
             setValues(Object.fromEntries(rows.map(row => [row.line, qty(Math.max(0, Math.min(row.stock ?? row.quantity, row.quantity)))]))); reset()
           }}>Completează tot restul</button></div>
           {rows.map(row => <label key={row.line}>{row.name} · max. {qty(row.quantity)} {row.unit}
+            {action === 'return' && <small>Lot · {row.lot || 'Fără cod declarat'}
+              {row.expires_on && ' · Expirare ' + row.expires_on.split('-').reverse().join('.')}
+              {row.store_name && ' · Depozit inițial ' + row.store_name}</small>}
             {row.stock != null && <small>Stoc local · {qty(row.stock)} {row.unit}</small>}
             <input inputMode="decimal" placeholder="0" value={values[row.line] ?? ''} onChange={e => {
               setValues(current => ({ ...current, [row.line]: e.target.value })); reset()

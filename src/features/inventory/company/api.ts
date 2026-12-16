@@ -126,3 +126,13 @@ export async function receiptDocument(slug: string, id: string, signal: AbortSig
   }
   return data as unknown as ReceiptDocument
 }
+
+export async function receivingStores(slug: string, signal: AbortSignal) {
+  const { data, error } = await db.rpc('receiving_stores', { venue_slug: slug }).abortSignal(signal)
+  if (error || !Array.isArray(data) || !data.every(store => store && typeof store === 'object'
+    && !Array.isArray(store) && typeof store.id === 'string' && typeof store.name === 'string'
+    && ['kitchen', 'bar', 'central'].includes(String(store.kind)))) {
+    throw new Error('Nu am putut încărca depozitele locației.')
+  }
+  return data as unknown as import('./types').ReceivingStore[]
+}
